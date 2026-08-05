@@ -1,5 +1,4 @@
 ---
-import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
@@ -16,118 +15,84 @@ const posts = (await getCollection('blog')).sort(
 <html lang="en">
 	<head>
 		<BaseHead title={`Blog — ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
-		<style>
-			main {
-				width: 960px;
-			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
-			}
-			ul li:first-child img {
-				width: 100%;
-			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
-			}
-			ul li img {
-				margin-bottom: var(--space-2xs);
-			}
-			ul li a {
-				display: block;
-			}
-			/* Card titles are h2 for the document outline but sit at the h3 size, since
-			   the global h2 register is far too loud inside a list item. */
-			.title {
-				margin: 0;
-				color: var(--green);
-				font-size: var(--type-h3);
-				font-variation-settings: 'opsz' 36, 'SOFT' 0, 'WONK' 0;
-				line-height: 1.05;
-			}
-			.empty {
-				font-family: var(--font-numeric);
-				font-size: var(--type-label);
-				letter-spacing: 0.12em;
-				text-transform: uppercase;
-			}
-			.date {
-				margin: 0;
-				font-family: var(--font-numeric);
-				font-size: var(--type-label);
-				letter-spacing: 0.1em;
-				text-transform: uppercase;
-			}
-			ul li a:hover {
-				background: none;
-			}
-			ul li a:hover .title,
-			ul li a:hover .date {
-				color: var(--accent);
-			}
-			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
-				}
-			}
-		</style>
 	</head>
 	<body>
 		<Header />
 		<main>
-			<h1>Blog</h1>
-			{
-				posts.length === 0 ? (
-					/* Deliberate empty state. No "coming soon" cards, no filler entries, and no
-					   empty list container sitting under a heading. */
-					<p class="empty">Nothing here yet.</p>
-				) : (
-					<section>
-						<ul>
-							{posts.map((post) => (
-								<li>
-									<a href={`/blog/${post.id}/`}>
-										{post.data.heroImage && (
-											<Image width={720} height={360} src={post.data.heroImage} alt="" />
-										)}
-										<h2 class="title">{post.data.title}</h2>
-										<p class="date">
-											<FormattedDate date={post.data.pubDate} />
-										</p>
-									</a>
-								</li>
-							))}
-						</ul>
-					</section>
-				)
-			}
+			<div class="band heading-band">
+				<div class="band-inner band-inner--wide at-edge">
+					<h1>Blog</h1>
+				</div>
+			</div>
+
+			<div class="band list-band">
+				<div class="band-inner band-inner--wide at-edge">
+					{
+						posts.length === 0 ? (
+							/* Deliberate empty state. No "coming soon" cards, no filler entries, and no
+							   empty list container sitting under a heading. */
+							<p class="label">Nothing here yet.</p>
+						) : (
+							<ul class="rows">
+								{posts.map((post) => (
+									<li>
+										<a href={`/blog/${post.id}/`}>
+											<span class="row-title">{post.data.title}</span>
+											<span class="row-meta label">
+												<FormattedDate date={post.data.pubDate} />
+											</span>
+										</a>
+									</li>
+								))}
+							</ul>
+						)
+					}
+				</div>
+			</div>
 		</main>
 		<Footer />
 	</body>
 </html>
+<style>
+	.heading-band {
+		padding-block: var(--space-2xl) var(--space-m);
+	}
+	h1 {
+		margin-bottom: 0;
+	}
+	.list-band {
+		padding-block: var(--space-m) var(--space-xl);
+	}
+
+	/* Rows, not cards. All rows share one inset; alternating offsets per row would
+	   read as noise rather than rhythm. */
+	.rows {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-top: var(--rule) solid var(--green);
+	}
+	.rows li {
+		border-bottom: var(--rule-thin) solid rgb(20 83 45 / 22%);
+	}
+	.rows a {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3xs);
+		padding-block: var(--space-m);
+		text-decoration: none;
+	}
+	.rows a:hover {
+		background: none;
+	}
+	.rows a:hover .row-title {
+		color: var(--accent);
+	}
+	.row-title {
+		max-width: 40rem;
+		font-family: var(--font-display);
+		font-size: var(--type-h3);
+		font-variation-settings: 'opsz' 36, 'SOFT' 0, 'WONK' 0;
+		line-height: 1.15;
+	}
+</style>
