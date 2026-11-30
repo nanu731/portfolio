@@ -691,3 +691,9 @@ body.standard-page[data-project='moneyball'] .mb-selection [data-mb-comparison] 
 @media (max-width: 44rem) {
   body.standard-page[data-project='moneyball'] .mb-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+body.standard-page .std-intro > .std-guide-jump {
+  display: inline-block;
+  margin-block: .5rem;
+  text-decoration: underline;
+}

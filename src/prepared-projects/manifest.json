@@ -15,7 +15,7 @@
     {
       "slug": "nba-shot-selection-analytics",
       "sourceSha256": "073070b8e1fadd5803f2783926fa8c4d57e348709592c082228ac7ec7e36c2ea",
-      "pageSha256": "3b165fc8b381ca851cce1ebbdc70a361827480483fcb34d86b0a22be513c0903"
+      "pageSha256": "c1b8fcafa4426957a7e2f973af83b1cd1478a254fc1fda1d59690f23976af072"
     },
     {
       "slug": "nfl-qbs-re-evaluated",
@@ -50,7 +50,7 @@
     "moneyball-courtside.png": "ac23aba6cf5620693a46339c3aaf226eddc53106bea5a773f61e3c4230129449",
     "/twins-source/assets/nsl.svg": "6eb9cd42f66947d879f343be720386daace8218daf225bb9bedfd96a3d9ad3f9",
     "/twins-source/assets/style.css": "ba5978f260633b79b752fe29014d6290e98b23d7ca217af4a824bc541595158c",
-    "/std-assets/project-standard.css": "2abee3bf2a5854d7da09f7d2055e1a008085f78916243e8973b0b0206e3860ff",
+    "/std-assets/project-standard.css": "d6bf23ff9c5c24079595f2bf2d283ecd7285a7e5bd73360d3734605b74cedaa2",
     "/std-assets/project-standard-experience.css": "0eb931a86af8efe5ad9ab8381410dec0b0a23d6ea718bd795f2bdf529d85fe22",
     "/shot-court-viewport.css": "b0739a63015568f411b7ec7782da6373047a3be239f8b73bba17501d61aa69d2",
     "/std-assets/project-standard-controls.js": "0d5dbb15a373cf18e9605150084c6de8d11fe6a0b0a9adee8a34de1a3e04caf4",
