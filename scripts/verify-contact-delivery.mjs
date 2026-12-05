@@ -55,7 +55,10 @@ test('provider gets only approved fields at the fixed Formspree destination', as
   const { handler, calls } = setup(); const response = await handler(request({ ...valid, message: '<script>alert(1)</script>' }));
   assert.equal(response.status, 201); assert.deepEqual(await response.json(), { accepted: true });
   assert.equal(calls.length, 1); assert.equal(calls[0].url, 'https://formspree.io/f/' + env.CONTACT_FORM_ID);
-  const payload = JSON.parse(calls[0].init.body); assert.equal('to' in payload, false); assert.equal('from' in payload, false);
+  const payload = JSON.parse(calls[0].init.body);
+  assert.deepEqual(Object.keys(payload).sort(), ['_subject', 'email', 'message', 'name']);
+  assert.equal(payload.name, valid.name);
+  assert.deepEqual(calls[0].init.headers, { 'Content-Type': 'application/json', Accept: 'application/json', Origin: 'https://www.nslanalytics.com' });
   assert.equal(payload.email, valid.email); assert.match(payload._subject, /^NSL Analytics inquiry — Review test \[[a-f0-9-]{36}\]$/); assert.equal('html' in payload, false);
   assert.ok(payload.message.includes('<script>alert(1)</script>')); assert.equal('Authorization' in calls[0].init.headers, false);
 });

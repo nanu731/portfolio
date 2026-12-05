@@ -36,8 +36,9 @@ import Header from '../components/Header.astro';
 						<textarea id="contact-message" name="message" rows="7" maxlength="5000" required></textarea>
 					</div>
 					<div hidden><label for="contact-website">Website</label><input id="contact-website" name="website" tabindex="-1" autocomplete="off" /></div>
+					<p id="delivery-note" class="form-note">When you send a message, Formspree receives your name, email address, and message for delivery to Narayan.</p>
 					<div class="contact-action">
-						<button type="submit" disabled><span data-contact-submit-label>Send message</span> <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" /></svg></button>
+						<button type="submit" aria-describedby="delivery-note" disabled><span data-contact-submit-label>Send message</span> <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" /></svg></button>
 						<p id="contact-status" class="form-note" role="status" tabindex="-1">Checking message delivery…</p>
 						<noscript><p class="form-note">Enable JavaScript to send a message. No message has been sent.</p></noscript>
 					</div>
