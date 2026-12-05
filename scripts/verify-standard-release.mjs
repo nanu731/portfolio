@@ -37,3 +37,5 @@ for (const html of [home, projects]) {
   if (!/<a\b(?=[^>]*href="https:\/\/mlbpredictions\.happybuddha1008\.workers\.dev\/")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")[^>]*>/.test(html)) throw Error('MLB Game Predictor new-tab link missing.');
 }
 console.log(`Verified ${manifest.projects.length} project pages, inline CSP hashes, ${Object.keys(manifest.assets).length} built assets and both project listings.`);
+
+if (process.env.VERCEL_ENV === 'production') await import('./verify-analytics-privacy.mjs');
