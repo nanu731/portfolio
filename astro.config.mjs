@@ -1,8 +1,14 @@
 // @ts-check
 
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
+
+// Hash the exact text inserted by Footer before the analytics module initializes.
+const privacyScript = readFileSync(new URL('./src/lib/analytics-privacy.js', import.meta.url));
+const privacyScriptHash = createHash('sha256').update(privacyScript).digest('base64');
 
 // https://astro.build/config
 export default defineConfig({
@@ -23,6 +29,7 @@ export default defineConfig({
 				"frame-src 'none'",
 			],
 			scriptDirective: {
+				hashes: [`sha256-${privacyScriptHash}`],
 				resources: ["'self'", { resource: "'none'", kind: 'attribute' }],
 			},
 			styleDirective: {

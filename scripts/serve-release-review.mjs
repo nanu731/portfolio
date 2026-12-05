@@ -29,7 +29,7 @@ if (simulateContact) console.log('Contact delivery simulation: no emails will be
 http.createServer(async(req,res)=>{
   const url = new URL(req.url, `http://127.0.0.1:${port}`);
   res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Cache-Control','no-store');
-  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
+  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','strict-origin');
   // Local comparison frames are allowed; production hosts retain their own anti-framing headers.
   res.setHeader('Content-Security-Policy',"frame-ancestors 'self' http://127.0.0.1:4358; base-uri 'self'; object-src 'none'; form-action 'none'");
   if(url.pathname==='/manifest.json'){res.setHeader('Content-Type',types['.json']);res.end(JSON.stringify({version:'production-candidate',projects}));return}

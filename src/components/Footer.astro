@@ -1,5 +1,6 @@
 ---
 import { SITE_TITLE } from '../consts';
+import analyticsPrivacy from '../lib/analytics-privacy.js?raw';
 import Analytics from '@vercel/analytics/astro';
 const { project, credit = false, showProjectTitle = true } = Astro.props;
 const enableAnalytics = process.env.VERCEL_ENV === 'production';
@@ -12,4 +13,7 @@ const enableAnalytics = process.env.VERCEL_ENV === 'production';
     {project && <a href="/projects/">More portfolio projects</a>}
   </div>
 </footer>
-{enableAnalytics && <Analytics mode="production" />}
+{enableAnalytics && <>
+  <script is:inline id="analytics-privacy" set:html={analyticsPrivacy} />
+  <Analytics mode="production" />
+</>}
