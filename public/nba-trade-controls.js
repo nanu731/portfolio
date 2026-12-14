@@ -1,134 +1,250 @@
 import {clubs,compare,offers} from './nba-trade-lab.js';
 const $=id=>document.getElementById(id);
-const signed=n=> Math.abs(n)<.005 ? '0.00' : (n>0?'+':'−')+Math.abs(n).toFixed(2);
-const player=id=>clubs.flatMap(c=>c.players).find(p=>p.id===id);
-const label=p=>p.id+' · '+p.role;
-const names=ids=>ids.map(id=>label(player(id))).join(' + ');
-const option=p=>'<option value="'+p.id+'">'+label(p)+'</option>';
-let plans=[{},{}], lastOffer='';
-const selected=()=>[$('summit').value,$('extra').value].filter(Boolean);
 const logo=i=>'<svg aria-hidden="true" viewBox="0 0 56 56" width="54" height="54"><circle cx="28" cy="28" r="27" fill="currentColor"/><g fill="none" stroke="var(--cream)" stroke-width="2.5" stroke-linejoin="round">'+
   (i?'<path d="M7 37 23 13 39 37H7 M29 22 35 15 49 37H39 M16 24l7 3 5-5"/>':
   '<path d="M9 32q5-5 10 0t10 0t10 0t9 0M12 39q4-4 8 0t8 0t8 0t8 0M27 10V27H14zM32 16V27H42z"/>')+'</g></svg>';
-$('harbor').innerHTML=clubs[0].players.map(option).join('');
-$('summit').innerHTML=clubs[1].players.map(option).join('');
-$('teams').innerHTML=clubs.map((club,i)=>`
-<section class="team" aria-labelledby="team${i}">
-  <div class="crest">${logo(i)}<div><h2 id="team${i}">${club.name}</h2><small id="score${i}"></small></div>
-  <strong id="delta${i}"></strong></div>
-  <div class="scale" aria-hidden="true"><span id="lo${i}"></span><svg viewBox="0 0 360 20" preserveAspectRatio="none"><path d="M0 10H360" stroke="var(--std-rule)"/><rect id="bar${i}" y="4" height="12"/><path d="M180 0V20" stroke="var(--green)" stroke-width="2"/></svg><span id="hi${i}"></span></div><p id="gets${i}" class="gets"></p>
-  <div class="roleline"><label for="mp${i}" id="who${i}"></label><output id="num${i}" for="mp${i}"></output></div>
-  <input type="range" min="0" max="48" id="mp${i}">
-  <label for="cut${i}">Who gives up minutes first?</label>
-  <select id="cut${i}" aria-label="${club.name} player to give up minutes first"></select>
-  <p class="note" id="effect${i}"></p>
-  <table><caption>${club.name} rotation · 240 minutes</caption>
-  <thead><tr><th>Player</th><th>Impact</th><th>Keep</th><th>Deal</th><th>Shift</th></tr></thead>
-  <tbody id="rows${i}"></tbody></table>
-</section>`).join('');
-function render() {
-  const ids=selected(), sides=compare($('harbor').value,ids,plans);
-  const limit=Math.max(1,...sides.map(s=>Math.ceil(Math.abs(s.delta))));
+const players=clubs.flatMap(c=>c.players);
+const player=id=>players.find(p=>p.id===id);
+const signed=n=>Math.abs(n)<.005?'0.00':(n>0?'+':'−')+Math.abs(n).toFixed(2);
+const label=p=>p.id+' '+p.role.toLowerCase();
+const option=p=>`<option value="${p.id}">${label(p)} · ${p.min} min · ${p.impact>0?'+':''}${p.impact}</option>`;
+const opening=()=>({h:'H4',s:['S7'],minutes:{},first:['','']});
+let trade=opening(), expanded=false, lastSearch='', lastPick='';
+const history=[];
+const incoming=i=>i?[trade.h]:trade.s;
+const staying=i=>clubs[i].players.filter(p=>!incoming(1-i).includes(p.id));
+const preset=key=>clubs.map((_,i)=>key==='shared'?'':staying(i).at(key==='top'?0:-1).id);
+const results=(first=trade.first)=>compare(trade.h,trade.s,first.map(id=>({first:id,minutes:trade.minutes})));
+const same=(a,b)=>a.join()===b.join();
+const summary=()=>trade.h+' for '+trade.s.join(' + ');
+function remember(){
+  history.push(structuredClone(trade));
+  if(history.length>60)history.shift();
+}
+function focusOn(id){
+  $(id).focus({preventScroll:true});
+  $(id).scrollIntoView({block:'start'});
+}
+$('pair').innerHTML=clubs.map((c,i)=>`<div>${logo(i)}<b>${c.name}</b><strong id="delta${i}"></strong></div>`).join('');
+$('teams').innerHTML=clubs.map((c,i)=>`
+<section><h3>${c.name} receives</h3>
+<div id="sliders${i}"></div>
+<label>Give up minutes first on ${c.name}<select id="cut${i}"></select></label>
+<p id="effect${i}"></p></section>`).join('');
+$('rotations').innerHTML=clubs.map((c,i)=>`
+<table><caption>${c.name} · 240 min · <span id="score${i}"></span></caption>
+<thead><tr><th>Player</th><th>Impact</th><th>Before</th><th>After</th><th>Shift</th></tr></thead>
+<tbody id="rows${i}"></tbody></table>`).join('');
+$('harbor').innerHTML=$('search').innerHTML=clubs[0].players.map(option).join('');
+function render(){
+  const sides=results();
+  const [a,b]=sides.map(s=>Math.abs(s.delta)<.005?0:Math.sign(s.delta));
+  const verdict=a===b?(a>0?'Both teams improve':a<0?'Both teams decline':'Neither team changes'):
+    [a,b].map((n,i)=>clubs[i].name+(n===0?' stays level':n>0?' gains':' loses')).join(', ');
+  $('verdict').textContent=verdict;
+  $('swap').textContent=`Harbor sends ${label(player(trade.h))} for ${trade.s.map(id=>label(player(id))).join(' and ')}.`;
+  $('undo').disabled=!history.length;
+  $('reset').disabled=JSON.stringify(trade)===JSON.stringify(opening());
+  $('minutes').disabled=!trade.first.some(Boolean)&&!Object.keys(trade.minutes).length;
+  for(const key of ['shared','top','bench']){
+    const ids=preset(key);
+    $(key).setAttribute('aria-pressed',String(same(ids,trade.first)));
+    if(key!=='shared')$(key).querySelector('small').textContent=ids.join(' & ');
+  }
+  const lesson=[];
   sides.forEach((s,i)=>{
-    const club=clubs[i], incoming=s.after.filter(p=>p.incoming);
-    const lost=club.players.filter(p=>!s.after.some(q=>q.id===p.id));
-    const rows=[...s.after,...lost.map(p=>({...p,mp:0}))];
-    const before=p=>p.incoming?0:p.min;
-    const cuts=s.after.filter(p=>!p.incoming).sort((a,b)=>(b.min-b.mp)-(a.min-a.mp));
-    $('lo'+i).textContent='−'+limit;
-    $('hi'+i).textContent='+'+limit;
-    const bar=$('bar'+i), width=180*Math.abs(s.delta)/limit;
-    bar.setAttribute('width',width);
-    bar.setAttribute('x',s.delta<0?180-width:180);
-    bar.setAttribute('fill',s.delta<0?'var(--rust)':'var(--green)');
-    $('gets'+i).textContent='Receives '+incoming.map(label).join(' + ');
-    $('score'+i).textContent='Keep '+signed(s.keep)+' → Deal '+signed(s.deal);
+    const club=clubs[i], priority=trade.first[i];
+    const rest=s.after.filter(p=>!p.incoming);
+    const changes=rest.map(p=>({...p,shift:p.mp-p.min})).sort((a,b)=>a.shift-b.shift);
+    const chosen=changes.find(p=>p.id===priority);
+    const key=chosen??(changes[0].shift<-.05?changes[0]:changes.at(-1));
+    const change=Math.abs(key.shift)<.05?'keeps the same minutes':
+      (key.shift<0?'loses ':'gains ')+Math.abs(key.shift).toFixed(1)+' min';
+    const effect=label(key)+' '+change+' vs. before.';
+    lesson.push(effect);
+    $('effect'+i).textContent=effect+(chosen?.mp===0?' At zero minutes, any remaining cut goes to teammates.':'');
     $('delta'+i).textContent=signed(s.delta);
-    $('delta'+i).classList.toggle('down',s.delta<-.005);
-    $('who'+i).textContent=incoming[0].id+' minutes for '+club.name;
-    $('mp'+i).value=incoming[0].mp;
-    $('num'+i).value=incoming[0].mp+' / 48';
-    const cut=cuts[0], first=player(plans[i].first);
-    const spill=first && s.after.find(p=>p.id===first.id).mp===0;
-    $('effect'+i).textContent=(spill?first.id+' reaches zero. ':'')+(cut.mp<=cut.min-.05?
-      cut.id+' loses the most time among returning players ('+(cut.min-cut.mp).toFixed(1)+' min).':'No returning player loses time.')+
-      (incoming.length>1?' '+incoming[1].id+' stays at '+incoming[1].mp+' minutes.':'');
-    $('rows'+i).innerHTML=rows.map(p=>{
-      const shift=p.mp-before(p);
-      return '<tr><th scope="row">'+p.id+' <span>'+p.role+'</span></th><td>'+signed(p.impact)+'</td><td>'+before(p)+'</td><td>'+p.mp.toFixed(1)+'</td><td class="'+(shift<=-.05?'down':'')+'">'+(Math.abs(shift)<.05?'0.0':(shift>0?'+':'')+shift.toFixed(1))+'</td></tr>';
+    $('delta'+i).classList.toggle('down',s.delta<=-.005);
+    $('score'+i).textContent='Margin '+signed(s.keep)+' → '+signed(s.deal);
+    $('cut'+i).value=priority;
+    for(const p of s.after.filter(p=>p.incoming)){
+      $('mp'+p.id).value=p.mp;
+      $('mp'+p.id).setAttribute('aria-valuetext',p.mp+' minutes');
+      $('num'+p.id).textContent=p.mp+' min';
+    }
+    const lost=incoming(1-i).map(id=>({...player(id),mp:0}));
+    $('rows'+i).innerHTML=[...s.after,...lost].map(p=>{
+      const before=p.incoming?0:p.min, shift=p.mp-before;
+      return `<tr><th scope="row">${p.id} <span>${p.role}</span></th><td>${signed(p.impact)}</td><td>${before}</td><td>${p.mp.toFixed(1)}</td><td class="${shift<=-.05?'down':''}">${Math.abs(shift)<.05?'0.0':(shift>0?'+':'')+shift.toFixed(1)}</td></tr>`;
     }).join('');
   });
-  $('announce').textContent=sides.map((s,i)=>clubs[i].name+' change '+signed(s.delta)).join('. ');
+  $('lesson').textContent=lesson.join(' ');
+  $('announce').textContent=summary()+'. '+verdict+'. '+sides.map((s,i)=>clubs[i].name+' '+signed(s.delta)).join(', ')+'. '+lesson.join(' ');
 }
-function lineup() {
-  plans=[{},{}];
-  clubs.forEach((club,i)=>{
-    const outgoing=i?selected():[$('harbor').value];
-    $('cut'+i).innerHTML='<option value="">Share across the rotation</option>'+
-      club.players.filter(p=>!outgoing.includes(p.id)).map(option).join('');
+function lineup(){
+  $('harbor').value=trade.h;
+  for(const [i,id] of ['summit','extra'].entries()){
+    $(id).innerHTML=(i?'<option value="">Choose player</option>':'')+
+      clubs[1].players.filter(p=>p.id!==trade.s[1-i]).map(option).join('');
+    $(id).value=trade.s[i]??'';
+  }
+  $('second').hidden=trade.s.length===1;
+  $('add').hidden=!$('second').hidden;
+  $('remove').textContent='Remove second player';
+  clubs.forEach((c,i)=>{
+    $('cut'+i).innerHTML='<option value="">Share across teammates</option>'+staying(i).map(option).join('');
+    $('sliders'+i).innerHTML=incoming(i).map(id=>`
+      <div class="line"><label for="mp${id}">${label(player(id))}</label><b id="num${id}"></b></div>
+      <input type="range" min="0" max="48" id="mp${id}">`).join('');
+    for(const id of incoming(i)){
+      const slider=$('mp'+id);
+      let editing=false;
+      slider.oninput=()=>{
+        if(!editing)remember();
+        editing=true;
+        const value=Number(slider.value);
+        if(value===player(id).min)delete trade.minutes[id];
+        else trade.minutes[id]=value;
+        render();
+      };
+      slider.onchange=()=>{editing=false};
+    }
   });
   render();
 }
-function refreshExtra(extra=''){
-  $('extra').innerHTML='<option value="">None</option>'+clubs[1].players.filter(p=>p.id!==$('summit').value).map(option).join('');
-  $('extra').value=extra;
+function changePlayers(h,s){
+  remember();
+  trade.h=h;
+  trade.s=s;
+  for(const id of Object.keys(trade.minutes))if(![h,...s].includes(id))delete trade.minutes[id];
+  trade.first=trade.first.map((id,i)=>staying(i).some(p=>p.id===id)?id:'');
+  lineup();
 }
-function find() {
-  const size=Number($('size').value);
-  const list=offers($('harbor').value).filter(row=>(!size||row.ids.length===size)&&
-    (!$('both').checked||row.changes.every(n=>n>=.005)));
-  $('count').textContent=list.length?list.length+' possible returns for '+label(player($('harbor').value))+
-    '. Ranked by the smaller team gain.':'No matches. Change the return size or clear the gain filter.';
-  $('results').innerHTML=list.map(({ids,changes})=>
-    '<tr><th scope="row">'+names(ids)+'</th><td>'+signed(changes[0])+'</td><td>'+signed(changes[1])+
-    '</td><td><button data-deal="'+ids.join(',')+'" aria-label="Open '+names(ids)+' in Propose trade">Open</button></td></tr>').join('');
+$('harbor').onchange=()=>changePlayers($('harbor').value,trade.s);
+$('summit').onchange=()=>changePlayers(trade.h,[$('summit').value,...trade.s.slice(1)]);
+$('add').onclick=()=>{
+  $('add').hidden=true;
+  $('second').hidden=false;
+  $('remove').textContent='Cancel';
+  $('extra').focus();
+};
+$('extra').onchange=()=>{
+  if($('extra').value)changePlayers(trade.h,[trade.s[0],$('extra').value]);
+  else $('remove').click();
+};
+$('remove').onclick=()=>{
+  if(trade.s.length>1)changePlayers(trade.h,[trade.s[0]]);
+  else lineup();
+  $('add').focus();
+};
+for(const key of ['shared','top','bench']){
+  $(key).onclick=()=>{
+    if(same(trade.first,preset(key)))return;
+    remember();
+    trade.first=preset(key);
+    render();
+  };
 }
-function mode(finder) {
+clubs.forEach((_,i)=>{
+  $('cut'+i).onchange=()=>{
+    remember();
+    trade.first[i]=$('cut'+i).value;
+    render();
+  };
+});
+$('minutes').onclick=()=>{
+  remember();
+  trade.minutes={};
+  trade.first=['',''];
+  render();
+  focusOn('board');
+};
+$('reset').onclick=()=>{
+  remember();
+  trade=opening();
+  lineup();
+  focusOn('board');
+};
+$('undo').onclick=()=>{
+  trade=history.pop();
+  lineup();
+  if(!history.length)$('board').focus({preventScroll:true});
+};
+function find(){
+  const h=$('search').value, size=Number($('size').value), rank=$('rank').value;
+  const list=offers(h).filter(r=>(!size||r.ids.length===size)&&
+    (!$('both').checked||r.changes.every(n=>n>=.005)));
+  if(rank!=='fair')list.sort((a,b)=>b.changes[rank]-a.changes[rank]);
+  const shown=expanded?list:list.slice(0,4);
+  $('count').textContent=list.length?
+    `Showing ${shown.length} of ${list.length} for ${h}. `+(rank==='fair'?'Compare each offer’s lower number. The highest of those comes first.':''):
+    `No matches with shared cuts for ${h}. ${size===1?'No one-for-one swap improves both teams under these settings. ':''}Try another Harbor player or a different minutes plan.`;
+  $('empty').hidden=!!list.length;
+  $('matches').hidden=!list.length;
+  $('more').hidden=list.length<=4;
+  $('more').textContent=expanded?'Show top 4':'Show all '+list.length;
+  $('results').innerHTML=shown.map(({ids,changes})=>{
+    const current=h===trade.h&&same([...trade.s].sort(),ids);
+    const names=ids.map(id=>label(player(id))).join(' + ');
+    return `<tr><th scope="row">${names}${current?'<b>Same players</b>':''}</th>
+      ${changes.map(n=>`<td class="${n<=-.005?'down':''}">${signed(n)}</td>`).join('')}
+      <td><button data-deal="${ids.join(',')}" aria-label="Try ${h} for ${names} with shared cuts">Try ${ids.join('+')}</button></td></tr>`;
+  }).join('');
+}
+function mode(finder){
   $('finder').hidden=!finder;
   $('proposal').hidden=finder;
-  $('returnFields').hidden=finder;
   $('find').setAttribute('aria-pressed',String(finder));
   $('propose').setAttribute('aria-pressed',String(!finder));
-  if(finder) {
-    find();
-    if(lastOffer)$('results').querySelector('[data-deal="'+lastOffer+'"]')?.focus();
+  if(!finder)return;
+  if(lastSearch!==summary()){
+    $('search').value=trade.h;
+    expanded=false;
+    lastPick='';
   }
+  lastSearch=summary();
+  $('current').textContent='My trade · '+summary();
+  $('currentScore').textContent=results().map((s,i)=>clubs[i].name+' '+signed(s.delta)).join('  /  ')+' · margin change per 100 possessions';
+  find();
+}
+function openOffer(h,s,bench=false){
+  remember();
+  trade={...opening(),h,s};
+  if(bench)trade.first=preset('bench');
+  lastSearch=summary();
+  lastPick=bench?'':s.join(',');
+  lineup();
+  mode(false);
+  focusOn('board');
 }
 $('results').onclick=e=>{
-  if(!e.target.dataset.deal)return;
-  lastOffer=e.target.dataset.deal;
-  const [one,two]=lastOffer.split(',');
-  $('summit').value=one;
-  refreshExtra(two);
-  lineup();
-  mode(false);
-  $('proposalTitle').focus();
+  if(e.target.dataset.deal)openOffer($('search').value,e.target.dataset.deal.split(','));
 };
-$('harbor').onchange=()=>{
-  lastOffer='';
-  lineup();
-  if(!$('finder').hidden)find();
-};
-$('summit').onchange=()=>{refreshExtra();lineup()};
-$('extra').onchange=lineup;
-$('size').onchange=$('both').onchange=find;
-$('find').onclick=()=>mode(true);
-$('propose').onclick=()=>mode(false);
-for(let i=0;i<2;i++){
-  $('mp'+i).oninput=()=>{plans[i].mp=Number($('mp'+i).value);render()};
-  $('cut'+i).onchange=()=>{plans[i].first=$('cut'+i).value;render()};
-}
-function reset(){
-  $('harbor').value='H4';
-  $('summit').value='S7';
+$('example').onclick=()=>openOffer('H4',['S7'],true);
+$('clear').onclick=()=>{
   $('both').checked=false;
   $('size').value='0';
-  lastOffer='';
-  refreshExtra();
-  lineup();
-  mode(false);
+  expanded=false;
+  find();
+  $('size').focus();
+};
+for(const id of ['search','size','both','rank']){
+  $(id).onchange=()=>{expanded=false;lastPick='';find()};
 }
-$('reset').onclick=reset;
-reset();
+$('more').onclick=()=>{
+  expanded=!expanded;
+  find();
+  const buttons=$('results').querySelectorAll('button');
+  buttons[expanded?4:0].focus();
+};
+$('find').onclick=$('browse').onclick=()=>{
+  mode(true);
+  const last=$('results').querySelector(`[data-deal="${lastPick}"]`);
+  if(last)last.focus();
+  else $('search').focus();
+};
+$('back').onclick=$('propose').onclick=()=>{mode(false);focusOn('board')};
+lineup();
+mode(false);
 $('loading').hidden=true;
 $('desk').hidden=false;
