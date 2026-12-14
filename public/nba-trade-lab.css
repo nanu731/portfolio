@@ -6,62 +6,73 @@
 #desk :is(button,select,input):focus-visible{outline:3px solid var(--rust);outline-offset:3px}
 #desk .modes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:2px solid var(--green);padding-block:var(--gap)}
 #desk .modes button{font-size:1.1rem}
-#desk #reset{margin-left:auto;border-color:transparent;text-decoration:underline;text-underline-offset:4px}
-#desk .selection,#returnFields,#teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
-#desk .selection{grid-template-columns:1fr 2fr}
-#desk .selection:has(#returnFields[hidden]){grid-template-columns:1fr}
-#desk :is(label,small,output,caption),#desk .eyeline{font: .8rem/1.5 Plex,monospace;letter-spacing:.015em}
-#desk label,#desk caption{display:block;margin-bottom:6px}
-#desk label select{margin-top:6px}
-#desk .note,#desk details p{font-size:1rem;max-width:75ch;margin:8px 0 var(--gap)}
-#desk summary{cursor:pointer;font-weight:bold;line-height:44px}
-#desk h2{font:550 clamp(1.85rem,3.5vw,2.8rem)/1.1 Fraunces,serif;letter-spacing:-.035em;margin:0}
-#desk .eyeline{margin:0;text-transform:uppercase;border-top:var(--rule);padding:var(--gap) 0}
-#teams{gap:var(--std-space-l)}
-#desk .team{border-top:4px solid var(--green);min-width:0}
-#desk .team+ .team{border-color:var(--rust)}
-#desk .team+ .team svg,#desk .down{color:var(--rust)}
-#desk .crest,#desk .roleline{display:flex;align-items:center;gap:12px;padding-top:var(--gap)}
-#desk .crest strong{margin-left:auto;font:500 clamp(1.7rem,3.6vw,3.3rem)/1 Plex,monospace;letter-spacing:-.065em}
-#desk .crest small{display:block;margin-top:5px}
-#desk .gets{border-bottom:var(--rule);margin:10px 0 0;padding-bottom:12px;font-weight:bold}
-#desk .roleline{justify-content:space-between}
-#desk .roleline label{margin:0}
+#desk [hidden]{display:none}
+#desk button:disabled{opacity:.54;cursor:default;background:transparent;color:var(--green)}
+#desk button.link{text-decoration:underline;text-underline-offset:4px;border-color:transparent}
+#desk :is(button,input,select,summary){scroll-margin-block:172px 24px}
+#desk :is(label,small,caption,.unit){font:.85rem/1.45 Plex,monospace}
+#desk :is(label,small){display:block}
+#desk label{min-width:0}
+#desk select{margin:6px 0 12px}
+#desk p{max-width:78ch;margin:12px 0;font-size:1.1rem;line-height:1.4}
+#desk .board{position:sticky;top:0;background:var(--cream);z-index:2;border-block:var(--rule);padding:12px 0}
+#desk #pair,#desk .columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+#desk #pair>div,#desk .line{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#pair b{font:550 clamp(1.15rem,3vw,2rem) Fraunces,serif}
+#pair strong{margin-left:auto;font:500 clamp(1.25rem,3.8vw,3rem)/1 Plex,monospace;letter-spacing:-.06em}
+#pair>div+div svg,#desk .down{color:var(--rust)}
+#desk h2,#desk h3{font:550 1.4rem/1.15 Fraunces,serif;letter-spacing:-.02em;margin:0}
+#desk h3{margin:18px 0 10px}
+#desk .unit{margin:0;font-size:.86rem}
+#desk #swap{font-weight:bold}
+#desk .choices{display:grid;grid-template-columns:repeat(3,1fr);max-width:620px;gap:6px}
+#desk .choices button{font-size:1.2rem}
+#desk .note{font-size:1rem}
+#desk .drawer{border-top:var(--rule)}
+#desk .drawer[open]{padding-bottom:var(--gap)}
+#desk summary{cursor:pointer;font-size:1.16rem;font-weight:bold;padding:12px 0;line-height:1.3}
+#desk .drawer:last-of-type{border-bottom:var(--rule);margin-bottom:var(--gap)}
 #desk input[type=range]{width:100%;margin:0}
-#desk table{border-collapse:collapse;width:100%;font: .84rem/1.5 Plex,monospace;font-variant-numeric:tabular-nums}
-#desk caption{display:table-caption;text-align:left;text-transform:uppercase;margin-top:var(--gap)}
-#desk th,#desk td{text-align:right;padding:9px 4px;border-bottom:var(--rule)}
+#desk table{border-collapse:collapse;width:100%;font:.84rem/1.5 Plex,monospace;font-variant-numeric:tabular-nums;align-self:start}
+#desk caption{text-align:left;margin-block:12px}
+#desk th,#desk td{text-align:right;padding:8px 4px;border-bottom:var(--rule)}
 #desk th:first-child{text-align:left;padding-left:0}
 #desk th span,#desk #results th{font:1rem/1.2 Source,serif}
 #desk thead th{border-block:1px solid var(--green);font-weight:500}
-#desk .filters{display:flex;align-items:center;gap:var(--gap);flex-wrap:wrap}
-#desk .filters label{display:flex;gap:8px;align-items:center}
-#desk .filters select{width:auto}
-#desk .filters input{width:20px}
+#desk .filters{display:grid;grid-template-columns:minmax(300px,1fr) auto auto;gap:var(--gap);align-items:center}
+#desk .check{display:flex;gap:8px;align-items:center;cursor:pointer}
+#desk .check input{width:22px}
+#desk #results b{display:block}
+#desk #more,#desk #back,#desk #empty button{margin:8px 0}
 #desk .voice{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
-#desk .scale{display:flex;align-items:center;margin-top:var(--gap);gap:8px;font: .75rem Plex,monospace}
-#desk .scale svg{width:100%;height:20px;min-width:0}
 @media(max-width:900px){
- #teams,#desk .selection{grid-template-columns:1fr}
- #desk .team{max-width:none}
+ #desk .columns,#desk .filters{grid-template-columns:minmax(0,1fr);gap:0}
+ #desk #pair svg{width:36px;height:36px}
 }
-@media(max-width:560px){
- #returnFields{grid-template-columns:1fr}
- #desk .modes{gap:4px}
- #desk .modes button,#desk td button{padding:6px 8px;font-size:.97rem}
- #desk .crest{gap:8px}
- #desk .crest svg{width:38px}
- #desk .crest small{font-size:.67rem}
- #desk table{font-size:.72rem}
+@media(max-width:600px){
+ #desk #pair svg{display:none}
+ #desk .board{padding:8px 0}
+ #desk .modes{padding:8px 0}
+ #desk button,#desk .choices button{padding:6px 8px;font-size:1rem}
+ #desk select{padding-inline:7px;font-size:1rem}
+ #desk #pair>div,#desk .line{gap:4px}
+ #desk .unit,#desk small{font-size:.75rem}
+ #desk h2{font-size:1.08rem}
+ #desk .line button{padding-inline:5px}
+ #desk table{font-size:.74rem}
  #desk th span{display:block;font-size:.87rem}
  #desk th,#desk td{padding:8px 2px}
- #desk .team h2{font-size:1.7rem}
- #desk #results th{font-size:.9rem;overflow-wrap:anywhere}
+ #desk #results th{font-size:.94rem;overflow-wrap:anywhere}
+ #desk #results button{font-size:.92rem;padding:4px;max-width:74px}
 }
 @media(max-width:370px){
- #desk .modes button{font-size:.9rem;padding-inline:5px}
- #desk .crest svg{display:none}
- #desk .filters label{flex-wrap:wrap}
- #desk th span{font-size:.77rem}
- #desk #finder table{font-size:.65rem}
+ #desk #pair{gap:8px}
+ #desk #pair b,#desk #pair strong{font-size:1rem}
+ #desk table{font-size:.69rem}
+ #desk :is(.modes,.choices) button{font-size:.94rem;padding:4px}
+ #desk .choices small{font-size:.68rem}
+}
+@media(max-height:500px){
+ #desk .board{position:static}
+ #desk :is(button,input,select,summary){scroll-margin-block:12px}
 }
