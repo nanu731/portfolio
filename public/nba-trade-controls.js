@@ -225,6 +225,7 @@ function find(){
   $('count').textContent=list.length?
     `Showing ${shown.length} of ${list.length} for ${h}. `+(rank==='fair'?'Take the lower score in each row. The highest of those comes first.':''):
     `No ${size===1?'one-for-one ':''}swap for ${h} helps both teams at default minutes. Try another Harbor player.`;
+  if(h===trade.h&&position===-1)$('count').textContent+=' Your filters hide your current swap.';
   $('empty').hidden=!!list.length;
   $('matches').hidden=!list.length;
   $('more').hidden=list.length<=4;
@@ -233,9 +234,10 @@ function find(){
     const current=h===trade.h&&same(mine,ids);
     const locked=current&&!custom();
     const names=ids.map(id=>label(player(id))).join(' + ');
+    const action=current?'Try default minutes':'Try '+ids.join('+');
     return `<tr data-pick="${ids.join(',')}" tabindex="-1"><th scope="row">${names}${current&&!locked?'<b>Same players · default minutes</b>':''}</th>
       ${changes.map(n=>`<td class="${n<=-.005?'down':''}">${signed(n)}</td>`).join('')}
-      <td>${locked?'<b>Current</b>':`<button data-deal="${ids.join(',')}" aria-label="Try ${h} for ${names} with original minutes and shared adjustments">${current?'Try default minutes':'Try '+ids.join('+')}</button>`}</td></tr>`;
+      <td>${locked?'<b>Current</b>':`<button data-deal="${ids.join(',')}" aria-label="${action} · ${h} for ${names} with original minutes and shared adjustments">${action}</button>`}</td></tr>`;
   }).join('');
 }
 function mode(finder){
