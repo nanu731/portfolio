@@ -60,7 +60,7 @@ function render(){
   const shared=results(['','']);
   const lesson=[];
   const openingSwap=trade.h==='H4'&&same(trade.s,['S7'])&&!Object.keys(trade.minutes).length;
-  $('how').textContent=!active.length?'Both arrivals play zero minutes. Adjust minutes to try these options.':
+  $('how').textContent=!active.length?'No incoming players are getting minutes. Adjust minutes to try these options.':
     (active.length===1?'Only '+clubs[active[0]].name+' has arrivals playing. ':'')+
     (openingSwap?'H4 plays 32 minutes and S7 plays 24. Their contributions match, but Harbor has 8 minutes to fill and Summit needs to free up 8. Taking time from a stronger player hurts more.':
     'Each team has 240 minutes. Giving more time to higher-impact players raises its margin.');
@@ -94,6 +94,7 @@ function render(){
       return `<tr><th scope="row">${p.id} <span>${p.role}</span></th><td>${signed(p.impact)}</td><td>${before}</td><td>${p.mp.toFixed(1)}</td><td class="${shift<=-.05?'down':''}">${Math.abs(shift)<.05?'0.0':(shift>0?'+':'')+shift.toFixed(1)}</td></tr>`;
     }).join('');
   });
+  $('guide').hidden=!active.length;
   $('comparison').hidden=!active.some(i=>trade.first[i]);
   if(!$('comparison').hidden){
     const diff=active.map(i=>clubs[i].name+' '+signed(sides[i].delta-shared[i].delta));
@@ -210,7 +211,7 @@ function find(){
   $('clear').textContent=size===1?'Include two-player swaps':'Include one-player swaps';
   $('count').textContent=list.length?
     `Showing ${shown.length} of ${list.length} for ${h}. `+(rank==='fair'?'Take the lower score in each row. The highest of those comes first.':''):
-    `No matches when teammates share minutes for ${h}. ${size===1?'No one-for-one swap improves both teams under these settings. ':''}Try another Harbor player. Changing minutes in Propose trade can change the result. Finder always shares minutes.`;
+    `No matches for ${h} at usual minutes. ${size===1?'No one-for-one swap helps both teams here. ':''}Change Harbor’s player or try different minutes in My trade.`;
   $('empty').hidden=!!list.length;
   $('matches').hidden=!list.length;
   $('more').hidden=list.length<=4;
@@ -219,17 +220,17 @@ function find(){
     const current=h===trade.h&&same([...trade.s].sort(),ids);
     const locked=current&&!custom();
     const names=ids.map(id=>label(player(id))).join(' + ');
-    return `<tr data-pick="${ids.join(',')}" tabindex="-1"><th scope="row">${names}${current&&!locked?'<b>Same players</b>':''}</th>
+    return `<tr data-pick="${ids.join(',')}" tabindex="-1"><th scope="row">${names}${current&&!locked?'<b>Same players · shared minutes</b>':''}</th>
       ${changes.map(n=>`<td class="${n<=-.005?'down':''}">${signed(n)}</td>`).join('')}
-      <td>${locked?'<b>Current</b>':`<button data-deal="${ids.join(',')}" aria-label="Try ${h} for ${names} with shared minutes">${current?'Try shared':'Try '+ids.join('+')}</button>`}</td></tr>`;
+      <td>${locked?'<b>Current</b>':`<button data-deal="${ids.join(',')}" aria-label="Try ${h} for ${names} with original minutes and shared adjustments">${current?'Try default minutes':'Try '+ids.join('+')}</button>`}</td></tr>`;
   }).join('');
 }
 function mode(finder){
   $('finder').hidden=!finder;
   $('proposal').hidden=finder;
-  $('find').textContent=!finder&&$('search').dataset.started?'Return to '+$('search').value+' search':'Trade finder';
-  $('find').setAttribute('aria-pressed',String(finder));
-  $('propose').setAttribute('aria-pressed',String(!finder));
+  $('find').parentElement.hidden=finder;
+  $('find').textContent=!finder&&$('search').dataset.started?'Trade finder · '+$('search').value:'Trade finder';
+
   if(!finder)return;
   if(!$('search').dataset.started){
     $('search').value=trade.h;
@@ -237,7 +238,7 @@ function mode(finder){
     lastPick='';
   }
   $('search').dataset.started='yes';
-  $('current').textContent=summary()+(custom()?' · Custom minutes':' · Shared minutes');
+  $('current').textContent=summary()+(custom()?' · Custom minutes':' · Default minutes');
   $('currentScore').textContent=results().map((s,i)=>clubs[i].name+' '+signed(s.delta)).join('  /  ')+' · margin change per 100 possessions';
   find();
 }
@@ -279,14 +280,17 @@ $('find').onclick=()=>{
   mode(true);
   const last=$('results').querySelector(`[data-pick="${lastPick}"]`);
   if(last)(last.querySelector('button')??last).focus();
-  else $('search').focus();
+  else {
+    $('search').focus({preventScroll:true});
+    $('finder').scrollIntoView({block:'start'});
+  }
 };
 $('back').onclick=()=>{
   mode(false);
   $('tune').open=true;
   focusOn('adjust');
 };
-$('myTrade').onclick=$('propose').onclick=()=>{mode(false);focusOn('board')};
+$('myTrade').onclick=()=>{mode(false);focusOn('board')};
 // Keep the column labels directly below the comparison even when the text wraps.
 new ResizeObserver(([entry])=>{
   $('matches').style.setProperty('--offset',entry.target.offsetHeight+'px');
