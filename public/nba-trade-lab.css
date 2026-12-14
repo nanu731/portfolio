@@ -76,3 +76,17 @@
  #desk .board{position:static}
  #desk :is(button,input,select,summary){scroll-margin-block:12px}
 }
+#desk #searching{display:block;font-weight:600;margin-top:4px}
+#desk #matches thead th{position:sticky;top:var(--offset);background:var(--cream);z-index:1;box-shadow:0 1px var(--green)}
+#desk #how,#desk #lesson{font-size:1.04rem}
+#desk #edit{border-bottom:var(--rule)}
+#desk #empty button{margin-right:6px}
+@media(max-width:600px){
+ #desk .choices button{font-size:1rem;padding:5px}
+ #desk .modes{display:grid;grid-template-columns:1fr 1.2fr}
+ #desk .modes button{font-size:1rem}
+ #desk .unit{font: .95rem/1.2 Source,serif}
+}
+@media(max-height:500px){
+ #desk #matches thead th{top:0}
+}

@@ -9,11 +9,12 @@ const signed=n=>Math.abs(n)<.005?'0.00':(n>0?'+':'−')+Math.abs(n).toFixed(2);
 const label=p=>p.id+' '+p.role.toLowerCase();
 const option=p=>`<option value="${p.id}">${label(p)} · ${p.min} min · ${p.impact>0?'+':''}${p.impact}</option>`;
 const opening=()=>({h:'H4',s:['S7'],minutes:{},first:['','']});
-let trade=opening(), expanded=false, lastSearch='', lastPick='';
+let trade=opening(), expanded=false, lastPick='';
 const history=[];
 const incoming=i=>i?[trade.h]:trade.s;
 const staying=i=>clubs[i].players.filter(p=>!incoming(1-i).includes(p.id));
-const preset=key=>clubs.map((_,i)=>key==='shared'?'':staying(i).at(key==='top'?0:-1).id);
+const playing=i=>incoming(i).some(id=>(trade.minutes[id]??player(id).min)>0);
+const preset=key=>clubs.map((_,i)=>!playing(i)?trade.first[i]:key==='shared'?'':staying(i).at(key==='top'?0:-1).id);
 const results=(first=trade.first)=>compare(trade.h,trade.s,first.map(id=>({first:id,minutes:trade.minutes})));
 const same=(a,b)=>a.join()===b.join();
 const summary=()=>trade.h+' for '+trade.s.join(' + ');
@@ -46,12 +47,20 @@ function render(){
   $('undo').disabled=!history.length;
   $('reset').disabled=JSON.stringify(trade)===JSON.stringify(opening());
   $('minutes').disabled=!trade.first.some(Boolean)&&!Object.keys(trade.minutes).length;
+  const active=[0,1].filter(playing);
   for(const key of ['shared','top','bench']){
     const ids=preset(key);
-    $(key).setAttribute('aria-pressed',String(same(ids,trade.first)));
-    if(key!=='shared')$(key).querySelector('small').textContent=ids.join(' & ');
+    $(key).disabled=!active.length;
+    $(key).setAttribute('aria-pressed',String(!!active.length&&same(ids,trade.first)));
+    if(key!=='shared')$(key).querySelector('small').textContent=active.map(i=>ids[i]).join(' & ');
   }
+  const shared=results(['','']);
   const lesson=[];
+  const openingSwap=trade.h==='H4'&&same(trade.s,['S7'])&&!Object.keys(trade.minutes).length;
+  $('how').textContent=!active.length?'Both arrivals play zero minutes. Adjust minutes to try these options.':
+    (active.length===1?'Only '+clubs[active[0]].name+' has arrivals playing. ':'')+
+    (openingSwap?'H4 and S7 contribute equally at their usual minutes. Taking time from a stronger player hurts more.':
+    'Each team has 240 minutes. Giving more time to higher-impact players raises its margin.');
   sides.forEach((s,i)=>{
     const club=clubs[i], priority=trade.first[i];
     const rest=s.after.filter(p=>!p.incoming);
@@ -61,11 +70,15 @@ function render(){
     const change=Math.abs(key.shift)<.05?'keeps the same minutes':
       (key.shift<0?'loses ':'gains ')+Math.abs(key.shift).toFixed(1)+' min';
     const effect=label(key)+' '+change+' vs. before.';
-    lesson.push(effect);
+    const rating=key.impact>0?'+'+key.impact:key.impact;
+    if(!playing(i))lesson.push(club.name+' splits the vacant minutes among teammates.');
+    else if(chosen)lesson.push(key.id+' ('+rating+' impact) '+change+'.');
+    else lesson.push(effect);
     $('effect'+i).textContent=effect+(chosen?.mp===0?' At zero minutes, any remaining cut goes to teammates.':'');
     $('delta'+i).textContent=signed(s.delta);
     $('delta'+i).classList.toggle('down',s.delta<=-.005);
     $('score'+i).textContent='Margin '+signed(s.keep)+' → '+signed(s.deal);
+    $('cut'+i).disabled=!playing(i);
     $('cut'+i).value=priority;
     for(const p of s.after.filter(p=>p.incoming)){
       $('mp'+p.id).value=p.mp;
@@ -78,6 +91,10 @@ function render(){
       return `<tr><th scope="row">${p.id} <span>${p.role}</span></th><td>${signed(p.impact)}</td><td>${before}</td><td>${p.mp.toFixed(1)}</td><td class="${shift<=-.05?'down':''}">${Math.abs(shift)<.05?'0.0':(shift>0?'+':'')+shift.toFixed(1)}</td></tr>`;
     }).join('');
   });
+  if(active.some(i=>trade.first[i])){
+    const diff=active.map(i=>clubs[i].name+' '+signed(sides[i].delta-shared[i].delta));
+    lesson.push('Compared with sharing, '+diff.join(' and ')+'.');
+  }
   $('lesson').textContent=lesson.join(' ');
   $('announce').textContent=summary()+'. '+verdict+'. '+sides.map((s,i)=>clubs[i].name+' '+signed(s.delta)).join(', ')+'. '+lesson.join(' ');
 }
@@ -176,9 +193,12 @@ function find(){
     (!$('both').checked||r.changes.every(n=>n>=.005)));
   if(rank!=='fair')list.sort((a,b)=>b.changes[rank]-a.changes[rank]);
   const shown=expanded?list:list.slice(0,4);
+  $('searching').textContent='Searching for '+label(player(h));
+  $('clear').hidden=!size||!offers(h).some(r=>r.changes.every(n=>n>=.005));
+  $('clear').textContent=size===1?'Include two-player swaps':'Include one-player swaps';
   $('count').textContent=list.length?
-    `Showing ${shown.length} of ${list.length} for ${h}. `+(rank==='fair'?'Compare each offer’s lower number. The highest of those comes first.':''):
-    `No matches with shared cuts for ${h}. ${size===1?'No one-for-one swap improves both teams under these settings. ':''}Try another Harbor player or a different minutes plan.`;
+    `Showing ${shown.length} of ${list.length} for ${h}. `+(rank==='fair'?'Take the lower score in each row. The highest of those comes first.':''):
+    `No matches when teammates share minutes for ${h}. ${size===1?'No one-for-one swap improves both teams under these settings. ':''}Change the Harbor player or adjust minutes in your trade.`;
   $('empty').hidden=!!list.length;
   $('matches').hidden=!list.length;
   $('more').hidden=list.length<=4;
@@ -188,31 +208,31 @@ function find(){
     const names=ids.map(id=>label(player(id))).join(' + ');
     return `<tr><th scope="row">${names}${current?'<b>Same players</b>':''}</th>
       ${changes.map(n=>`<td class="${n<=-.005?'down':''}">${signed(n)}</td>`).join('')}
-      <td><button data-deal="${ids.join(',')}" aria-label="Try ${h} for ${names} with shared cuts">Try ${ids.join('+')}</button></td></tr>`;
+      <td><button data-deal="${ids.join(',')}" aria-label="Try ${h} for ${names} with shared minutes">Try ${ids.join('+')}</button></td></tr>`;
   }).join('');
 }
 function mode(finder){
   $('finder').hidden=!finder;
   $('proposal').hidden=finder;
+  $('find').textContent=!finder&&$('search').dataset.started?'Return to '+$('search').value+' search':'Trade finder';
   $('find').setAttribute('aria-pressed',String(finder));
   $('propose').setAttribute('aria-pressed',String(!finder));
   if(!finder)return;
-  if(lastSearch!==summary()){
+  if(!$('search').dataset.started){
     $('search').value=trade.h;
     expanded=false;
     lastPick='';
   }
-  lastSearch=summary();
+  $('search').dataset.started='yes';
   $('current').textContent='My trade · '+summary();
   $('currentScore').textContent=results().map((s,i)=>clubs[i].name+' '+signed(s.delta)).join('  /  ')+' · margin change per 100 possessions';
   find();
 }
-function openOffer(h,s,bench=false){
+function openOffer(h,s){
   remember();
   trade={...opening(),h,s};
-  if(bench)trade.first=preset('bench');
-  lastSearch=summary();
-  lastPick=bench?'':s.join(',');
+
+  lastPick=s.join(',');
   lineup();
   mode(false);
   focusOn('board');
@@ -220,13 +240,18 @@ function openOffer(h,s,bench=false){
 $('results').onclick=e=>{
   if(e.target.dataset.deal)openOffer($('search').value,e.target.dataset.deal.split(','));
 };
-$('example').onclick=()=>openOffer('H4',['S7'],true);
+
 $('clear').onclick=()=>{
-  $('both').checked=false;
   $('size').value='0';
   expanded=false;
   find();
   $('size').focus();
+};
+$('allow').onclick=()=>{
+  $('both').checked=false;
+  expanded=false;
+  find();
+  $('both').focus();
 };
 for(const id of ['search','size','both','rank']){
   $(id).onchange=()=>{expanded=false;lastPick='';find()};
@@ -237,13 +262,17 @@ $('more').onclick=()=>{
   const buttons=$('results').querySelectorAll('button');
   buttons[expanded?4:0].focus();
 };
-$('find').onclick=$('browse').onclick=()=>{
+$('find').onclick=()=>{
   mode(true);
   const last=$('results').querySelector(`[data-deal="${lastPick}"]`);
   if(last)last.focus();
   else $('search').focus();
 };
 $('back').onclick=$('propose').onclick=()=>{mode(false);focusOn('board')};
+// Keep the column labels directly below the comparison even when the text wraps.
+new ResizeObserver(([entry])=>{
+  $('matches').style.setProperty('--offset',entry.target.offsetHeight+'px');
+}).observe($('finder').querySelector('.board'));
 lineup();
 mode(false);
 $('loading').hidden=true;
