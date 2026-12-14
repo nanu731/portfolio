@@ -5,7 +5,7 @@
     {
       "slug": "nba-trade-lab",
       "sourceSha256": "fde45f2ce468c6bc3959152cecd7966f47c13825a2413c1fa9fb487c590910d9",
-      "pageSha256": "c2420d2b18d43b2bc166e03c6a734b95a4efc6419d44b80f55377b1e2b108dc8"
+      "pageSha256": "00fe9a8bfa31580affd30b6d2d16d539f2b68495ed3cdb66eae475378b2715b3"
     },
     {
       "slug": "nba-statistical-twins",
@@ -50,8 +50,8 @@
   ],
   "assets": {
     "nba-trade-lab.js": "e3d8cbe07707ab872face027e5a06eb610e45d87edc265e0b15bb590d31c8cc0",
-    "nba-trade-lab.css": "578ff4d2e0b69512641adf07e05eb1c0f879841854190b12648e7f0e70c4de43",
-    "nba-trade-controls.js": "d54ceb72d133c1fac1e1c48d26b1dd8222b8cfc3529a5552263afa267a387a80",
+    "nba-trade-lab.css": "ee4a3dbdea325bf0da260a54ae0ae1d83445a6c79c69c4501407153488199756",
+    "nba-trade-controls.js": "6b489e5eb9669be45c361fef11f9adfaa00cd1e4a9a2af12cc6ffe414308611d",
     "moneyball-courtside.LICENSE.txt": "e12ce9ce10be754827bd42ce3cafd8ccc81b0bfe7ecdaf129221a07743f5b6a4",
     "moneyball-courtside.css": "b08bdd7b329e1b46c92fd0a1b8378c82d5ee1f20e9abdb70964029cfae42624c",
     "moneyball-courtside.js": "1a583ad43b0a81249e9f995f78e04b0be8ad0a71242d1b584571735169c5690b",
