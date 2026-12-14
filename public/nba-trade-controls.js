@@ -35,7 +35,7 @@ $('teams').innerHTML=clubs.map((c,i)=>`
 <label>Give up minutes first on ${c.name}<select id="cut${i}"></select></label>
 <p id="effect${i}"></p></section>`).join('');
 $('rotations').innerHTML=clubs.map((c,i)=>`
-<table><caption>${c.name} · 240 min · <span id="score${i}"></span></caption>
+<table><caption>${c.name} · 240 min · <span id="score${i}"></span><span class="largest" id="largest${i}"></span></caption>
 <thead><tr><th>Player</th><th>Impact</th><th>Before</th><th>After</th><th>Shift</th></tr></thead>
 <tbody id="rows${i}"></tbody></table>`).join('');
 $('harbor').innerHTML=$('search').innerHTML=clubs[0].players.map(option).join('');
@@ -89,12 +89,21 @@ function render(){
       $('num'+p.id).textContent=p.mp+' min';
     }
     const lost=incoming(1-i).map(id=>({...player(id),mp:0}));
-    $('rows'+i).innerHTML=[...s.after,...lost].map(p=>{
+    const rows=[...s.after,...lost];
+    const contribution=p=>(p.mp-(p.incoming?0:p.min))*p.impact/48;
+    const largest=Math.max(...rows.map(p=>Math.abs(contribution(p))));
+    const leaders=rows.filter(p=>Math.abs(Math.abs(contribution(p))-largest)<1e-9);
+    $('largest'+i).textContent=largest<.005?'No individual change at this precision':
+      (leaders.length>1?'Tied for largest change':'Largest individual change')+' · '+
+      leaders.map(p=>label(p)+' '+signed(contribution(p))).join(', ')+' per 100 possessions';
+    $('rows'+i).innerHTML=rows.map(p=>{
       const before=p.incoming?0:p.min, shift=p.mp-before;
       return `<tr><th scope="row">${p.id} <span>${p.role}</span></th><td>${signed(p.impact)}</td><td>${before}</td><td>${p.mp.toFixed(1)}</td><td class="${shift<=-.05?'down':''}">${Math.abs(shift)<.05?'0.0':(shift>0?'+':'')+shift.toFixed(1)}</td></tr>`;
     }).join('');
   });
   $('guide').hidden=!active.length;
+  $('guide').textContent=active.length===1?'Share across '+clubs[active[0]].name+' teammates or pick one by usual playing time.':
+    'Share across teammates or pick one per team by usual playing time.';
   $('comparison').hidden=!active.some(i=>trade.first[i]);
   if(!$('comparison').hidden){
     const diff=active.map(i=>clubs[i].name+' '+signed(sides[i].delta-shared[i].delta));
@@ -206,21 +215,25 @@ function find(){
     (!$('both').checked||r.changes.every(n=>n>=.005)));
   if(rank!=='fair')list.sort((a,b)=>b.changes[rank]-a.changes[rank]);
   const shown=expanded?list:list.slice(0,4);
+  const mine=trade.s.slice().sort();
+  const position=h===trade.h?list.findIndex(r=>same(r.ids,mine)):-1;
+  $('locate').hidden=position<shown.length;
+  $('back').textContent='Adjust minutes · '+summary();
   $('searching').textContent='Harbor offers '+label(player(h));
   $('clear').hidden=!size||!options.some(r=>r.changes.every(n=>n>=.005));
   $('clear').textContent=size===1?'Include two-player swaps':'Include one-player swaps';
   $('count').textContent=list.length?
     `Showing ${shown.length} of ${list.length} for ${h}. `+(rank==='fair'?'Take the lower score in each row. The highest of those comes first.':''):
-    `No matches for ${h} at usual minutes. ${size===1?'No one-for-one swap helps both teams here. ':''}Change Harbor’s player or try different minutes in My trade.`;
+    `No ${size===1?'one-for-one ':''}swap for ${h} helps both teams at default minutes. Try another Harbor player.`;
   $('empty').hidden=!!list.length;
   $('matches').hidden=!list.length;
   $('more').hidden=list.length<=4;
   $('more').textContent=expanded?'Show top 4':'Show all '+list.length;
   $('results').innerHTML=shown.map(({ids,changes})=>{
-    const current=h===trade.h&&same([...trade.s].sort(),ids);
+    const current=h===trade.h&&same(mine,ids);
     const locked=current&&!custom();
     const names=ids.map(id=>label(player(id))).join(' + ');
-    return `<tr data-pick="${ids.join(',')}" tabindex="-1"><th scope="row">${names}${current&&!locked?'<b>Same players · shared minutes</b>':''}</th>
+    return `<tr data-pick="${ids.join(',')}" tabindex="-1"><th scope="row">${names}${current&&!locked?'<b>Same players · default minutes</b>':''}</th>
       ${changes.map(n=>`<td class="${n<=-.005?'down':''}">${signed(n)}</td>`).join('')}
       <td>${locked?'<b>Current</b>':`<button data-deal="${ids.join(',')}" aria-label="Try ${h} for ${names} with original minutes and shared adjustments">${current?'Try default minutes':'Try '+ids.join('+')}</button>`}</td></tr>`;
   }).join('');
@@ -269,6 +282,13 @@ $('allow').onclick=()=>{
 for(const id of ['search','size','both','rank']){
   $(id).onchange=()=>{expanded=false;lastPick='';find()};
 }
+$('locate').onclick=()=>{
+  expanded=true;
+  find();
+  const row=$('results').querySelector(`[data-pick="${trade.s.slice().sort().join(',')}"]`);
+  (row.querySelector('button')??row).focus();
+  row.scrollIntoView({block:'center'});
+};
 $('more').onclick=()=>{
   expanded=!expanded;
   find();
