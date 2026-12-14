@@ -3,6 +3,11 @@
   "sourceLabel": "Project blueprint \u00b7 NBA Game Predictor link",
   "projects": [
     {
+      "slug": "nba-trade-lab",
+      "sourceSha256": "fde45f2ce468c6bc3959152cecd7966f47c13825a2413c1fa9fb487c590910d9",
+      "pageSha256": "b268766f049c11c2c85004e9df76710837b7b8e6150728f10d46b208f22cf8f3"
+    },
+    {
       "slug": "nba-statistical-twins",
       "sourceSha256": "a8778f892a8706d0876aa2cfbba2d469b4d4de03bbf9163912ff7ab866fbacee",
       "pageSha256": "f721921abda4679c3d3acbc2f73d13de1c83a3f2e38e6e1fa3c68e469a9d6994"
@@ -44,6 +49,9 @@
     }
   ],
   "assets": {
+    "nba-trade-lab.js": "6235aadfe79bff089fcdf9842df436ce995f4ae35cb763b8ea07fd36d93672e1",
+    "nba-trade-lab.css": "59ead8f185b48212a4448edeaa1ad3c8958f41afaff3c7f5ccf57ecc44ab6780",
+    "nba-trade-controls.js": "026718316877b47c09ee3704805bfce257f785ad5f8385800691875be3a31c2c",
     "moneyball-courtside.LICENSE.txt": "e12ce9ce10be754827bd42ce3cafd8ccc81b0bfe7ecdaf129221a07743f5b6a4",
     "moneyball-courtside.css": "b08bdd7b329e1b46c92fd0a1b8378c82d5ee1f20e9abdb70964029cfae42624c",
     "moneyball-courtside.js": "1a583ad43b0a81249e9f995f78e04b0be8ad0a71242d1b584571735169c5690b",
