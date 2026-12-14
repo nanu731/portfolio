@@ -83,7 +83,7 @@
 #desk #empty button{margin-right:6px}
 @media(max-width:600px){
  #desk .choices button{font-size:1rem;padding:5px}
- #desk .modes{display:grid;grid-template-columns:1fr 1.2fr}
+ #desk .modes{justify-content:space-between}
  #desk .modes button{font-size:1rem}
  #desk .unit{font: .95rem/1.2 Source,serif}
 }
@@ -99,7 +99,7 @@
 #desk #comparison summary{font-size:1rem;padding-block:10px;text-decoration:underline}
 #desk #results td b{white-space:normal}
 @media(max-width:600px){
- #desk .actions button{padding:3px}
+ #desk .actions button{min-width:46px;padding:3px;white-space:nowrap}
  #desk #current{font-size:1rem}
  #desk #searching{font-size:1rem}
  #desk #results td b{font-size:.69rem}
@@ -109,3 +109,18 @@
 #desk #results tr:focus-visible{outline:2px solid var(--rust)}
 #desk #matches th:first-child{overflow-wrap:anywhere}
 #desk #matches td{padding-inline:4px}
+#desk #matches td:last-child{padding-right:0}
+#desk #matches th+th,#desk #matches td+td{padding-left:6px}
+#desk #guide{font-size:1rem;margin:6px 0 12px}
+#desk #propose{font:550 1.45rem Fraunces,serif;margin-right:12px}
+#desk #results b{overflow-wrap:normal}
+#desk #results button{min-width:68px;overflow-wrap:normal}
+@media(max-width:370px){
+ #desk .choices button{font-size:.91rem;padding:3px 1px}
+ #desk .actions{gap:2px}
+ #desk .actions button{font-size:.95rem}
+}
+#desk #board{scroll-margin-top:80px}
+#desk #finder h2{margin-bottom:12px}
+#desk #finder .board{padding-top:6px}
+#desk #myTrade{min-width:78px}
