@@ -1,4 +1,5 @@
-import {clubs,compare,offers} from './nba-trade-lab.js';
+import {rosters} from './nba-rosters.js';
+import {clubs,compare,offers,exchange,roleCounts} from './nba-trade-lab.js';
 const $=id=>document.getElementById(id);
 const logo=i=>'<svg aria-hidden="true" viewBox="0 0 56 56" width="54" height="54"><circle cx="28" cy="28" r="27" fill="currentColor"/><g fill="none" stroke="var(--cream)" stroke-width="2.5" stroke-linejoin="round">'+
   (i?'<path d="M7 37 23 13 39 37H7 M29 22 35 15 49 37H39 M16 24l7 3 5-5"/>':
@@ -320,5 +321,173 @@ new ResizeObserver(([entry])=>{
 }).observe($('finder').querySelector('.board'));
 lineup();
 mode(false);
+function startRosters(){
+  const byKey=new Map(rosters.flatMap(c=>c.players.map(p=>[p[3],p])));
+  const byTeam=new Map(rosters.map(c=>[c.team,c]));
+  const roles=['Guard','Forward','Center'];
+  const position=p=>p[1].split('/').map(code=>roles['GFC'.indexOf(code)]).join('/');
+  const status=p=>p[2]==='(TW)'?' · Two-way':p[2]==='(GL)'?' · G League assignment':'';
+  const title=p=>p[0]+' · '+position(p)+status(p);
+  const sample=()=>['Boston Celtics','Los Angeles Lakers'].map((team,i)=>{
+    const squad=byTeam.get(team).players;
+    const first=squad.find(p=>p[0]===(i?'Walker Kessler':'Derrick White'))??squad[0];
+    return {team,keys:[first[3]]};
+  });
+  let deal=sample(), page=0;
+  const past=[], limit=5;
+  const picks=i=>deal[i].keys.map(key=>byKey.get(key));
+  const names=i=>picks(i).map(p=>p[0]).join(' + ');
+  const options=(values,selected)=>values.map(([key,name])=>new Option(name,key,false,key===selected));
+  const keep=()=>{
+    past.push({deal:structuredClone(deal),values:Array.from($('minutesFields').querySelectorAll('input'),e=>e.value)});
+    if(past.length>50)past.shift();
+  };
+  function setDeal(i,team,keys){
+    if(team===deal[i].team&&same(keys,deal[i].keys))return;
+    keep();
+    deal[i]={team,keys};
+    refresh();
+  }
+  function plan(i){
+    const fields=Array.from($('plan'+i).querySelectorAll('input'));
+    const entered=fields.every(e=>e.value!==''&&e.validity.valid);
+    const diff=fields.reduce((n,e,k)=>n+Number(e.value)*(k<picks(i).length?1:-1),0);
+    $('remaining'+i).textContent=!entered?'Enter all minutes from 0 to 48 in half-minute steps.':
+      diff===0?'No minutes left to redistribute.':
+      'Teammates need to '+(diff>0?'fill ':'give up ')+Math.abs(diff)+' min per game.';
+  }
+  function refresh(values=[]){
+    const teams=deal.map(d=>byTeam.get(d.team));
+    const after=exchange(...teams,picks(0),picks(1));
+    $('reverseEdit').disabled=!past.length;
+    $('startOver').disabled=JSON.stringify(deal)===JSON.stringify(sample())&&!values.some(Boolean);
+    $('sendNames').textContent=names(0);
+    const lines=[];
+    teams.forEach((team,i)=>{
+      $('club'+i).replaceChildren(...options(rosters.filter(c=>c!==teams[1-i]).map(c=>[c.team,c.team]),team.team));
+      $('stamp'+i).textContent='Community list updated '+team.updated;
+      $('stamp'+i).href='https://en.wikipedia.org/?oldid='+team.revision;
+      const keys=deal[i].keys;
+      const available=j=>team.players.filter(p=>p[3]!==keys[1-j]).map(p=>[p[3],title(p)]);
+      $('out'+i).replaceChildren(...options(available(0),keys[0]));
+      $('also'+i).replaceChildren(new Option('No second player',''),...options(available(1),keys[1]));
+      $('also'+i).value=keys[1]??'';
+      $('secondLine'+i).hidden=keys.length===1;
+      $('addReal'+i).hidden=keys.length===2;
+      const before=roleCounts(team.players), now=roleCounts(after[i]);
+      const changes=now.flatMap((n,j)=>n===before[j]?[]:[roles[j]+'s '+before[j]+' → '+n]);
+      const tw=after[i].filter(p=>p[2]==='(TW)').length;
+        lines.push(`<section><h3>${team.team}</h3><p>Gets <b>${names(1-i)}</b></p>
+        <p>${changes.join(' · ')||'Position counts stay the same.'}</p>
+        <small>${team.players.length} → ${after[i].length} players · ${tw} two-way</small>
+        ${tw>3||after[i].length-tw>15?'<p class="down">Check roster space before assuming this swap works.</p>':''}</section>`);
+      $('list'+i).innerHTML=`<h3>${team.team}</h3><p>Out · ${names(i)}</p><ol>${after[i].map(p=>
+        `<li>${picks(1-i).includes(p)?'<b>In · </b>':''}${title(p)}</li>`).join('')}</ol>`;
+      $('plan'+i).innerHTML=`<h3>${team.team}</h3>`+[i,1-i].map((side,k)=>picks(side).map(p=>
+        `<label>${k?'After':'Before'} · ${p[0]}<input type="number" min="0" max="48" step="0.5" inputmode="decimal" placeholder="Minutes"></label>`).join('')).join('')+
+        `<p role="status" id="remaining${i}"></p>`;
+    });
+    $('realResult').innerHTML=lines.join('');
+    $('minutesFields').querySelectorAll('input').forEach((e,k)=>{e.value=values[k]??''});
+    plan(0);
+    plan(1);
+    if(!$('playerSearch').hidden)search();
+  }
+  for(const i of [0,1]){
+    $('partners').insertAdjacentHTML('beforeend',`<section>
+      <label>Team ${i+1}<select id="club${i}"></select></label>
+      <label>Team ${i+1} sends<select id="out${i}"></select></label>
+      <button class="link" id="addReal${i}">Add a second player</button>
+      <div id="secondLine${i}" hidden><label>Second player from team ${i+1}<select id="also${i}"></select></label>
+      <button class="link" id="removeReal${i}">Remove second player</button></div>
+      <small><a id="stamp${i}"></a></small></section>`);
+    $('realTables').insertAdjacentHTML('beforeend',`<section id="list${i}"></section>`);
+    $('minutesFields').insertAdjacentHTML('beforeend',`<section id="plan${i}"></section>`);
+    $('plan'+i).oninput=()=>{plan(i);$('startOver').disabled=false};
+    $('club'+i).onchange=e=>{
+      const team=byTeam.get(e.target.value);
+      setDeal(i,team.team,[team.players.find(p=>!p[2])[3]]);
+      $('out'+i).focus();
+    };
+    $('out'+i).onchange=e=>setDeal(i,deal[i].team,[e.target.value,...deal[i].keys.slice(1)]);
+    $('addReal'+i).onclick=()=>{
+      $('secondLine'+i).hidden=false;
+      $('addReal'+i).hidden=true;
+      $('also'+i).focus();
+    };
+    $('also'+i).onchange=e=>{
+      setDeal(i,deal[i].team,[deal[i].keys[0],e.target.value].filter(Boolean));
+      if(deal[i].keys.length===1)$('addReal'+i).focus();
+    };
+    $('removeReal'+i).onclick=()=>{
+      if(deal[i].keys.length===2)setDeal(i,deal[i].team,[deal[i].keys[0]]);
+      $('secondLine'+i).hidden=true;
+      $('addReal'+i).hidden=false;
+      $('addReal'+i).focus();
+    };
+  }
+  const clean=s=>s.toLowerCase().replaceAll('đ','d').normalize('NFD').replace(/\p{Mark}/gu,'').replace(/[^a-z0-9]/g,'');
+  function search(){
+    const term=clean($('findName').value),role=$('findPosition').value;
+    const rows=rosters.filter(c=>c.team!==deal[0].team).flatMap(c=>c.players
+      .filter(p=>p[1].includes(role)&&clean(p[0]+' '+c.team).includes(term))
+      .map(p=>({team:c.team,p}))).sort((a,b)=>a.p[0].localeCompare(b.p[0],'en'));
+    page=Math.min(page,Math.max(0,Math.ceil(rows.length/limit)-1));
+    const start=page*limit;
+    $('hitCount').textContent=rows.length?`${start+1}–${Math.min(start+limit,rows.length)} of ${rows.length} · Alphabetical, all teams except ${deal[0].team}`:
+      `No matches outside ${deal[0].team}. Try another name or clear filters.`;
+    $('prevHits').disabled=!page;
+    $('nextHits').disabled=start+limit>=rows.length;
+    $('realHits').replaceChildren();
+    for(const {team,p} of rows.slice(start,start+limit)){
+      const row=document.createElement('div');
+      row.className='line';
+      row.innerHTML=`<div><b>${p[0]}</b><small>${team} · ${position(p)}${status(p)}</small></div>`;
+      const button=document.createElement('button');
+      button.disabled=deal[1].keys.length===1&&deal[1].keys.includes(p[3]);
+      button.textContent=button.disabled?'Selected':'Try';
+      button.setAttribute('aria-label',button.textContent+' '+p[0]+' from '+team);
+      button.onclick=()=>{
+        toggle(false);
+        setDeal(1,team,[p[3]]);
+        focusOn('realHeading');
+      };
+      row.append(button);
+      $('realHits').append(row);
+    }
+  }
+  function toggle(show){
+    $('openSearch').setAttribute('aria-expanded',String(show));
+    $('openSearch').textContent=show?'Close finder':'Trade finder';
+    $('playerSearch').hidden=!show;
+    if(show){search();$('findName').focus()}
+  }
+  $('openSearch').onclick=()=>toggle($('playerSearch').hidden);
+  $('findName').oninput=$('findPosition').onchange=()=>{page=0;search()};
+  $('clearHits').onclick=()=>{
+    $('findName').value='';
+    $('findPosition').value='';
+    page=0;
+    search();
+    $('findName').focus();
+  };
+  function turnPage(step){
+    page+=step;
+    search();
+    ($('realHits').querySelector('button:enabled')??$('findName')).focus();
+  }
+  $('prevHits').onclick=()=>turnPage(-1);
+  $('nextHits').onclick=()=>turnPage(1);
+  $('startOver').onclick=()=>{keep();deal=sample();toggle(false);refresh();focusOn('realHeading')};
+  $('reverseEdit').onclick=()=>{
+    const previous=past.pop();
+    deal=previous.deal;
+    toggle(false);
+    refresh(previous.values);
+    focusOn('realHeading');
+  };
+  refresh();
+}
+startRosters();
 $('loading').hidden=true;
 $('desk').hidden=false;

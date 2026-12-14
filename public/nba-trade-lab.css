@@ -126,3 +126,35 @@
 #desk #myTrade{min-width:78px}
 #desk .largest{display:block;margin-top:4px}
 #desk #locate{margin-bottom:6px}
+#nba .modes{justify-content:space-between}
+#nba #realHeading{font:550 clamp(1.25rem,3vw,2rem) Fraunces,serif}
+#nba .columns,#nba #realResult{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--std-space-m)}
+#nba #partners section,#nba #realResult section{border-top:3px solid var(--green);padding:14px 0}
+#nba #partners section+section,#nba #realResult section+section{border-color:var(--rust)}
+#nba #partners button.link{padding:6px 0;margin-bottom:4px}
+#nba #partners select{margin:3px 0 8px}
+#nba small{line-height:1.5}
+#nba #realActions{justify-content:flex-start;padding-bottom:12px}
+#nba #realResult h3{margin-top:0}
+#nba #realResult p{margin:6px 0}
+#nba .finderBox{border-block:var(--rule);padding:16px 0;margin-bottom:16px}
+#nba input{display:block;background:var(--cream);border:1px solid var(--green);color:var(--green);font:1.06rem Source,serif;border-radius:0;padding:8px;min-height:48px;width:100%;margin:6px 0 12px;cursor:text}
+#nba #realHits .line{border-top:var(--rule);padding:10px 0}
+#nba #realHits button{min-width:64px}
+#nba ol{padding-left:24px}
+#nba li{margin:5px 0;font-size:1.04rem}
+#nba .drawer{margin-bottom:0}
+#desk #lessonMode{margin-top:20px}
+#nba #partners a{text-decoration:underline}
+#nba :is(button,select,input,summary){scroll-margin-block:24px}
+@media(max-width:760px){
+ #nba .columns{grid-template-columns:minmax(0,1fr);gap:8px}
+ #nba #realResult{gap:12px}
+ #nba #realResult :is(h3,p,small){overflow-wrap:anywhere}
+ #nba #realResult h3{font-size:1.14rem}
+ #nba #realResult p{font-size:1rem}
+ #nba #realResult small{font-size:.75rem}
+ #nba #partners select{font-size:1rem}
+ #nba .finderBox .line{flex-wrap:wrap}
+ #nba #realHits .line{flex-wrap:nowrap}
+}
