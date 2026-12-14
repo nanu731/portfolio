@@ -94,7 +94,7 @@ function render(){
     const largest=Math.max(...rows.map(p=>Math.abs(contribution(p))));
     const leaders=rows.filter(p=>Math.abs(Math.abs(contribution(p))-largest)<1e-9);
     $('largest'+i).textContent=largest<.005?'No individual change at this precision':
-      (leaders.length>1?'Tied for largest change':'Largest individual change')+' · '+
+      (leaders.length>1?'Tied for largest effect on team margin':'Largest effect on team margin')+' · '+
       leaders.map(p=>label(p)+' '+signed(contribution(p))).join(', ')+' per 100 possessions';
     $('rows'+i).innerHTML=rows.map(p=>{
       const before=p.incoming?0:p.min, shift=p.mp-before;
@@ -217,7 +217,7 @@ function find(){
   const shown=expanded?list:list.slice(0,4);
   const mine=trade.s.slice().sort();
   const position=h===trade.h?list.findIndex(r=>same(r.ids,mine)):-1;
-  $('locate').hidden=position<shown.length;
+  $('locate').hidden=position<4;
   $('back').textContent='Adjust minutes · '+summary();
   $('searching').textContent='Harbor offers '+label(player(h));
   $('clear').hidden=!size||!options.some(r=>r.changes.every(n=>n>=.005));
@@ -285,7 +285,8 @@ for(const id of ['search','size','both','rank']){
 $('locate').onclick=()=>{
   expanded=true;
   find();
-  const row=$('results').querySelector(`[data-pick="${trade.s.slice().sort().join(',')}"]`);
+  lastPick=trade.s.slice().sort().join(',');
+  const row=$('results').querySelector(`[data-pick="${lastPick}"]`);
   (row.querySelector('button')??row).focus();
   row.scrollIntoView({block:'center'});
 };
