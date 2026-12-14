@@ -90,3 +90,22 @@
 @media(max-height:500px){
  #desk #matches thead th{top:0}
 }
+#desk .actions{display:flex;flex-shrink:0}
+#desk .actions button{padding-inline:7px}
+#desk #custom{display:block;margin-top:10px}
+#desk #custom[hidden],#desk #notice:empty{display:none}
+#desk #notice{font-weight:bold}
+#desk #myTrade{white-space:nowrap}
+#desk #comparison summary{font-size:1rem;padding-block:10px;text-decoration:underline}
+#desk #results td b{white-space:normal}
+@media(max-width:600px){
+ #desk .actions button{padding:3px}
+ #desk #current{font-size:1rem}
+ #desk #searching{font-size:1rem}
+ #desk #results td b{font-size:.69rem}
+ #desk #matches button{scroll-margin-top:200px}
+}
+#desk #results tr{scroll-margin-block:200px 24px}
+#desk #results tr:focus-visible{outline:2px solid var(--rust)}
+#desk #matches th:first-child{overflow-wrap:anywhere}
+#desk #matches td{padding-inline:4px}

@@ -17,8 +17,10 @@ const playing=i=>incoming(i).some(id=>(trade.minutes[id]??player(id).min)>0);
 const preset=key=>clubs.map((_,i)=>!playing(i)?trade.first[i]:key==='shared'?'':staying(i).at(key==='top'?0:-1).id);
 const results=(first=trade.first)=>compare(trade.h,trade.s,first.map(id=>({first:id,minutes:trade.minutes})));
 const same=(a,b)=>a.join()===b.join();
+const custom=()=>trade.first.some(Boolean)||Object.keys(trade.minutes).length>0;
 const summary=()=>trade.h+' for '+trade.s.join(' + ');
 function remember(){
+  $('notice').textContent='';
   history.push(structuredClone(trade));
   if(history.length>60)history.shift();
 }
@@ -46,7 +48,7 @@ function render(){
   $('swap').textContent=`Harbor sends ${label(player(trade.h))} for ${trade.s.map(id=>label(player(id))).join(' and ')}.`;
   $('undo').disabled=!history.length;
   $('reset').disabled=JSON.stringify(trade)===JSON.stringify(opening());
-  $('minutes').disabled=!trade.first.some(Boolean)&&!Object.keys(trade.minutes).length;
+  $('minutes').disabled=!custom();
   const active=[0,1].filter(playing);
   for(const key of ['shared','top','bench']){
     const ids=preset(key);
@@ -54,12 +56,13 @@ function render(){
     $(key).setAttribute('aria-pressed',String(!!active.length&&same(ids,trade.first)));
     if(key!=='shared')$(key).querySelector('small').textContent=active.map(i=>ids[i]).join(' & ');
   }
+  $('custom').hidden=['shared','top','bench'].some(key=>same(preset(key),trade.first))&&!Object.keys(trade.minutes).length;
   const shared=results(['','']);
   const lesson=[];
   const openingSwap=trade.h==='H4'&&same(trade.s,['S7'])&&!Object.keys(trade.minutes).length;
   $('how').textContent=!active.length?'Both arrivals play zero minutes. Adjust minutes to try these options.':
     (active.length===1?'Only '+clubs[active[0]].name+' has arrivals playing. ':'')+
-    (openingSwap?'H4 and S7 contribute equally at their usual minutes. Taking time from a stronger player hurts more.':
+    (openingSwap?'H4 plays 32 minutes and S7 plays 24. Their contributions match, but Harbor has 8 minutes to fill and Summit needs to free up 8. Taking time from a stronger player hurts more.':
     'Each team has 240 minutes. Giving more time to higher-impact players raises its margin.');
   sides.forEach((s,i)=>{
     const club=clubs[i], priority=trade.first[i];
@@ -91,9 +94,10 @@ function render(){
       return `<tr><th scope="row">${p.id} <span>${p.role}</span></th><td>${signed(p.impact)}</td><td>${before}</td><td>${p.mp.toFixed(1)}</td><td class="${shift<=-.05?'down':''}">${Math.abs(shift)<.05?'0.0':(shift>0?'+':'')+shift.toFixed(1)}</td></tr>`;
     }).join('');
   });
-  if(active.some(i=>trade.first[i])){
+  $('comparison').hidden=!active.some(i=>trade.first[i]);
+  if(!$('comparison').hidden){
     const diff=active.map(i=>clubs[i].name+' '+signed(sides[i].delta-shared[i].delta));
-    lesson.push('Compared with sharing, '+diff.join(' and ')+'.');
+    $('difference').textContent='With the same arrivals and workloads, your plan changes the margin by '+diff.join(' and ')+' points per 100 possessions compared with sharing.';
   }
   $('lesson').textContent=lesson.join(' ');
   $('announce').textContent=summary()+'. '+verdict+'. '+sides.map((s,i)=>clubs[i].name+' '+signed(s.delta)).join(', ')+'. '+lesson.join(' ');
@@ -134,7 +138,13 @@ function changePlayers(h,s){
   trade.h=h;
   trade.s=s;
   for(const id of Object.keys(trade.minutes))if(![h,...s].includes(id))delete trade.minutes[id];
-  trade.first=trade.first.map((id,i)=>staying(i).some(p=>p.id===id)?id:'');
+  const notes=[];
+  trade.first=trade.first.map((id,i)=>{
+    if(!id||staying(i).some(p=>p.id===id))return id;
+    notes.push(id+' left. '+clubs[i].name+' now shares the adjustment.');
+    return '';
+  });
+  $('notice').textContent=notes.join(' ');
   lineup();
 }
 $('harbor').onchange=()=>changePlayers($('harbor').value,trade.s);
@@ -183,32 +193,35 @@ $('reset').onclick=()=>{
   focusOn('board');
 };
 $('undo').onclick=()=>{
+  $('notice').textContent='';
   trade=history.pop();
   lineup();
   if(!history.length)$('board').focus({preventScroll:true});
 };
 function find(){
   const h=$('search').value, size=Number($('size').value), rank=$('rank').value;
-  const list=offers(h).filter(r=>(!size||r.ids.length===size)&&
+  const options=offers(h);
+  const list=options.filter(r=>(!size||r.ids.length===size)&&
     (!$('both').checked||r.changes.every(n=>n>=.005)));
   if(rank!=='fair')list.sort((a,b)=>b.changes[rank]-a.changes[rank]);
   const shown=expanded?list:list.slice(0,4);
-  $('searching').textContent='Searching for '+label(player(h));
-  $('clear').hidden=!size||!offers(h).some(r=>r.changes.every(n=>n>=.005));
+  $('searching').textContent='Harbor offers '+label(player(h));
+  $('clear').hidden=!size||!options.some(r=>r.changes.every(n=>n>=.005));
   $('clear').textContent=size===1?'Include two-player swaps':'Include one-player swaps';
   $('count').textContent=list.length?
     `Showing ${shown.length} of ${list.length} for ${h}. `+(rank==='fair'?'Take the lower score in each row. The highest of those comes first.':''):
-    `No matches when teammates share minutes for ${h}. ${size===1?'No one-for-one swap improves both teams under these settings. ':''}Change the Harbor player or adjust minutes in your trade.`;
+    `No matches when teammates share minutes for ${h}. ${size===1?'No one-for-one swap improves both teams under these settings. ':''}Try another Harbor player. Changing minutes in Propose trade can change the result. Finder always shares minutes.`;
   $('empty').hidden=!!list.length;
   $('matches').hidden=!list.length;
   $('more').hidden=list.length<=4;
   $('more').textContent=expanded?'Show top 4':'Show all '+list.length;
   $('results').innerHTML=shown.map(({ids,changes})=>{
     const current=h===trade.h&&same([...trade.s].sort(),ids);
+    const locked=current&&!custom();
     const names=ids.map(id=>label(player(id))).join(' + ');
-    return `<tr><th scope="row">${names}${current?'<b>Same players</b>':''}</th>
+    return `<tr data-pick="${ids.join(',')}" tabindex="-1"><th scope="row">${names}${current&&!locked?'<b>Same players</b>':''}</th>
       ${changes.map(n=>`<td class="${n<=-.005?'down':''}">${signed(n)}</td>`).join('')}
-      <td><button data-deal="${ids.join(',')}" aria-label="Try ${h} for ${names} with shared minutes">Try ${ids.join('+')}</button></td></tr>`;
+      <td>${locked?'<b>Current</b>':`<button data-deal="${ids.join(',')}" aria-label="Try ${h} for ${names} with shared minutes">${current?'Try shared':'Try '+ids.join('+')}</button>`}</td></tr>`;
   }).join('');
 }
 function mode(finder){
@@ -224,14 +237,13 @@ function mode(finder){
     lastPick='';
   }
   $('search').dataset.started='yes';
-  $('current').textContent='My trade · '+summary();
+  $('current').textContent=summary()+(custom()?' · Custom minutes':' · Shared minutes');
   $('currentScore').textContent=results().map((s,i)=>clubs[i].name+' '+signed(s.delta)).join('  /  ')+' · margin change per 100 possessions';
   find();
 }
 function openOffer(h,s){
   remember();
   trade={...opening(),h,s};
-
   lastPick=s.join(',');
   lineup();
   mode(false);
@@ -259,16 +271,22 @@ for(const id of ['search','size','both','rank']){
 $('more').onclick=()=>{
   expanded=!expanded;
   find();
-  const buttons=$('results').querySelectorAll('button');
-  buttons[expanded?4:0].focus();
+  const rows=$('results').rows;
+  const index=expanded?4:0;
+  (rows[index].querySelector('button')??rows[index]).focus();
 };
 $('find').onclick=()=>{
   mode(true);
-  const last=$('results').querySelector(`[data-deal="${lastPick}"]`);
-  if(last)last.focus();
+  const last=$('results').querySelector(`[data-pick="${lastPick}"]`);
+  if(last)(last.querySelector('button')??last).focus();
   else $('search').focus();
 };
-$('back').onclick=$('propose').onclick=()=>{mode(false);focusOn('board')};
+$('back').onclick=()=>{
+  mode(false);
+  $('tune').open=true;
+  focusOn('adjust');
+};
+$('myTrade').onclick=$('propose').onclick=()=>{mode(false);focusOn('board')};
 // Keep the column labels directly below the comparison even when the text wraps.
 new ResizeObserver(([entry])=>{
   $('matches').style.setProperty('--offset',entry.target.offsetHeight+'px');
