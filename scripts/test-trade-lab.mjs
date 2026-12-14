@@ -36,3 +36,23 @@ for(const [first,h,s] of [[null,.103,-.199],[1,-1.590,-1.403],[8,1.644,1.059]]) 
   near(sides[0].keep,176/48);
   near(sides[1].keep,306/48);
 }
+// Editing the second arrival must leave the first player's workload intact.
+for(const p of clubs[0].players) {
+  for(const {ids} of offers(p.id).filter(r=>r.ids.length===2)){
+    for(const [a,b] of [[0,0],[48,48],[13,47],[48,0]]){
+      const minutes={[ids[0]]:a,[ids[1]]:b};
+      const plans=[{minutes,first:p.id==='H1'?'H8':'H1'}];
+      const [side]=compare(p.id,[...ids].reverse(),plans);
+      near(side.after.reduce((total,row)=>total+row.mp,0),240);
+      for(const row of side.after){
+        if(row.incoming)near(row.mp,minutes[row.id]);
+        assert(row.mp>=0&&row.mp<=48+1e-8);
+      }
+      near(side.delta,compare(p.id,ids,plans)[0].delta);
+      checks++;
+    }
+  }
+}
+for (const S1 of [-1,49,NaN,Infinity])
+  assert.throws(()=>compare('H4',['S7','S1'],[{minutes:{S1}}]));
+console.log(checks,'total rotations including two independent workloads');

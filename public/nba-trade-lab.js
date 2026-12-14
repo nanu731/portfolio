@@ -18,12 +18,13 @@ function distribute(rows,budget) {
     distribute(rows.filter(p=>!capped.includes(p)),budget-48*capped.length);
   } else for(const p of rows)p.mp=budget*p.min/total;
 }
-function side(team,leaving,arrivals,{mp,first}={}) {
+function side(team,leaving,arrivals,{mp,first,minutes}={}) {
   const rest=team.players.filter(p=>!leaving.includes(p)).map(p=>({...p}));
   const incoming=arrivals.map(p=>({...p,incoming:true}));
-  const minutes=mp??incoming[0].min;
-  if(!Number.isFinite(minutes)||minutes<0||minutes>48)throw Error('Invalid workload');
-  incoming[0].mp=minutes;
+  for (const [i,p] of incoming.entries()) {
+    p.mp=minutes?.[p.id]??(i===0?mp:null)??p.min;
+    if(!Number.isFinite(p.mp)||p.mp<0||p.mp>48)throw Error('Invalid workload');
+  }
   const take=incoming.reduce((sum,p)=>sum+p.mp,0);
   distribute(rest,240);
   const priority=rest.find(p=>p.id===first);
