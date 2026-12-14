@@ -1,3 +1,5 @@
+import {rating,evaluateTrade} from './nba-trade-impact.js';
+import {workloads2024} from './nba-par-2025.js';
 import {rosters} from './nba-rosters.js';
 import {clubs,compare,offers,exchange,roleCounts} from './nba-trade-lab.js';
 const $=id=>document.getElementById(id);
@@ -328,18 +330,32 @@ function startRosters(){
   const position=p=>p[1].split('/').map(code=>roles['GFC'.indexOf(code)]).join('/');
   const status=p=>p[2]==='(TW)'?' · Two-way':p[2]==='(GL)'?' · G League assignment':'';
   const title=p=>p[0]+' · '+position(p)+status(p);
+  function pastRole(p){
+    const record=workloads2024[rating(p)?.id];
+    if(!record)return null;
+    const [ticks,games]=record;
+    return {minutes:ticks/(600*games),games};
+  }
+  function reference(p){
+    const role=pastRole(p);
+    return role?'2023–24 · '+role.minutes.toFixed(1)+' min/game in '+role.games+' games':'2023–24 minutes unavailable';
+  }
+  const pickLabel=p=>title(p)+(rating(p)?'':' · Unrated');
   const sample=()=>['Boston Celtics','Los Angeles Lakers'].map((team,i)=>{
     const squad=byTeam.get(team).players;
     const first=squad.find(p=>p[0]===(i?'Walker Kessler':'Derrick White'))??squad[0];
     return {team,keys:[first[3]]};
   });
-  let deal=sample(), page=0;
+  let deal=sample(), page=0, lastPlan, editing;
   const past=[], limit=5;
   const picks=i=>deal[i].keys.map(key=>byKey.get(key));
   const names=i=>picks(i).map(p=>p[0]).join(' + ');
   const options=(values,selected)=>values.map(([key,name])=>new Option(name,key,false,key===selected));
-  const keep=()=>{
-    past.push({deal:structuredClone(deal),values:Array.from($('minutesFields').querySelectorAll('input'),e=>e.value)});
+  const snapshot=()=>({deal:structuredClone(deal),priorities:[0,1].map(i=>$('priority'+i).value),
+    values:Array.from($('minutesFields').querySelectorAll('input'),e=>e.value)});
+  const keep=(state=snapshot())=>{
+    past.push(state);
+    $('reverseEdit').disabled=false;
     if(past.length>50)past.shift();
   };
   function setDeal(i,team,keys){
@@ -356,11 +372,58 @@ function startRosters(){
       diff===0?'No minutes left to redistribute.':
       'Teammates need to '+(diff>0?'fill ':'give up ')+Math.abs(diff)+' min per game.';
   }
-  function refresh(values=[]){
+  function score(){
+    const teams=deal.map(d=>byTeam.get(d.team));
+    const plans=[0,1].map(i=>Array.from($('plan'+i).querySelectorAll('input'),el=>el.valueAsNumber));
+    const first=[0,1].map(i=>$('priority'+i).value);
+    $('impactScores').replaceChildren();
+    $('contributions').replaceChildren();
+    $('warning').textContent='';
+    for(const i of [0,1])$('subtotal'+i).textContent='';
+    let comparison;
+    try{
+      comparison=evaluateTrade(teams,[picks(0),picks(1)],plans,first);
+    }catch{
+      comparison={reason:'Unable to verify both rotations. Both scores are withheld.'};
+    }
+    const customized=first.some(Boolean)||plans.flat().some(v=>v!==24);
+    $('evenMinutes').disabled=!customized;
+    $('startOver').disabled=!customized&&JSON.stringify(deal)===JSON.stringify(sample());
+    $('impactDetail').hidden=!!comparison.reason;
+    if(comparison.reason){
+      $('impactScores').textContent=comparison.reason;
+      $('warning').textContent=plans.flat().some(m=>!Number.isInteger(2*m)||m<0||m>48)?'Check the minute entries below.':'Roster changes still appear below.';
+      return;
+    }
+    const {sides}=comparison;
+    $('impactScores').innerHTML=sides.map((s,i)=>`<section><b>${teams[i].team}</b>
+      <strong class="${s.delta<-.005?'down':''}">${signed(s.delta)}</strong>
+      <small>Gets ${names(1-i)}</small></section>`).join('');
+    sides.forEach((s,i)=>{
+      $('subtotal'+i).textContent=teams[i].team+' · '+signed(s.delta)+' points per 100';
+    });
+    const flags=[];
+    if(sides.some(s=>s.low<0&&s.high>0))flags.push('Changing which teammates adjust can reverse the result.');
+    if(sides.some(s=>s.stress>0&&Math.abs(s.delta)<=s.stress))flags.push('Rating uncertainty can erase the apparent advantage.');
+    if(!sides.some(s=>s.stress))flags.push('No rated minutes changed.');
+    flags.push('Historical scenario only. This does not predict the winner.');
+    $('warning').textContent=flags.join(' ');
+    $('contributions').innerHTML=sides.map((s,i)=>{
+      const rows=s.rows.filter(r=>r.before!==r.after);
+      const fixed=240-rows.reduce((n,r)=>n+r.before,0);
+      return `<section><h3>${teams[i].team}</h3>
+        <table><caption>Changed minutes · 2024–25 inputs</caption><thead><tr><th>Player</th><th>Min</th><th>Rating</th><th>Effect</th></tr></thead><tbody>
+        ${rows.map(r=>`<tr><th scope="row">${r.player[0]}<small>${r.stat.team} · ${r.stat.poss.toLocaleString('en-US')} possessions · SE ${r.stat.se.toFixed(1)}</small></th>
+        <td>${signed(r.after-r.before)}</td><td>${signed(r.stat.net)}</td><td>${signed((r.after-r.before)*r.stat.net/48)}</td></tr>`).join('')}
+        </tbody></table><p>${fixed} of 240 minutes belong to players outside this table and stay fixed.</p>
+        <p>${s.balance?'Range across the four teammates, lowest vs. highest rating first · '+signed(s.low)+' to '+signed(s.high):'No teammate adjustment needed.'}</p>
+        <p>Fixed minutes, all ratings shifted by ±1 SE · ${signed(s.delta-s.stress)} to ${signed(s.delta+s.stress)}</p></section>`;
+    }).join('');
+  }
+  function refresh(values=[],priorities=[]){
     const teams=deal.map(d=>byTeam.get(d.team));
     const after=exchange(...teams,picks(0),picks(1));
     $('reverseEdit').disabled=!past.length;
-    $('startOver').disabled=JSON.stringify(deal)===JSON.stringify(sample())&&!values.some(Boolean);
     $('sendNames').textContent=names(0);
     const lines=[];
     teams.forEach((team,i)=>{
@@ -368,7 +431,7 @@ function startRosters(){
       $('stamp'+i).textContent='Community list updated '+team.updated;
       $('stamp'+i).href='https://en.wikipedia.org/?oldid='+team.revision;
       const keys=deal[i].keys;
-      const available=j=>team.players.filter(p=>p[3]!==keys[1-j]).map(p=>[p[3],title(p)]);
+      const available=j=>team.players.filter(p=>p[3]!==keys[1-j]).map(p=>[p[3],pickLabel(p)]);
       $('out'+i).replaceChildren(...options(available(0),keys[0]));
       $('also'+i).replaceChildren(new Option('No second player',''),...options(available(1),keys[1]));
       $('also'+i).value=keys[1]??'';
@@ -383,14 +446,22 @@ function startRosters(){
         ${tw>3||after[i].length-tw>15?'<p class="down">Check roster space before assuming this swap works.</p>':''}</section>`);
       $('list'+i).innerHTML=`<h3>${team.team}</h3><p>Out · ${names(i)}</p><ol>${after[i].map(p=>
         `<li>${picks(1-i).includes(p)?'<b>In · </b>':''}${title(p)}</li>`).join('')}</ol>`;
+      const peers=team.players.filter(p=>!keys.includes(p[3])&&rating(p))
+        .sort((a,b)=>rating(b).poss-rating(a).poss||rating(a).id-rating(b).id).slice(0,4);
       $('plan'+i).innerHTML=`<h3>${team.team}</h3>`+[i,1-i].map((side,k)=>picks(side).map(p=>
-        `<label>${k?'After':'Before'} · ${p[0]}<input type="number" min="0" max="48" step="0.5" inputmode="decimal" placeholder="Minutes"></label>`).join('')).join('')+
-        `<p role="status" id="remaining${i}"></p>`;
+        `<label>${k?'After':'Before'} · ${p[0]}<input type="number" min="0" max="48" step="0.5" inputmode="decimal" placeholder="Minutes"><small>${reference(p)}</small></label>`).join('')).join('')+
+        `<label>Adjust first on ${team.team}<select id="priority${i}"><option value="">Share across four teammates</option></select></label>
+        <p id="remaining${i}"></p><b id="subtotal${i}"></b>`;
+      $('priority'+i).append(...options(peers.map(p=>[p[3],p[0]]),priorities[i]));
     });
     $('realResult').innerHTML=lines.join('');
-    $('minutesFields').querySelectorAll('input').forEach((e,k)=>{e.value=values[k]??''});
+    $('minutesFields').querySelectorAll('input').forEach((e,k)=>{e.value=values[k]??'24'});
     plan(0);
     plan(1);
+    $('pastMinutes').disabled=![...picks(0),...picks(1)].every(pastRole);
+    lastPlan=snapshot();
+    editing=null;
+    score();
     if(!$('playerSearch').hidden)search();
   }
   for(const i of [0,1]){
@@ -403,10 +474,17 @@ function startRosters(){
       <small><a id="stamp${i}"></a></small></section>`);
     $('realTables').insertAdjacentHTML('beforeend',`<section id="list${i}"></section>`);
     $('minutesFields').insertAdjacentHTML('beforeend',`<section id="plan${i}"></section>`);
-    $('plan'+i).oninput=()=>{plan(i);$('startOver').disabled=false};
+    $('plan'+i).addEventListener('focusout',()=>{editing=null});
+    $('plan'+i).oninput=e=>{
+      if(editing!==e.target)keep(lastPlan);
+      editing=e.target.tagName==='INPUT'?e.target:null;
+      lastPlan=snapshot();
+      plan(i);
+      score();
+    };
     $('club'+i).onchange=e=>{
       const team=byTeam.get(e.target.value);
-      setDeal(i,team.team,[team.players.find(p=>!p[2])[3]]);
+      setDeal(i,team.team,[(team.players.find(p=>rating(p)&&!p[2])??team.players[0])[3]]);
       $('out'+i).focus();
     };
     $('out'+i).onchange=e=>setDeal(i,deal[i].team,[e.target.value,...deal[i].keys.slice(1)]);
@@ -430,7 +508,7 @@ function startRosters(){
   function search(){
     const term=clean($('findName').value),role=$('findPosition').value;
     const rows=rosters.filter(c=>c.team!==deal[0].team).flatMap(c=>c.players
-      .filter(p=>p[1].includes(role)&&clean(p[0]+' '+c.team).includes(term))
+      .filter(p=>(!$('ratedOnly').checked||rating(p))&&p[1].includes(role)&&clean(p[0]+' '+c.team).includes(term))
       .map(p=>({team:c.team,p}))).sort((a,b)=>a.p[0].localeCompare(b.p[0],'en'));
     page=Math.min(page,Math.max(0,Math.ceil(rows.length/limit)-1));
     const start=page*limit;
@@ -442,7 +520,7 @@ function startRosters(){
     for(const {team,p} of rows.slice(start,start+limit)){
       const row=document.createElement('div');
       row.className='line';
-      row.innerHTML=`<div><b>${p[0]}</b><small>${team} · ${position(p)}${status(p)}</small></div>`;
+      row.innerHTML=`<div><b>${p[0]}</b><small>${team} · ${position(p)}${status(p)} · ${rating(p)?'Rated':'Unrated'}</small></div>`;
       const button=document.createElement('button');
       button.disabled=deal[1].keys.length===1&&deal[1].keys.includes(p[3]);
       button.textContent=button.disabled?'Selected':'Try';
@@ -463,8 +541,9 @@ function startRosters(){
     if(show){search();$('findName').focus()}
   }
   $('openSearch').onclick=()=>toggle($('playerSearch').hidden);
-  $('findName').oninput=$('findPosition').onchange=()=>{page=0;search()};
+  $('ratedOnly').onchange=$('findName').oninput=$('findPosition').onchange=()=>{page=0;search()};
   $('clearHits').onclick=()=>{
+    $('ratedOnly').checked=false;
     $('findName').value='';
     $('findPosition').value='';
     page=0;
@@ -478,12 +557,18 @@ function startRosters(){
   }
   $('prevHits').onclick=()=>turnPage(-1);
   $('nextHits').onclick=()=>turnPage(1);
+  $('pastMinutes').onclick=()=>{
+    const players=[...picks(0),...picks(1),...picks(1),...picks(0)];
+    keep();
+    refresh(players.map(p=>Math.round(pastRole(p).minutes*2)/2),lastPlan.priorities);
+  };
+  $('evenMinutes').onclick=()=>{keep();refresh()};
   $('startOver').onclick=()=>{keep();deal=sample();toggle(false);refresh();focusOn('realHeading')};
   $('reverseEdit').onclick=()=>{
     const previous=past.pop();
     deal=previous.deal;
     toggle(false);
-    refresh(previous.values);
+    refresh(previous.values,previous.priorities);
     focusOn('realHeading');
   };
   refresh();
