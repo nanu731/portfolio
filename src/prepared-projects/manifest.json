@@ -49,6 +49,8 @@
     }
   ],
   "assets": {
+    "nba-trade-impact.js": "1ee2df62661638cb5e562d04177f39dde48ac1bb739b83e3336e6e41c9960e5f",
+    "nba-par-2025.js": "4cccd4ff232b753db34f709ed7e4a442bf54a69db6441f3ca2b85d37cf47943a",
     "nba-rosters.js": "feb404d3049c420a8a15c84543b594d90bf8c712c909d5c6d045b36dfcf07b32",
     "nba-trade-lab.js": "e9337b38113ca19168eb21271e47d483861fb2dcfb901cfd8238be5704728371",
     "nba-trade-lab.css": "e4e3aeee1ca5a72f4aa5a1aac1a7f1ff699ee2871b1f9beb753d86ad3b76e2b1",

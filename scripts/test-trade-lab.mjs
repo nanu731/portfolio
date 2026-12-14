@@ -90,3 +90,56 @@ for(const a of rosters)for(const b of rosters)if(a!==b){
   }
 }
 console.log(all.length,'roster entries and',trades,'two-team package checks passed');
+
+import {history2025} from '../public/nba-par-2025.js';
+import {rating,evaluateTrade} from '../public/nba-trade-impact.js';
+const covered=all.filter(rating);
+assert.equal(covered.length,351);
+assert.equal(new Set(covered.map(p=>rating(p).id)).size,351);
+assert.equal(Object.keys(history2025).length,covered.length);
+assert(covered.every(p=>/^[A-Z/]+$/.test(rating(p).team)));
+const teams=['Boston Celtics','Los Angeles Lakers'].map(name=>rosters.find(c=>c.team===name));
+const pair=['Derrick White','Walker Kessler'].map(name=>[all.find(p=>p[0]===name)]);
+const run=(a,b,first)=>evaluateTrade(teams,pair,[a,b],first);
+const equal=run([24,24],[24,24]).sides;
+near(equal[0].delta,-1.445);
+near(equal[1].delta,1.445);
+near(equal[0].stress,3.25);
+for(const result of run([0,0],[0,0]).sides){
+  near(result.delta,0);
+  near(result.stress,0);
+}
+const altered=run([24,32],[24,24]).sides[0];
+near(altered.delta,-1.919583333333);
+near(altered.stress,4.358333333333);
+near(altered.low,-1.955);
+near(altered.high,-1.876666666667);
+near(run([24,32],[24,24],['Jayson_Tatum','']).sides[0].delta,altered.high);
+assert(run([24,32],[24,24],['unknown','']).reason);
+for(const bad of [-1,.25,49,NaN,Infinity,'',null])assert(run([24,bad],[24,24]).reason);
+assert(run([24],[24,24]).reason);
+const unknown=teams[0].players.find(p=>!rating(p));
+assert(evaluateTrade(teams,[[unknown],pair[1]],[[24,24],[24,24]]).reason);
+let scenarios=0;
+for(const a of rosters)for(const b of rosters)if(a!==b){
+  for(const n of [1,2])for(const m of [1,2]){
+    const selected=[a.players.filter(rating).slice(0,n),b.players.filter(rating).slice(-m)];
+    for(const [x,y] of [[0,48],[48,0],[23.5,31]]){
+      const plan=selected.map((ps,i)=>[...ps.map(()=>x),...selected[1-i].map(()=>y)]);
+      const result=evaluateTrade([a,b],selected,plan);
+      for(const s of result.sides){
+        const rated=s.rows.filter(r=>r.stat);
+        assert(s.rows.every(r=>r.stat||r.before===r.after));
+        for(const key of ['before','after']){
+          near(s.rows.reduce((t,r)=>t+r[key],0),240);
+          assert(s.rows.every(r=>r[key]>=0&&r[key]<=48));
+        }
+        const score=key=>rated.reduce((t,r)=>t+r.stat.net*r[key],0)/48;
+        near(s.delta,score('after')-score('before'));
+        assert(s.low<=s.delta+1e-9&&s.high>=s.delta-1e-9&&s.stress>=0);
+        scenarios++;
+      }
+    }
+  }
+}
+console.log(scenarios,'team impact scenarios, independent examples and abstentions passed');
