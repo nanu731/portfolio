@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { clubs, compare, offers } from '../public/nba-trade-lab.js';
+import { clubs, compare, offers, exchange, roleCounts } from '../public/nba-trade-lab.js';
 
 const near = (x,y) => assert(Math.abs(x-y)<1e-8, x+' vs '+y);
 let checks=0;
@@ -56,3 +56,37 @@ for(const p of clubs[0].players) {
 for (const S1 of [-1,49,NaN,Infinity])
   assert.throws(()=>compare('H4',['S7','S1'],[{minutes:{S1}}]));
 console.log(checks,'total rotations including two independent workloads');
+
+import { rosters } from '../public/nba-rosters.js';
+assert.equal(new Set(rosters.map(t=>t.team)).size,30);
+assert.equal(new Set(rosters.map(t=>t.revision)).size,30);
+const all=rosters.flatMap(t=>t.players);
+assert.equal(all.length,526);
+assert.equal(new Set(all.map(p=>p[3])).size,526);
+assert.equal(all.filter(p=>p[2]==='(TW)').length,90);
+assert(all.every(([name,pos,flag,key])=>name&&key&&['G','F','C','G/F','F/C'].includes(pos)&&
+  ['','(TW)','(GL)'].includes(flag)&&!/[<>&"]/.test(name+key)));
+for(const club of rosters){
+  assert([17,18].includes(club.players.length));
+  assert.equal(club.players.filter(p=>p[2]==='(TW)').length,3);
+  assert(/^\d+$/.test(club.revision));
+  assert(!isNaN(Date.parse(club.updated)));
+}
+const [left,right]=rosters;
+for(const picks of [[],[left.players[0],left.players[0]],right.players.slice(0,1),left.players.slice(0,3)])
+  assert.throws(()=>exchange(left,right,picks,[right.players[0]]));
+assert.throws(()=>exchange(left,left,[left.players[0]],[left.players[1]]));
+assert.deepEqual(roleCounts([['A','G/F'],['B','F/C'],['C','C']]),[1,2,2]);
+let trades=0;
+for(const a of rosters)for(const b of rosters)if(a!==b){
+  for(const n of [1,2])for(const m of [1,2]){
+    const outgoing=a.players.slice(0,n),incoming=b.players.slice(-m);
+    const [afterA,afterB]=exchange(a,b,outgoing,incoming);
+    assert.equal(afterA.length,a.players.length-n+m);
+    assert.equal(afterB.length,b.players.length-m+n);
+    assert.deepEqual(new Set([...afterA,...afterB]),new Set([...a.players,...b.players]));
+    assert(outgoing.every(p=>afterB.includes(p))&&incoming.every(p=>afterA.includes(p)));
+    trades++;
+  }
+}
+console.log(all.length,'roster entries and',trades,'two-team package checks passed');

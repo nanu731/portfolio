@@ -59,3 +59,15 @@ export function offers(id) {
   }
   return rows.sort((a,b)=>Math.min(...b.changes)-Math.min(...a.changes));
 }
+
+// This branch uses roster facts only. The illustrative ratings above never enter it.
+export function exchange(from,to,sent,received){
+  const valid=(team,group)=>group.length>=1&&group.length<=2&&new Set(group).size===group.length&&
+    group.every(p=>team.players.includes(p));
+  if(from===to||!valid(from,sent)||!valid(to,received))throw Error('Choose distinct players from two teams.');
+  const rotate=(club,out,arrivals)=>[...arrivals,...club.players.filter(p=>!out.includes(p))];
+  return [rotate(from,sent,received),rotate(to,received,sent)];
+}
+export function roleCounts(rows){
+  return ['G','F','C'].map(role=>rows.filter(p=>p[1].includes(role)).length);
+}

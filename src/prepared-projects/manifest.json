@@ -49,7 +49,8 @@
     }
   ],
   "assets": {
-    "nba-trade-lab.js": "e3d8cbe07707ab872face027e5a06eb610e45d87edc265e0b15bb590d31c8cc0",
+    "nba-rosters.js": "feb404d3049c420a8a15c84543b594d90bf8c712c909d5c6d045b36dfcf07b32",
+    "nba-trade-lab.js": "e9337b38113ca19168eb21271e47d483861fb2dcfb901cfd8238be5704728371",
     "nba-trade-lab.css": "ee4a3dbdea325bf0da260a54ae0ae1d83445a6c79c69c4501407153488199756",
     "nba-trade-controls.js": "2041711667906b2bf6ac5271eb8bb848bad7601ab3db3d28c5b21e61f91c6417",
     "moneyball-courtside.LICENSE.txt": "e12ce9ce10be754827bd42ce3cafd8ccc81b0bfe7ecdaf129221a07743f5b6a4",
