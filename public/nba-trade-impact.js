@@ -61,7 +61,7 @@ export function evaluateTrade(teams,picks,plans,first=['','']){
   const keys=teams.flatMap(c=>c.players.map(p=>p[3]));
   if(keys.length!==new Set(keys).size)throw Error('Duplicate roster identity');
   const missing=picks.flat().filter(p=>!rating(p));
-  if(missing.length)return {reason:'No verified 2024–25 rating for '+missing.map(p=>p[0]).join(', ')+'. Both scores are withheld.'};
+  if(missing.length)return {reason:'No eligible 2024–25 rating for '+missing.map(p=>p[0]).join(', ')+'. Both scores are withheld. Each traded player needs a verified match with at least 250 possessions.'};
   if(plans.length!==2||!plans.every(ms=>ms.length===picks[0].length+picks[1].length&&
       ms.every(m=>valid(m)&&Number.isInteger(2*m))))
     return {reason:'Enter every workload from 0 to 48 in half-minute steps to compare both teams.'};

@@ -91,7 +91,7 @@ for(const a of rosters)for(const b of rosters)if(a!==b){
 }
 console.log(all.length,'roster entries and',trades,'two-team package checks passed');
 
-import {history2025} from '../public/nba-par-2025.js';
+import {history2025,workloads2024} from '../public/nba-par-2025.js';
 import {rating,evaluateTrade} from '../public/nba-trade-impact.js';
 const covered=all.filter(rating);
 assert.equal(covered.length,351);
@@ -143,3 +143,61 @@ for(const a of rosters)for(const b of rosters)if(a!==b){
   }
 }
 console.log(scenarios,'team impact scenarios, independent examples and abstentions passed');
+
+// Optional replay with LUMA's pinned 2023-24.csv.gz, linked in nba-par-2025.js.
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
+function reconstruct(path){
+  const raw=readFileSync(path);
+  assert.equal(createHash('sha256').update(raw).digest('hex'),'1ecbb0185fd26f45e70d785768410ff51e339a902987f48e4e414b379a11260d');
+  const games=new Map(), players=new Map();
+  const [header,...lines]=gunzipSync(raw).toString().trim().split(/\r?\n/);
+  assert.equal(lines.length,36342);
+  assert.equal(header.split(',')[12],'seconds');
+  for(const line of lines){
+    const cells=line.split(',').map(Number);
+    const [game,order]=cells,ids=cells.slice(2,12),ticks=Math.round(cells[12]*10);
+    const state=games.get(game)??{count:0,elapsed:0,sides:new Map()};
+    assert.equal(order,state.count++);
+    near(10*cells[13],state.elapsed);
+    near(10*cells[12],ticks);
+    assert(ticks>=0);
+    assert.equal(new Set(ids).size,10);
+    ids.forEach((id,i)=>{
+      assert(Number.isInteger(id)&&id>0);
+      if(state.sides.has(id))assert.equal(state.sides.get(id),i<5);
+      state.sides.set(id,i<5);
+      if(!ticks)return;
+      const log=players.get(id)??new Map();
+      log.set(game,(log.get(game)??0)+ticks);
+      players.set(id,log);
+    });
+    state.elapsed+=ticks;
+    games.set(game,state);
+  }
+  assert.equal(games.size,1230);
+  const off=[];
+  for(const [game,{elapsed}] of games){
+    const ot=Math.max(0,Math.round((elapsed-28800)/3000));
+    const diff=elapsed-28800-3000*ot;
+    if(diff)off.push([game,diff]);
+  }
+  assert.deepEqual(off,[[22300214,10],[22300666,10],[22300898,-10]]);
+  return Object.fromEntries(covered.map(p=>rating(p).id).filter(id=>players.has(id)).map(id=>{
+    const log=players.get(id);
+    return [id,[[...log.values()].reduce((a,b)=>a+b,0),log.size]];
+  }));
+}
+assert.equal(Object.keys(workloads2024).length,301);
+assert.deepEqual(workloads2024[1628401],[1428686,73]);
+assert.deepEqual(workloads2024[1631117],[895855,64]);
+const ratedIds=new Set(covered.map(p=>rating(p).id));
+for(const [id,[ticks,games]] of Object.entries(workloads2024)){
+  assert(ratedIds.has(Number(id))&&Number.isInteger(games)&&games>0);
+  assert(Number.isInteger(ticks)&&ticks>0&&ticks/(600*games)<=48);
+}
+if(process.argv[2]){
+  assert.deepEqual(reconstruct(process.argv[2]),workloads2024);
+  console.log('Replayed all 301 workloads from 36,342 lineup stints');
+}
