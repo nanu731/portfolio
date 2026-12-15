@@ -1,5 +1,4 @@
-import {rating,evaluateTrade} from './nba-trade-impact.js';
-import {workloads2024} from './nba-par-2025.js';
+import {projection as rating,evaluateTrade,rotationGroup} from './nba-trade-impact.js';
 import {rosters} from './nba-rosters.js';
 import {clubs,compare,offers,exchange,roleCounts} from './nba-trade-lab.js';
 const $=id=>document.getElementById(id);
@@ -330,17 +329,14 @@ function startRosters(){
   const position=p=>p[1].split('/').map(code=>roles['GFC'.indexOf(code)]).join('/');
   const status=p=>p[2]==='(TW)'?' · Two-way':p[2]==='(GL)'?' · G League assignment':'';
   const title=p=>p[0]+' · '+position(p)+status(p);
-  function pastRole(p){
-    const record=workloads2024[rating(p)?.id];
-    if(!record)return null;
-    const [ticks,games]=record;
-    return {minutes:ticks/(600*games),games};
-  }
   function reference(p){
-    const role=pastRole(p);
-    return role?'2023–24 · '+role.minutes.toFixed(1)+' min/game in '+role.games+' games':'2023–24 minutes unavailable';
+    const r=rating(p);
+    if(!r)return 'No NBA minutes in the three-season window';
+    if(!r.mpg)return '2024–25 evidence only · 24 min assumed';
+    return (r.games?'2026–27':'2025–26 only')+' · '+r.mpg.toFixed(1)+' min/game in '+(r.games||r.lastGames)+' games';
   }
-  const pickLabel=p=>title(p)+(rating(p)?'':' · Unrated');
+  const coverage=p=>!rating(p)?'No estimate':!rating(p).games?'Prior only':rating(p).minutes<100?'Under 100 min':'This season';
+  const pickLabel=p=>title(p)+(coverage(p)==='This season'?'':' · '+coverage(p));
   const sample=()=>['Boston Celtics','Los Angeles Lakers'].map((team,i)=>{
     const squad=byTeam.get(team).players;
     const first=squad.find(p=>p[0]===(i?'Walker Kessler':'Derrick White'))??squad[0];
@@ -349,6 +345,10 @@ function startRosters(){
   let deal=sample(), page=0, lastPlan, editing;
   const past=[], limit=5;
   const picks=i=>deal[i].keys.map(key=>byKey.get(key));
+  function defaultMinutes(){
+    return [...picks(0),...picks(1),...picks(1),...picks(0)].map(p=>
+      Math.min(48,Math.round((rating(p)?.mpg??24)*2)/2));
+  }
   const names=i=>picks(i).map(p=>p[0]).join(' + ');
   const options=(values,selected)=>values.map(([key,name])=>new Option(name,key,false,key===selected));
   const snapshot=()=>({deal:structuredClone(deal),priorities:[0,1].map(i=>$('priority'+i).value),
@@ -382,12 +382,14 @@ function startRosters(){
     for(const i of [0,1])$('subtotal'+i).textContent='';
     let comparison;
     try{
-      comparison=evaluateTrade(teams,[picks(0),picks(1)],plans,first);
+      comparison=evaluateTrade(teams,[picks(0),picks(1)],plans,first,rating);
     }catch{
       comparison={reason:'Unable to verify both rotations. Both scores are withheld.'};
     }
-    const customized=first.some(Boolean)||plans.flat().some(v=>v!==24);
-    $('evenMinutes').disabled=!customized;
+    const start=defaultMinutes();
+    const customized=first.some(Boolean)||plans.flat().some((v,i)=>v!==start[i]);
+    $('evenMinutes').disabled=!first.some(Boolean)&&plans.flat().every(v=>v===24);
+    $('pastMinutes').disabled=!customized;
     $('startOver').disabled=!customized&&JSON.stringify(deal)===JSON.stringify(sample());
     $('impactDetail').hidden=!!comparison.reason;
     if(comparison.reason){
@@ -398,29 +400,35 @@ function startRosters(){
     const {sides}=comparison;
     $('impactScores').innerHTML=sides.map((s,i)=>`<section><b>${teams[i].team}</b>
       <strong class="${s.delta<-.005?'down':''}">${signed(s.delta)}</strong>
-      <small>Gets ${names(1-i)}</small></section>`).join('');
+      <small>Gets ${picks(1-i).map((p,j)=>p[0]+' · '+plans[i][picks(i).length+j]+' min').join(' + ')}</small></section>`).join('');
     sides.forEach((s,i)=>{
-      $('subtotal'+i).textContent=teams[i].team+' · '+signed(s.delta)+' points per 100';
+      $('subtotal'+i).textContent=teams[i].team+' · '+signed(s.delta)+' points per game';
     });
     const flags=[];
     if(sides.some(s=>s.low<0&&s.high>0))flags.push('Changing which teammates adjust can reverse the result.');
-    if(sides.some(s=>s.stress>0&&Math.abs(s.delta)<=s.stress))flags.push('Rating uncertainty can erase the apparent advantage.');
-    if(!sides.some(s=>s.stress))flags.push('No rated minutes changed.');
-    flags.push('Historical scenario only. This does not predict the winner.');
+    if(sides.some(s=>s.baseline*s.delta<0))flags.push('The early-season adjustment changes the direction of a score.');
+    const prior=picks(0).concat(picks(1)).filter(p=>!rating(p).games);
+    const thin=picks(0).concat(picks(1)).filter(p=>rating(p).games&&rating(p).minutes<100);
+    if(prior.length)flags.push('No current minutes for '+prior.map(p=>p[0]).join(', ')+'. Earlier seasons only.');
+    if(thin.length)flags.push('Under 100 minutes this season for '+thin.map(p=>p[0]).join(', ')+'.');
+    if(!sides.some(s=>s.rows.some(r=>r.before!==r.after)))flags.push('No minutes changed.');
+    const limited=picks(0).concat(picks(1)).filter(p=>rating(p).prior===0);
+    if(limited.length)flags.push('Role and team results alone drive the estimate for '+limited.map(p=>p[0]).join(', ')+'.');
+    flags.push('Experimental. The historical test covers team margins. Individual trade effects remain unverified.');
     $('warning').textContent=flags.join(' ');
     $('contributions').innerHTML=sides.map((s,i)=>{
       const rows=s.rows.filter(r=>r.before!==r.after);
       const fixed=240-rows.reduce((n,r)=>n+r.before,0);
       return `<section><h3>${teams[i].team}</h3>
-        <table><caption>Changed minutes · 2024–25 inputs</caption><thead><tr><th>Player</th><th>Min</th><th>Rating</th><th>Effect</th></tr></thead><tbody>
-        ${rows.map(r=>`<tr><th scope="row">${r.player[0]}<small>${r.stat.team} · ${r.stat.poss.toLocaleString('en-US')} possessions · SE ${r.stat.se.toFixed(1)}</small></th>
+        <table><caption>Projected change · points per game</caption><thead><tr><th>Player</th><th>Δ Min</th><th>Model</th><th>Effect</th></tr></thead><tbody>
+        ${rows.map(r=>`<tr><th scope="row">${r.player[0]}<small>${reference(r.player)}</small><small>Prior ${signed(r.stat.prior)} · Role ${signed(r.stat.role)} · Team update ${signed(r.stat.update)}</small><small>${r.stat.poss?'Current Par ± '+signed(r.stat.par)+' over '+r.stat.poss.toLocaleString('en-US')+' possessions':'Current Par ± unavailable'}</small></th>
         <td>${signed(r.after-r.before)}</td><td>${signed(r.stat.net)}</td><td>${signed((r.after-r.before)*r.stat.net/48)}</td></tr>`).join('')}
         </tbody></table><p>${fixed} of 240 minutes belong to players outside this table and stay fixed.</p>
         <p>${s.balance?'Range across the four teammates, lowest vs. highest rating first · '+signed(s.low)+' to '+signed(s.high):'No teammate adjustment needed.'}</p>
-        <p>Fixed minutes, all ratings shifted by ±1 SE · ${signed(s.delta-s.stress)} to ${signed(s.delta+s.stress)}</p></section>`;
+        <p>Same minutes without the team update · ${signed(s.baseline)}</p></section>`;
     }).join('');
   }
-  function refresh(values=[],priorities=[]){
+  function refresh(values=defaultMinutes(),priorities=[]){
     const teams=deal.map(d=>byTeam.get(d.team));
     const after=exchange(...teams,picks(0),picks(1));
     $('reverseEdit').disabled=!past.length;
@@ -446,8 +454,7 @@ function startRosters(){
         ${tw>3||after[i].length-tw>15?'<p class="down">Check roster space before assuming this swap works.</p>':''}</section>`);
       $('list'+i).innerHTML=`<h3>${team.team}</h3><p>Out · ${names(i)}</p><ol>${after[i].map(p=>
         `<li>${picks(1-i).includes(p)?'<b>In · </b>':''}${title(p)}</li>`).join('')}</ol>`;
-      const peers=team.players.filter(p=>!keys.includes(p[3])&&rating(p))
-        .sort((a,b)=>rating(b).poss-rating(a).poss||rating(a).id-rating(b).id).slice(0,4);
+      const peers=rotationGroup(team.players.filter(p=>!keys.includes(p[3])),rating);
       $('plan'+i).innerHTML=`<h3>${team.team}</h3>`+[i,1-i].map((side,k)=>picks(side).map(p=>
         `<label>${k?'After':'Before'} · ${p[0]}<input type="number" min="0" max="48" step="0.5" inputmode="decimal" placeholder="Minutes"><small>${reference(p)}</small></label>`).join('')).join('')+
         `<label>Adjust first on ${team.team}<select id="priority${i}"><option value="">Share across four teammates</option></select></label>
@@ -458,7 +465,6 @@ function startRosters(){
     $('minutesFields').querySelectorAll('input').forEach((e,k)=>{e.value=values[k]??'24'});
     plan(0);
     plan(1);
-    $('pastMinutes').disabled=![...picks(0),...picks(1)].every(pastRole);
     lastPlan=snapshot();
     editing=null;
     score();
@@ -520,7 +526,7 @@ function startRosters(){
     for(const {team,p} of rows.slice(start,start+limit)){
       const row=document.createElement('div');
       row.className='line';
-      row.innerHTML=`<div><b>${p[0]}</b><small>${team} · ${position(p)}${status(p)} · ${rating(p)?'Rated':'Unrated'}</small></div>`;
+      row.innerHTML=`<div><b>${p[0]}</b><small>${team} · ${position(p)}${status(p)} · ${coverage(p)}</small></div>`;
       const button=document.createElement('button');
       button.disabled=deal[1].keys.length===1&&deal[1].keys.includes(p[3]);
       button.textContent=button.disabled?'Selected':'Try';
@@ -557,12 +563,8 @@ function startRosters(){
   }
   $('prevHits').onclick=()=>turnPage(-1);
   $('nextHits').onclick=()=>turnPage(1);
-  $('pastMinutes').onclick=()=>{
-    const players=[...picks(0),...picks(1),...picks(1),...picks(0)];
-    keep();
-    refresh(players.map(p=>Math.round(pastRole(p).minutes*2)/2),lastPlan.priorities);
-  };
-  $('evenMinutes').onclick=()=>{keep();refresh()};
+  $('pastMinutes').onclick=()=>{keep();refresh()};
+  $('evenMinutes').onclick=()=>{keep();refresh(defaultMinutes().map(()=>24))};
   $('startOver').onclick=()=>{keep();deal=sample();toggle(false);refresh();focusOn('realHeading')};
   $('reverseEdit').onclick=()=>{
     const previous=past.pop();
