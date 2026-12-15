@@ -201,3 +201,47 @@ if(process.argv[2]){
   assert.deepEqual(reconstruct(process.argv[2]),workloads2024);
   console.log('Replayed all 301 workloads from 36,342 lineup stints');
 }
+
+import {players} from '../public/nba-forecast.js';
+import {projection} from '../public/nba-trade-impact.js';
+assert.equal(Object.keys(players).length,526);
+assert.equal(new Set(all.map(p=>players[p[3]][0])).size,526);
+assert.equal(all.filter(projection).length,513);
+assert.equal(all.filter(p=>projection(p)?.games).length,487);
+assert.equal(all.filter(p=>projection(p)?.poss).length,407);
+const livePair=pair.map(([p])=>projection(p));
+near(livePair[0].net,5.852587304);
+near(livePair[1].net,2.239601414);
+const live=(picks,plan)=>evaluateTrade(teams,picks,plan,undefined,projection);
+const sample=live(pair,[[24,24],[24,24]]).sides;
+near(sample[0].delta,(2.239601414-5.852587304)/2);
+near(sample[0].baseline,(1.919229956-5.610225852)/2);
+near(sample[0].delta,-sample[1].delta);
+assert(live(pair,[[24,49],[24,24]]).reason);
+let comparisons=0;
+for(const a of rosters)for(const b of rosters)if(a!==b){
+  for(const [n,m] of [[1,1],[1,2],[2,1],[2,2]]){
+    const ps=[a.players.filter(projection).slice(0,n),b.players.filter(projection).slice(-m)];
+    for(const [x,y] of [[48,0],[0,48],[25.5,30]]){
+      const plans=ps.map((out,i)=>[...out.map(()=>x),...ps[1-i].map(()=>y)]);
+      for(const s of evaluateTrade([a,b],ps,plans,undefined,projection).sides){
+        assert(s.group.every(p=>projection(p).minutes>0));
+        assert(s.rows.every(r=>r.stat||r.before===r.after));
+        assert(Number.isFinite(s.baseline)&&s.low<=s.delta+1e-9&&s.high>=s.delta-1e-9);
+        const total=k=>s.rows.filter(r=>r.stat).reduce((v,r)=>v+r[k]*r.stat.net/48,0);
+        near(s.delta,total('after')-total('before'));
+        for(const k of ['before','after']){
+          near(s.rows.reduce((v,r)=>v+r[k],0),240);
+          assert(s.rows.every(r=>r[k]>=0&&r[k]<=48));
+        }
+        comparisons++;
+      }
+    }
+  }
+}
+for(const t of rosters)for(const p of t.players){
+  const other=rosters.find(a=>a!==t);
+  const result=evaluateTrade([t,other],[[p],[other.players.find(projection)]],[[24,24],[24,24]],undefined,projection);
+  assert.equal(!!result.sides,!!projection(p));
+}
+console.log(comparisons,'forecast scenarios and all 526 eligibility decisions passed');
