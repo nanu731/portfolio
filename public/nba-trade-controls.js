@@ -1,580 +1,242 @@
-import {projection as rating,evaluateTrade,rotationGroup} from './nba-trade-impact.js';
-import {rosters} from './nba-rosters.js';
-import {clubs,compare,offers,exchange,roleCounts} from './nba-trade-lab.js';
-const $=id=>document.getElementById(id);
-const logo=i=>'<svg aria-hidden="true" viewBox="0 0 56 56" width="54" height="54"><circle cx="28" cy="28" r="27" fill="currentColor"/><g fill="none" stroke="var(--cream)" stroke-width="2.5" stroke-linejoin="round">'+
-  (i?'<path d="M7 37 23 13 39 37H7 M29 22 35 15 49 37H39 M16 24l7 3 5-5"/>':
-  '<path d="M9 32q5-5 10 0t10 0t10 0t9 0M12 39q4-4 8 0t8 0t8 0t8 0M27 10V27H14zM32 16V27H42z"/>')+'</g></svg>';
-const players=clubs.flatMap(c=>c.players);
-const player=id=>players.find(p=>p.id===id);
-const signed=n=>Math.abs(n)<.005?'0.00':(n>0?'+':'−')+Math.abs(n).toFixed(2);
-const label=p=>p.id+' '+p.role.toLowerCase();
-const option=p=>`<option value="${p.id}">${label(p)} · ${p.min} min · ${p.impact>0?'+':''}${p.impact}</option>`;
-const opening=()=>({h:'H4',s:['S7'],minutes:{},first:['','']});
-let trade=opening(), expanded=false, lastPick='';
-const history=[];
-const incoming=i=>i?[trade.h]:trade.s;
-const staying=i=>clubs[i].players.filter(p=>!incoming(1-i).includes(p.id));
-const playing=i=>incoming(i).some(id=>(trade.minutes[id]??player(id).min)>0);
-const preset=key=>clubs.map((_,i)=>!playing(i)?trade.first[i]:key==='shared'?'':staying(i).at(key==='top'?0:-1).id);
-const results=(first=trade.first)=>compare(trade.h,trade.s,first.map(id=>({first:id,minutes:trade.minutes})));
-const same=(a,b)=>a.join()===b.join();
-const custom=()=>trade.first.some(Boolean)||Object.keys(trade.minutes).length>0;
-const summary=()=>trade.h+' for '+trade.s.join(' + ');
-function remember(){
-  $('notice').textContent='';
-  history.push(structuredClone(trade));
-  if(history.length>60)history.shift();
+import {rosters} from './nba-rosters.js'
+import {players} from './nba-forecast.js'
+import {ages} from './nba-ages.js'
+import {catalog,goals,move,side,sample,evaluate,inRange} from './nba-negotiation.js'
+const data={rosters,players,ages}
+const $=id=>document.getElementById(id),pool=catalog(data),teams=data.rosters.map(r=>r.team)
+let state=sample(pool),pinned=null,history=[],editing
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const fmt=(n,k=2)=>n==null?'—':Number(n.toFixed(k)).toString()
+const sign=n=>n==null?'—':(n>=.005?'+':'')+fmt(n)
+const labelGoal=(r,s)=>r.status==='Unknown'?'Control unknown':r.status==='Open'?'No goals set':(s.plan==='Explore'?'Custom':s.plan)+' goal '+r.status.toLowerCase()
+const badge=(r,s)=>`<span class="tag ${r.status}">${labelGoal(r,s)}</span>`
+const button=(id,label,cl='',who='')=>`<button ${who?'aria-label="'+label+' '+esc(who)+'"':''} id="${id}" class="${cl}">${label}</button>`
+const options=(items,val)=>items.map(x=>{
+  const [v,l]=Array.isArray(x)?x:[x,x]
+  return `<option value="${v}" ${v===val?'selected':''}>${esc(l)}</option>`
+}).join('')
+const select=(id,label,items,val,cl='')=>`<label class="${cl}">${label}<select id="${id}">${options(items,val)}</select></label>`
+function num(id,name,v,min,max,step=1){
+  const required=/-(keep|get|available|cap|slot|other|secondA|secondB)$/.test(id)
+  const invalid=v==null?required:v<min||v>max||Math.abs(v/step-Math.round(v/step))>1e-7
+  return `<label>${name}<input type="number" id="${id}" value="${v??''}" min="${min}" max="${max}" step="${step}" placeholder="${required?'Required':'Unset'}" ${invalid?'aria-invalid="true" aria-describedby="err'+id+'"':''}>${invalid?`<small class="Missed" id="err${id}">Enter ${min}–${max} in steps of ${step}.</small>`:''}</label>`
 }
-function focusOn(id){
-  $(id).focus({preventScroll:true});
-  $(id).scrollIntoView({block:'start'});
+const linked=(id,x)=>`<label class="actions"><input type="checkbox" id="${id}-linked" ${x.linked?'checked':''}>Depends on a follow-up</label>`
+const names=s=>s.out.map(m=>pool[m.key].name).join(', ')||'No players'
+const short=s=>teams[s.team].split(' ').at(-1)
+const teamList=teams.map((t,i)=>[i,t])
+const hint=p=>p.net===null?'No forecast':!p.min?'Older data only':p.min<100?'Thin sample · '+p.min+' min':p.min+' min this season'
+function playerCard(m,i,j){
+  const p=pool[m.key],id='m'+i+'-'+j
+  return `<div class="item"><div class="row"><div><b>${p.name}</b><small>${p.pos} ${p.tag} · Age ${p.age} · ${hint(p)}</small></div>
+  <div class="actions">${button('replace'+i+'-'+j,'Change','',p.name)}${button('remove'+i+'-'+j,'Remove','flat',p.name)}</div></div>
+  <label class="actions tight"><input type="checkbox" id="${id}-linked" aria-label="Link player ${p.name}" ${m.linked?'checked':''}>Link player to a follow-up</label>
+  <details id="role${i}-${j}" class="tight"><summary aria-label="Edit ${p.name} minutes, availability and control, ${m.keep} to ${m.get} minutes, ${m.available}% available, ${m.years?m.years+' seasons':'control unknown'}">${m.keep} → ${m.get} min · ${m.available}% available · ${m.years?m.years+' yr':'Control unknown'}${m.linked?' · Linked':''}</summary>
+  <div class="fields">${num(id+'-keep','If kept · min',m.keep,0,48,.5)}${num(id+'-get','If traded · min',m.get,0,48,.5)}${num(id+'-available','Available %',m.available,0,100)}${num(id+'-years','Control · seasons',m.years,1,6)}</div>
+  <p>Set your own assumptions. Count this season as one. Leave control blank if unknown.</p>
+  ${[m.keep,m.get].every(v=>inRange(v,0,48)&&Number.isInteger(v*2))&&inRange(m.available,0,100)?`<div class="metric"><b>Effective minutes per game</b><p>Keep ${fmt(m.keep*m.available/100)} · Trade ${fmt(m.get*m.available/100)}</p><small>Availability scales both roles. ${p.net===null?'No supported rating.':'PF1 '+sign(p.net)+' points per 48. The full team change also depends on who fills the remaining minutes.'}</small></div>`:'<p class="notice">Correct the highlighted workload to restore both projections.</p>'}</details></div>`
 }
-$('pair').innerHTML=clubs.map((c,i)=>`<div>${logo(i)}<b>${c.name}</b><strong id="delta${i}"></strong></div>`).join('');
-$('teams').innerHTML=clubs.map((c,i)=>`
-<section><h3>${c.name} receives</h3>
-<div id="sliders${i}"></div>
-<label>Give up minutes first on ${c.name}<select id="cut${i}"></select></label>
-<p id="effect${i}"></p></section>`).join('');
-$('rotations').innerHTML=clubs.map((c,i)=>`
-<table><caption>${c.name} · 240 min · <span id="score${i}"></span><span class="largest" id="largest${i}"></span></caption>
-<thead><tr><th>Player</th><th>Impact</th><th>Before</th><th>After</th><th>Shift</th></tr></thead>
-<tbody id="rows${i}"></tbody></table>`).join('');
-$('harbor').innerHTML=$('search').innerHTML=clubs[0].players.map(option).join('');
-function render(){
-  const sides=results();
-  const [a,b]=sides.map(s=>Math.abs(s.delta)<.005?0:Math.sign(s.delta));
-  const verdict=a===b?(a>0?'Both teams improve':a<0?'Both teams decline':'Neither team changes'):
-    [a,b].map((n,i)=>clubs[i].name+(n===0?' stays level':n>0?' gains':' loses')).join(', ');
-  $('verdict').textContent=verdict;
-  $('swap').textContent=`Harbor sends ${label(player(trade.h))} for ${trade.s.map(id=>label(player(id))).join(' and ')}.`;
-  $('undo').disabled=!history.length;
-  $('reset').disabled=JSON.stringify(trade)===JSON.stringify(opening());
-  $('minutes').disabled=!custom();
-  const active=[0,1].filter(playing);
-  for(const key of ['shared','top','bench']){
-    const ids=preset(key);
-    $(key).disabled=!active.length;
-    $(key).setAttribute('aria-pressed',String(!!active.length&&same(ids,trade.first)));
-    if(key!=='shared')$(key).querySelector('small').textContent=active.map(i=>ids[i]).join(' & ');
-  }
-  $('custom').hidden=['shared','top','bench'].some(key=>same(preset(key),trade.first))&&!Object.keys(trade.minutes).length;
-  const shared=results(['','']);
-  const lesson=[];
-  const openingSwap=trade.h==='H4'&&same(trade.s,['S7'])&&!Object.keys(trade.minutes).length;
-  $('how').textContent=!active.length?'No incoming players are getting minutes. Adjust minutes to try these options.':
-    (active.length===1?'Only '+clubs[active[0]].name+' has arrivals playing. ':'')+
-    (openingSwap?'H4 plays 32 minutes and S7 plays 24. Their contributions match, but Harbor has 8 minutes to fill and Summit needs to free up 8. Taking time from a stronger player hurts more.':
-    'Each team has 240 minutes. Giving more time to higher-impact players raises its margin.');
-  sides.forEach((s,i)=>{
-    const club=clubs[i], priority=trade.first[i];
-    const rest=s.after.filter(p=>!p.incoming);
-    const changes=rest.map(p=>({...p,shift:p.mp-p.min})).sort((a,b)=>a.shift-b.shift);
-    const chosen=changes.find(p=>p.id===priority);
-    const key=chosen??(changes[0].shift<-.05?changes[0]:changes.at(-1));
-    const change=Math.abs(key.shift)<.05?'keeps the same minutes':
-      (key.shift<0?'loses ':'gains ')+Math.abs(key.shift).toFixed(1)+' min';
-    const effect=label(key)+' '+change+' vs. before.';
-    const rating=key.impact>0?'+'+key.impact:key.impact;
-    if(!playing(i))lesson.push(club.name+' splits the vacant minutes among teammates.');
-    else if(chosen)lesson.push(key.id+' ('+rating+' impact) '+change+'.');
-    else lesson.push(effect);
-    $('effect'+i).textContent=effect+(chosen?.mp===0?' At zero minutes, any remaining cut goes to teammates.':'');
-    $('delta'+i).textContent=signed(s.delta);
-    $('delta'+i).classList.toggle('down',s.delta<=-.005);
-    $('score'+i).textContent='Margin '+signed(s.keep)+' → '+signed(s.deal);
-    $('cut'+i).disabled=!playing(i);
-    $('cut'+i).value=priority;
-    for(const p of s.after.filter(p=>p.incoming)){
-      $('mp'+p.id).value=p.mp;
-      $('mp'+p.id).setAttribute('aria-valuetext',p.mp+' minutes');
-      $('num'+p.id).textContent=p.mp+' min';
-    }
-    const lost=incoming(1-i).map(id=>({...player(id),mp:0}));
-    const rows=[...s.after,...lost];
-    const contribution=p=>(p.mp-(p.incoming?0:p.min))*p.impact/48;
-    const largest=Math.max(...rows.map(p=>Math.abs(contribution(p))));
-    const leaders=rows.filter(p=>Math.abs(Math.abs(contribution(p))-largest)<1e-9);
-    $('largest'+i).textContent=largest<.005?'No individual change at this precision':
-      (leaders.length>1?'Tied for largest effect on team margin':'Largest effect on team margin')+' · '+
-      leaders.map(p=>label(p)+' '+signed(contribution(p))).join(', ')+' per 100 possessions';
-    $('rows'+i).innerHTML=rows.map(p=>{
-      const before=p.incoming?0:p.min, shift=p.mp-before;
-      return `<tr><th scope="row">${p.id} <span>${p.role}</span></th><td>${signed(p.impact)}</td><td>${before}</td><td>${p.mp.toFixed(1)}</td><td class="${shift<=-.05?'down':''}">${Math.abs(shift)<.05?'0.0':(shift>0?'+':'')+shift.toFixed(1)}</td></tr>`;
-    }).join('');
-  });
-  $('guide').hidden=!active.length;
-  $('guide').textContent=active.length===1?'Share across '+clubs[active[0]].name+' teammates or pick one by usual playing time.':
-    'Share across teammates or pick one per team by usual playing time.';
-  $('comparison').hidden=!active.some(i=>trade.first[i]);
-  if(!$('comparison').hidden){
-    const diff=active.map(i=>clubs[i].name+' '+signed(sides[i].delta-shared[i].delta));
-    $('difference').textContent='With the same arrivals and workloads, your plan changes the margin by '+diff.join(' and ')+' points per 100 possessions compared with sharing.';
-  }
-  $('lesson').textContent=lesson.join(' ');
-  $('announce').textContent=summary()+'. '+verdict+'. '+sides.map((s,i)=>clubs[i].name+' '+signed(s.delta)).join(', ')+'. '+lesson.join(' ');
+function term(t,i){
+  const unit=t.name==='Margin'?' pts':t.name==='Young minutes'?' min':t.name==='Net firsts'?(t.short===1?' first':' firsts'):t.name==='Swap budget'?' slots':t.name==='Outside signing'?' signing':' yr'
+  const fix=t.short===null?'Set control in the other team’s player row':t.short>1e-9?'Needs '+(t.short<.005?'&lt;0.01':fmt(t.short))+unit+' more':'Met'
+  return `<div class="term"><div class="row"><b>${t.name==='Swap budget'?'Swap slots left':t.name} · ${fmt(t.value)} / ${fmt(t.goal)}</b>${t.short===null?button('control'+(1-i)+'-'+state.sides[1-i].out.findIndex(m=>t.name===pool[m.key].name+' control'),'Set seasons','flat','for '+t.name.replace(/ control$/,'')):t.name==='Net firsts'&&t.short>0?`<a href="#draft">${fix}</a>`:`<span class="${t.selected}">${fix}</span>`}</div>
+  ${t.status==='Conditional'?`<small>Conditional · ${fmt(t.low)} to ${fmt(t.high)} across ${['Net firsts','Swap budget'].includes(t.name)?'draft branches':'rotations or model assumptions'}</small>`:''}
+  ${t.flips?'<small>Result flips without the early team update.</small>':''}</div>`
 }
-function lineup(){
-  $('harbor').value=trade.h;
-  for(const [i,id] of ['summit','extra'].entries()){
-    $(id).innerHTML=(i?'<option value="">Choose player</option>':'')+
-      clubs[1].players.filter(p=>p.id!==trade.s[1-i]).map(option).join('');
-    $(id).value=trade.s[i]??'';
-  }
-  $('second').hidden=trade.s.length===1;
-  $('add').hidden=!$('second').hidden;
-  $('remove').textContent='Remove second player';
-  clubs.forEach((c,i)=>{
-    $('cut'+i).innerHTML='<option value="">Share across teammates</option>'+staying(i).map(option).join('');
-    $('sliders'+i).innerHTML=incoming(i).map(id=>`
-      <div class="line"><label for="mp${id}">${label(player(id))}</label><b id="num${id}"></b></div>
-      <input type="range" min="0" max="48" id="mp${id}">`).join('');
-    for(const id of incoming(i)){
-      const slider=$('mp'+id);
-      let editing=false;
-      slider.oninput=()=>{
-        if(!editing)remember();
-        editing=true;
-        const value=Number(slider.value);
-        if(value===player(id).min)delete trade.minutes[id];
-        else trade.minutes[id]=value;
-        render();
-      };
-      slider.onchange=()=>{editing=false};
-    }
-  });
-  render();
+function analysis(r,i){
+  const line=(field,f)=>r.ages.map((pair,k)=>`<tr><td>${['Now','Year 3','Year 5'][k]}</td>${pair.map(x=>`<td>${fmt(x[field],1)}${f}</td>`).join('')}</tr>`).join('')
+  return `<details id="audit${i}"><summary aria-label="Check minutes, age and sensitivity for ${teams[state.sides[i].team]}">Check minutes, age &amp; sensitivity</summary><div class="pad">
+  ${select('s'+i+'-priority','Who takes the minute change first?', [['','Split evenly'],...r.group.map(p=>[p.key,p.name])],r.priority)}
+  <p class="tight">${r.rows.filter(x=>r.group.includes(x.p)&&Math.abs(x.after-x.before)>1e-8).map(x=>x.p.name+' '+sign(x.after-x.before)+' min').join(' · ')||'No returning player changes minutes'}. Without the early team update the margin change is ${sign(r.base)}.</p>
+  <h3 class="sp">Age at fixed minutes · years 1, 3 and 5</h3>
+  ${[['mean','Minute-weighted age',''],['older','Age 30+ share','%'],['senior','Age 35+ share','%']].map(([field,name,f])=>`<table class="sp"><thead><tr><th>${name}</th><th>Keep</th><th>Trade</th></tr></thead><tbody>${line(field,f)}</tbody></table>`).join('')}
+  <p>Assumes everyone stays at the same minutes. This measures age exposure only.</p>
+  <h3 class="sp">How each player changes the margin</h3>
+  <p>PF1 is our projection in points per 48 minutes at an assumed 100 possessions per game. Add prior, role and early team update. Multiply by the change in minutes ÷ 48 to get points per game.</p>
+  <details id="parts${i}"><summary>Show contributions · ${sign(r.delta)} pts/game</summary>
+  ${r.rows.filter(x=>x.before!==x.after).map(x=>`<div class="item"><b>${x.p.name} · ${sign((x.after-x.before)*x.p.net/48)} pts/game</b><small>Prior ${sign(x.p.prior)} · Role ${sign(x.p.role)} · Update ${sign(x.p.update)} · Minutes ${sign(x.after-x.before)}</small></div>`).join('')||'<p>No minutes changed.</p>'}</details>
+  <table class="sp"><caption>Minutes per game · 240 each way</caption><thead><tr><th>Player</th><th>Keep</th><th>Trade</th><th>PF1 / 48</th></tr></thead><tbody>
+  ${r.rows.map(x=>`<tr><td>${x.p.name}<small>${x.p.age} · ${hint(x.p)}</small></td><td>${fmt(x.before)}</td><td>${fmt(x.after)}</td><td>${fmt(x.p.net)}</td></tr>`).join('')}</tbody></table>
+  <p>Rounded values may not sum exactly. Unrated players cannot move.</p>
+</div></details>`
 }
-function changePlayers(h,s){
-  remember();
-  trade.h=h;
-  trade.s=s;
-  for(const id of Object.keys(trade.minutes))if(![h,...s].includes(id))delete trade.minutes[id];
-  const notes=[];
-  trade.first=trade.first.map((id,i)=>{
-    if(!id||staying(i).some(p=>p.id===id))return id;
-    notes.push(id+' left. '+clubs[i].name+' now shares the adjustment.');
-    return '';
-  });
-  $('notice').textContent=notes.join(' ');
-  lineup();
+function panel(s,i,r,out){
+  const id='s'+i+'-',other=state.sides[1-i]
+  return `<article id="side${i}" aria-label="${teams[s.team]}"><div class="pad">
+  <div class="row">${select(id+'team','Team '+(i+1),teamList.filter(([v])=>v!==other.team),s.team,'team')}${select(id+'plan','Assumed goal',Object.keys(goals),s.plan,'plan')}</div>
+  </div>
+  <div class="pad divider"><div class="row"><h3>${short(s)} send</h3>${button('add'+i,'+ Add player','primary','from '+teams[s.team])}</div>
+  ${s.out.map((m,j)=>playerCard(m,i,j)).join('')||'<p>No players selected</p>'}
+  <div class="sp"><span class="label">${short(s)} receive</span>${names(other)}${state.picks.map((p,j)=>p.from===i?'':' · '+(out.branches?.[j]?.text||'Unresolved '+p.year+' '+p.kind)).join('')}</div></div>
+  <div class="pad divider outcome">${r?`<div class="metric"><div class="row"><span class="label">Margin change vs keeping roster</span>${badge(r,s)}</div>
+  <div class="row"><strong class="score ${r.delta<0?'down':'up'}">${sign(r.delta)}</strong><span>points / game</span></div>
+  <p>${r.status!==r.selected?`Selected · ${r.selected} / `:""}Rotation range ${sign(r.low)} to ${sign(r.high)}${r.low<0&&r.high>0?' · Sign can flip':''}</p></div>
+  <div class="sp row"><h3>What’s needed</h3><small>Offer / minimum</small></div>
+  ${r.conflict?`<p class="notice">At your young minutes floor, margin tops out at ${sign(r.joint)} (without update ${sign(r.jointBase)}). Both goals cannot hold.</p>`:''}${r.terms.map(t=>term(t,i)).join('')||'<p>No minimums set. Choose a goal or add your own.</p>'}
+  <p class="tight">Age ≤${s.cap} minutes ${sign(r.youth)} · Net firsts ${sign(r.rights.now)}${r.rights.seconds?' · Seconds '+sign(r.rights.seconds):''}${r.rights.up?' · Swap slots '+sign(r.rights.up):''}</p>`:'<p class="notice sp">Both scores withheld until the offer is corrected.</p>'}</div>
+  <details id="goals${i}"><summary aria-label="Edit minimums for ${teams[s.team]}">Edit minimums</summary><div class="pad"><p>Examples only. Clear a field to skip it. Changing the goal replaces these floors.</p>
+  <div class="fields">${num(id+'margin','Points / game',s.margin,-50,50,.1)}${num(id+'cap','Young through age',s.cap,18,40)}${num(id+'youth','Young min change',s.youth,-240,240,.5)}${num(id+'firsts','Net firsts',s.firsts,-20,20)}${num(id+'years','Control each · yr',s.years,1,6)}${num(id+'maxLoss','Max swap loss · slots',s.maxLoss,0,203)}</div></div></details>
+  ${r?analysis(r,i):''}</article>`
 }
-$('harbor').onchange=()=>changePlayers($('harbor').value,trade.s);
-$('summit').onchange=()=>changePlayers(trade.h,[$('summit').value,...trade.s.slice(1)]);
-$('add').onclick=()=>{
-  $('add').hidden=true;
-  $('second').hidden=false;
-  $('remove').textContent='Cancel';
-  $('extra').focus();
-};
-$('extra').onchange=()=>{
-  if($('extra').value)changePlayers(trade.h,[trade.s[0],$('extra').value]);
-  else $('remove').click();
-};
-$('remove').onclick=()=>{
-  if(trade.s.length>1)changePlayers(trade.h,[trade.s[0]]);
-  else lineup();
-  $('add').focus();
-};
-for(const key of ['shared','top','bench']){
-  $(key).onclick=()=>{
-    if(same(trade.first,preset(key)))return;
-    remember();
-    trade.first=preset(key);
-    render();
-  };
+function draftCard(p,j,result){
+  const id='p'+j+'-',first=p.kind==='First',swap=p.kind==='Swap'
+  return `<div class="item"><div class="row"><b>${short(state.sides[p.from])} → ${short(state.sides[1-p.from])}</b>${button('drop'+j,'Remove','flat',p.year+' '+p.kind+' from '+short(state.sides[p.from]))}</div>
+  <div class="fields">
+  ${select(id+'from','Sends',state.sides.map((s,i)=>[i,short(s)]),p.from)}
+  ${select(id+'kind','Right',['First','Swap','Second'],p.kind)}
+  ${select(id+'origin','Pick origin',teamList,p.origin,'origin')}
+  ${select(id+'year','Draft',[2027,2028,2029,2030,2031,2032,2033],p.year)}
+  ${first||swap?num(id+'slot','Test slot',p.slot,1,30):''}
+  ${swap?num(id+'other','Receiver’s own slot',p.other,1,30):''}
+  ${first?select(id+'protect','Protection',Array.from({length:30},(_,n)=>n).filter(n=>n<12||n>15).map(n=>[n,n?'Top '+n:'None']),p.protect):''}
+  ${first&&p.protect?select(id+'fall','If protected',[['Expire','Expires'],['Roll','Next year first'],['Seconds','Two seconds']],p.fall):''}
+  ${first&&p.protect&&p.fall==='Seconds'?num(id+'secondA','First fallback year',p.secondA,p.year,2033)+num(id+'secondB','Second fallback year',p.secondB,p.year,2033):''}
+  </div>${linked('p'+j,p)}
+  ${result?`<div class="metric"><b>${result.text}</b>${swap?`<small>${short(state.sides[1-p.from])} #${p.other} → #${Math.min(p.slot,p.other)} · ${short(state.sides[p.from])} #${p.slot} → #${Math.max(p.slot,p.other)}</small>`:''}<small>${result.alt}</small></div>`:''}</div>`
 }
-clubs.forEach((_,i)=>{
-  $('cut'+i).onchange=()=>{
-    remember();
-    trade.first[i]=$('cut'+i).value;
-    render();
-  };
-});
-$('minutes').onclick=()=>{
-  remember();
-  trade.minutes={};
-  trade.first=['',''];
-  render();
-  focusOn('board');
-};
-$('reset').onclick=()=>{
-  remember();
-  trade=opening();
-  lineup();
-  focusOn('board');
-};
-$('undo').onclick=()=>{
-  $('notice').textContent='';
-  trade=history.pop();
-  lineup();
-  if(!history.length)$('board').focus({preventScroll:true});
-};
-function find(){
-  const h=$('search').value, size=Number($('size').value), rank=$('rank').value;
-  const options=offers(h);
-  const list=options.filter(r=>(!size||r.ids.length===size)&&
-    (!$('both').checked||r.changes.every(n=>n>=.005)));
-  if(rank!=='fair')list.sort((a,b)=>b.changes[rank]-a.changes[rank]);
-  const shown=expanded?list:list.slice(0,4);
-  const mine=trade.s.slice().sort();
-  const position=h===trade.h?list.findIndex(r=>same(r.ids,mine)):-1;
-  $('locate').hidden=position<4;
-  $('back').textContent='Adjust minutes · '+summary();
-  $('searching').textContent='Harbor offers '+label(player(h));
-  $('clear').hidden=!size||!options.some(r=>r.changes.every(n=>n>=.005));
-  $('clear').textContent=size===1?'Include two-player swaps':'Include one-player swaps';
-  $('count').textContent=list.length?
-    `Showing ${shown.length} of ${list.length} for ${h}. `+(rank==='fair'?'Take the lower score in each row. The highest of those comes first.':''):
-    `No ${size===1?'one-for-one ':''}swap for ${h} helps both teams at default minutes. Try another Harbor player.`;
-  if(h===trade.h&&position===-1)$('count').textContent+=' Your filters hide your current swap.';
-  $('empty').hidden=!!list.length;
-  $('matches').hidden=!list.length;
-  $('more').hidden=list.length<=4;
-  $('more').textContent=expanded?'Show top 4':'Show all '+list.length;
-  $('results').innerHTML=shown.map(({ids,changes})=>{
-    const current=h===trade.h&&same(mine,ids);
-    const locked=current&&!custom();
-    const names=ids.map(id=>label(player(id))).join(' + ');
-    const action=current?'Try default minutes':'Try '+ids.join('+');
-    return `<tr data-pick="${ids.join(',')}" tabindex="-1"><th scope="row">${names}${current&&!locked?'<b>Same players · default minutes</b>':''}</th>
-      ${changes.map(n=>`<td class="${n<=-.005?'down':''}">${signed(n)}</td>`).join('')}
-      <td>${locked?'<b>Current</b>':`<button data-deal="${ids.join(',')}" aria-label="${action} · ${h} for ${names} with original minutes and shared adjustments">${action}</button>`}</td></tr>`;
-  }).join('');
+function scenarioDetail(r){
+  return r.terms.filter(t=>t.status!=='Met').map(t=>`<small>${t.name} minimum ${fmt(t.goal)} · <span class="range">${t.value==null?'Unknown':t.low===t.high?fmt(t.value):fmt(t.low)+' to '+fmt(t.high)}</span></small>`).join('')
 }
-function mode(finder){
-  $('finder').hidden=!finder;
-  $('proposal').hidden=finder;
-  $('find').parentElement.hidden=finder;
-  $('find').textContent=!finder&&$('search').dataset.started?'Trade finder · '+$('search').value:'Trade finder';
-
-  if(!finder)return;
-  if(!$('search').dataset.started){
-    $('search').value=trade.h;
-    expanded=false;
-    lastPick='';
-  }
-  $('search').dataset.started='yes';
-  $('current').textContent=summary()+(custom()?' · Custom minutes':' · Default minutes');
-  $('currentScore').textContent=results().map((s,i)=>clubs[i].name+' '+signed(s.delta)).join('  /  ')+' · margin change per 100 possessions';
-  find();
+function summaryRow(st,out,current){
+  return st.sides.map((s,i)=>{
+    const r=out.reports?.[i]
+    const live=current?.reports?.[state.sides.findIndex(x=>x.team===s.team)]
+    return `<div><b>${short(s)} ${r?sign(r.delta)+' · '+labelGoal(r,s):'—'}</b>${current?`<p>${r&&live?'Current vs pin '+sign(live.delta-r.delta)+' pts/game':'No same-team comparison'}</p><small>Net firsts ${sign(r.rights.now)} → ${sign(live?.rights.now)} · Swap slots ${sign(r.rights.up)} → ${sign(live?.rights.up)}</small>`:''}<small>${s.plan} · Sends ${names(s)}${st.picks.filter(p=>p.from===i).map(p=>' · '+p.year+' '+p.kind+(p.kind==='First'&&p.protect?' top '+p.protect:'')).join('')}</small></div>`
+  }).join('')
 }
-function openOffer(h,s){
-  remember();
-  trade={...opening(),h,s};
-  lastPick=s.join(',');
-  lineup();
-  mode(false);
-  focusOn('board');
-}
-$('results').onclick=e=>{
-  if(e.target.dataset.deal)openOffer($('search').value,e.target.dataset.deal.split(','));
-};
-
-$('clear').onclick=()=>{
-  $('size').value='0';
-  expanded=false;
-  find();
-  $('size').focus();
-};
-$('allow').onclick=()=>{
-  $('both').checked=false;
-  expanded=false;
-  find();
-  $('both').focus();
-};
-for(const id of ['search','size','both','rank']){
-  $(id).onchange=()=>{expanded=false;lastPick='';find()};
-}
-$('locate').onclick=()=>{
-  expanded=true;
-  find();
-  lastPick=trade.s.slice().sort().join(',');
-  const row=$('results').querySelector(`[data-pick="${lastPick}"]`);
-  (row.querySelector('button')??row).focus();
-  row.scrollIntoView({block:'center'});
-};
-$('more').onclick=()=>{
-  expanded=!expanded;
-  find();
-  const rows=$('results').rows;
-  const index=expanded?4:0;
-  (rows[index].querySelector('button')??rows[index]).focus();
-};
-$('find').onclick=()=>{
-  mode(true);
-  const last=$('results').querySelector(`[data-pick="${lastPick}"]`);
-  if(last)(last.querySelector('button')??last).focus();
-  else {
-    $('search').focus({preventScroll:true});
-    $('finder').scrollIntoView({block:'start'});
-  }
-};
-$('back').onclick=()=>{
-  mode(false);
-  $('tune').open=true;
-  focusOn('adjust');
-};
-$('myTrade').onclick=()=>{mode(false);focusOn('board')};
-// Keep the column labels directly below the comparison even when the text wraps.
-new ResizeObserver(([entry])=>{
-  $('matches').style.setProperty('--offset',entry.target.offsetHeight+'px');
-}).observe($('finder').querySelector('.board'));
-lineup();
-mode(false);
-function startRosters(){
-  const byKey=new Map(rosters.flatMap(c=>c.players.map(p=>[p[3],p])));
-  const byTeam=new Map(rosters.map(c=>[c.team,c]));
-  const roles=['Guard','Forward','Center'];
-  const position=p=>p[1].split('/').map(code=>roles['GFC'.indexOf(code)]).join('/');
-  const status=p=>p[2]==='(TW)'?' · Two-way':p[2]==='(GL)'?' · G League assignment':'';
-  const title=p=>p[0]+' · '+position(p)+status(p);
-  function reference(p){
-    const r=rating(p);
-    if(!r)return 'No NBA minutes in the three-season window';
-    if(!r.mpg)return '2024–25 evidence only · 24 min assumed';
-    return (r.games?'2026–27':'2025–26 only')+' · '+r.mpg.toFixed(1)+' min/game in '+(r.games||r.lastGames)+' games';
-  }
-  const coverage=p=>!rating(p)?'No estimate':!rating(p).games?'Prior only':rating(p).minutes<100?'Under 100 min':'This season';
-  const pickLabel=p=>title(p)+(coverage(p)==='This season'?'':' · '+coverage(p));
-  const sample=()=>['Boston Celtics','Los Angeles Lakers'].map((team,i)=>{
-    const squad=byTeam.get(team).players;
-    const first=squad.find(p=>p[0]===(i?'Walker Kessler':'Derrick White'))??squad[0];
-    return {team,keys:[first[3]]};
-  });
-  let deal=sample(), page=0, lastPlan, editing;
-  const past=[], limit=5;
-  const picks=i=>deal[i].keys.map(key=>byKey.get(key));
-  function defaultMinutes(){
-    return [...picks(0),...picks(1),...picks(1),...picks(0)].map(p=>
-      Math.min(48,Math.round((rating(p)?.mpg??24)*2)/2));
-  }
-  const names=i=>picks(i).map(p=>p[0]).join(' + ');
-  const options=(values,selected)=>values.map(([key,name])=>new Option(name,key,false,key===selected));
-  const snapshot=()=>({deal:structuredClone(deal),priorities:[0,1].map(i=>$('priority'+i).value),
-    values:Array.from($('minutesFields').querySelectorAll('input'),e=>e.value)});
-  const keep=(state=snapshot())=>{
-    past.push(state);
-    $('reverseEdit').disabled=false;
-    if(past.length>50)past.shift();
-  };
-  function setDeal(i,team,keys){
-    if(team===deal[i].team&&same(keys,deal[i].keys))return;
-    keep();
-    deal[i]={team,keys};
-    refresh();
-  }
-  function plan(i){
-    const fields=Array.from($('plan'+i).querySelectorAll('input'));
-    const entered=fields.every(e=>e.value!==''&&e.validity.valid);
-    const diff=fields.reduce((n,e,k)=>n+Number(e.value)*(k<picks(i).length?1:-1),0);
-    $('remaining'+i).textContent=!entered?'Enter all minutes from 0 to 48 in half-minute steps.':
-      diff===0?'No minutes left to redistribute.':
-      'Teammates need to '+(diff>0?'fill ':'give up ')+Math.abs(diff)+' min per game.';
-  }
-  function score(){
-    const teams=deal.map(d=>byTeam.get(d.team));
-    const plans=[0,1].map(i=>Array.from($('plan'+i).querySelectorAll('input'),el=>el.valueAsNumber));
-    const first=[0,1].map(i=>$('priority'+i).value);
-    $('impactScores').replaceChildren();
-    $('contributions').replaceChildren();
-    $('warning').textContent='';
-    for(const i of [0,1])$('subtotal'+i).textContent='';
-    let comparison;
-    try{
-      comparison=evaluateTrade(teams,[picks(0),picks(1)],plans,first,rating);
-    }catch{
-      comparison={reason:'Unable to verify both rotations. Both scores are withheld.'};
-    }
-    const start=defaultMinutes();
-    const customized=first.some(Boolean)||plans.flat().some((v,i)=>v!==start[i]);
-    $('evenMinutes').disabled=!first.some(Boolean)&&plans.flat().every(v=>v===24);
-    $('pastMinutes').disabled=!customized;
-    $('startOver').disabled=!customized&&JSON.stringify(deal)===JSON.stringify(sample());
-    $('impactDetail').hidden=!!comparison.reason;
-    if(comparison.reason){
-      $('impactScores').textContent=comparison.reason;
-      $('warning').textContent=plans.flat().some(m=>!Number.isInteger(2*m)||m<0||m>48)?'Check the minute entries below.':'Roster changes still appear below.';
-      return;
-    }
-    const {sides}=comparison;
-    $('impactScores').innerHTML=sides.map((s,i)=>`<section><b>${teams[i].team}</b>
-      <strong class="${s.delta<-.005?'down':''}">${signed(s.delta)}</strong>
-      <small>Gets ${picks(1-i).map((p,j)=>p[0]+' · '+plans[i][picks(i).length+j]+' min').join(' + ')}</small></section>`).join('');
-    sides.forEach((s,i)=>{
-      $('subtotal'+i).textContent=teams[i].team+' · '+signed(s.delta)+' points per game';
-    });
-    const flags=[];
-    if(sides.some(s=>s.low<0&&s.high>0))flags.push('Changing which teammates adjust can reverse the result.');
-    if(sides.some(s=>s.baseline*s.delta<0))flags.push('The early-season adjustment changes the direction of a score.');
-    const prior=picks(0).concat(picks(1)).filter(p=>!rating(p).games);
-    const thin=picks(0).concat(picks(1)).filter(p=>rating(p).games&&rating(p).minutes<100);
-    if(prior.length)flags.push('No current minutes for '+prior.map(p=>p[0]).join(', ')+'. Earlier seasons only.');
-    if(thin.length)flags.push('Under 100 minutes this season for '+thin.map(p=>p[0]).join(', ')+'.');
-    if(!sides.some(s=>s.rows.some(r=>r.before!==r.after)))flags.push('No minutes changed.');
-    const limited=picks(0).concat(picks(1)).filter(p=>rating(p).prior===0);
-    if(limited.length)flags.push('Role and team results alone drive the estimate for '+limited.map(p=>p[0]).join(', ')+'.');
-    flags.push('Experimental. The historical test covers team margins. Individual trade effects remain unverified.');
-    $('warning').textContent=flags.join(' ');
-    $('contributions').innerHTML=sides.map((s,i)=>{
-      const rows=s.rows.filter(r=>r.before!==r.after);
-      const fixed=240-rows.reduce((n,r)=>n+r.before,0);
-      return `<section><h3>${teams[i].team}</h3>
-        <table><caption>Projected change · points per game</caption><thead><tr><th>Player</th><th>Δ Min</th><th>Model</th><th>Effect</th></tr></thead><tbody>
-        ${rows.map(r=>`<tr><th scope="row">${r.player[0]}<small>${reference(r.player)}</small><small>Prior ${signed(r.stat.prior)} · Role ${signed(r.stat.role)} · Team update ${signed(r.stat.update)}</small><small>${r.stat.poss?'Current Par ± '+signed(r.stat.par)+' over '+r.stat.poss.toLocaleString('en-US')+' possessions':'Current Par ± unavailable'}</small></th>
-        <td>${signed(r.after-r.before)}</td><td>${signed(r.stat.net)}</td><td>${signed((r.after-r.before)*r.stat.net/48)}</td></tr>`).join('')}
-        </tbody></table><p>${fixed} of 240 minutes belong to players outside this table and stay fixed.</p>
-        <p>${s.balance?'Range across the four teammates, lowest vs. highest rating first · '+signed(s.low)+' to '+signed(s.high):'No teammate adjustment needed.'}</p>
-        <p>Same minutes without the team update · ${signed(s.baseline)}</p></section>`;
-    }).join('');
-  }
-  function refresh(values=defaultMinutes(),priorities=[]){
-    const teams=deal.map(d=>byTeam.get(d.team));
-    const after=exchange(...teams,picks(0),picks(1));
-    $('reverseEdit').disabled=!past.length;
-    $('sendNames').textContent=names(0);
-    const lines=[];
-    teams.forEach((team,i)=>{
-      $('club'+i).replaceChildren(...options(rosters.filter(c=>c!==teams[1-i]).map(c=>[c.team,c.team]),team.team));
-      $('stamp'+i).textContent='Community list updated '+team.updated;
-      $('stamp'+i).href='https://en.wikipedia.org/?oldid='+team.revision;
-      const keys=deal[i].keys;
-      const available=j=>team.players.filter(p=>p[3]!==keys[1-j]).map(p=>[p[3],pickLabel(p)]);
-      $('out'+i).replaceChildren(...options(available(0),keys[0]));
-      $('also'+i).replaceChildren(new Option('No second player',''),...options(available(1),keys[1]));
-      $('also'+i).value=keys[1]??'';
-      $('secondLine'+i).hidden=keys.length===1;
-      $('addReal'+i).hidden=keys.length===2;
-      const before=roleCounts(team.players), now=roleCounts(after[i]);
-      const changes=now.flatMap((n,j)=>n===before[j]?[]:[roles[j]+'s '+before[j]+' → '+n]);
-      const tw=after[i].filter(p=>p[2]==='(TW)').length;
-        lines.push(`<section><h3>${team.team}</h3><p>Gets <b>${names(1-i)}</b></p>
-        <p>${changes.join(' · ')||'Position counts stay the same.'}</p>
-        <small>${team.players.length} → ${after[i].length} players · ${tw} two-way</small>
-        ${tw>3||after[i].length-tw>15?'<p class="down">Check roster space before assuming this swap works.</p>':''}</section>`);
-      $('list'+i).innerHTML=`<h3>${team.team}</h3><p>Out · ${names(i)}</p><ol>${after[i].map(p=>
-        `<li>${picks(1-i).includes(p)?'<b>In · </b>':''}${title(p)}</li>`).join('')}</ol>`;
-      const peers=rotationGroup(team.players.filter(p=>!keys.includes(p[3])),rating);
-      $('plan'+i).innerHTML=`<h3>${team.team}</h3>`+[i,1-i].map((side,k)=>picks(side).map(p=>
-        `<label>${k?'After':'Before'} · ${p[0]}<input type="number" min="0" max="48" step="0.5" inputmode="decimal" placeholder="Minutes"><small>${reference(p)}</small></label>`).join('')).join('')+
-        `<label>Adjust first on ${team.team}<select id="priority${i}"><option value="">Share across four teammates</option></select></label>
-        <p id="remaining${i}"></p><b id="subtotal${i}"></b>`;
-      $('priority'+i).append(...options(peers.map(p=>[p[3],p[0]]),priorities[i]));
-    });
-    $('realResult').innerHTML=lines.join('');
-    $('minutesFields').querySelectorAll('input').forEach((e,k)=>{e.value=values[k]??'24'});
-    plan(0);
-    plan(1);
-    lastPlan=snapshot();
-    editing=null;
-    score();
-    if(!$('playerSearch').hidden)search();
-  }
-  for(const i of [0,1]){
-    $('partners').insertAdjacentHTML('beforeend',`<section>
-      <label>Team ${i+1}<select id="club${i}"></select></label>
-      <label>Team ${i+1} sends<select id="out${i}"></select></label>
-      <button class="link" id="addReal${i}">Add a second player</button>
-      <div id="secondLine${i}" hidden><label>Second player from team ${i+1}<select id="also${i}"></select></label>
-      <button class="link" id="removeReal${i}">Remove second player</button></div>
-      <small><a id="stamp${i}"></a></small></section>`);
-    $('realTables').insertAdjacentHTML('beforeend',`<section id="list${i}"></section>`);
-    $('minutesFields').insertAdjacentHTML('beforeend',`<section id="plan${i}"></section>`);
-    $('plan'+i).addEventListener('focusout',()=>{editing=null});
-    $('plan'+i).oninput=e=>{
-      if(editing!==e.target)keep(lastPlan);
-      editing=e.target.tagName==='INPUT'?e.target:null;
-      lastPlan=snapshot();
-      plan(i);
-      score();
-    };
-    $('club'+i).onchange=e=>{
-      const team=byTeam.get(e.target.value);
-      setDeal(i,team.team,[(team.players.find(p=>rating(p)&&!p[2])??team.players[0])[3]]);
-      $('out'+i).focus();
-    };
-    $('out'+i).onchange=e=>setDeal(i,deal[i].team,[e.target.value,...deal[i].keys.slice(1)]);
-    $('addReal'+i).onclick=()=>{
-      $('secondLine'+i).hidden=false;
-      $('addReal'+i).hidden=true;
-      $('also'+i).focus();
-    };
-    $('also'+i).onchange=e=>{
-      setDeal(i,deal[i].team,[deal[i].keys[0],e.target.value].filter(Boolean));
-      if(deal[i].keys.length===1)$('addReal'+i).focus();
-    };
-    $('removeReal'+i).onclick=()=>{
-      if(deal[i].keys.length===2)setDeal(i,deal[i].team,[deal[i].keys[0]]);
-      $('secondLine'+i).hidden=true;
-      $('addReal'+i).hidden=false;
-      $('addReal'+i).focus();
-    };
-  }
-  const clean=s=>s.toLowerCase().replaceAll('đ','d').normalize('NFD').replace(/\p{Mark}/gu,'').replace(/[^a-z0-9]/g,'');
-  function search(){
-    const term=clean($('findName').value),role=$('findPosition').value;
-    const rows=rosters.filter(c=>c.team!==deal[0].team).flatMap(c=>c.players
-      .filter(p=>(!$('ratedOnly').checked||rating(p))&&p[1].includes(role)&&clean(p[0]+' '+c.team).includes(term))
-      .map(p=>({team:c.team,p}))).sort((a,b)=>a.p[0].localeCompare(b.p[0],'en'));
-    page=Math.min(page,Math.max(0,Math.ceil(rows.length/limit)-1));
-    const start=page*limit;
-    $('hitCount').textContent=rows.length?`${start+1}–${Math.min(start+limit,rows.length)} of ${rows.length} · Alphabetical, all teams except ${deal[0].team}`:
-      `No matches outside ${deal[0].team}. Try another name or clear filters.`;
-    $('prevHits').disabled=!page;
-    $('nextHits').disabled=start+limit>=rows.length;
-    $('realHits').replaceChildren();
-    for(const {team,p} of rows.slice(start,start+limit)){
-      const row=document.createElement('div');
-      row.className='line';
-      row.innerHTML=`<div><b>${p[0]}</b><small>${team} · ${position(p)}${status(p)} · ${coverage(p)}</small></div>`;
-      const button=document.createElement('button');
-      button.disabled=deal[1].keys.length===1&&deal[1].keys.includes(p[3]);
-      button.textContent=button.disabled?'Selected':'Try';
-      button.setAttribute('aria-label',button.textContent+' '+p[0]+' from '+team);
-      button.onclick=()=>{
-        toggle(false);
-        setDeal(1,team,[p[3]]);
-        focusOn('realHeading');
-      };
-      row.append(button);
-      $('realHits').append(row);
+function render(message='',target){
+  const old=document.activeElement,focus=target||old?.id,summary=old?.tagName==='SUMMARY'?old.parentElement.id:null
+  const opens=[...document.querySelectorAll('#app details[open]')].map(el=>el.id)
+  const out=evaluate(pool,state),fail=evaluate(pool,state,true)
+  const extended=state.prerequisite||state.sides.some(s=>s.signing||s.out.some(m=>m.linked))||state.picks.some(p=>p.linked)
+  $('app').innerHTML=`${out.reason?'<section class="notice" role="alert">'+esc(out.reason)+'</section>':''}
+  <a class="skip" href="#${state.sides[0].out.length?'replace0-0':'add0'}">Skip to player choices</a>
+  <nav class="strip" aria-label="Jump to offer details">${state.sides.map((s,i)=>{const r=out.reports?.[i];return `<a href="#side${i}"><span>${short(s)} ${r?sign(r.delta):'—'}</span> ${r?badge(r,s):''}</a>`}).join('')}${pinned?'<a href="#comparison">Pin ↑</a>':''}<a href="#draft">Draft rights ↓</a></nav>
+  ${pinned?`<section id="comparison"><div class="row"><h3>Pinned offer</h3><div class="actions">${button('restore','Restore')}${button('unpin','Unpin')}</div></div><div class="grid">${summaryRow(pinned,evaluate(pool,pinned),out)}</div></section>`:''}
+  ${out.reports&&state.sides.every(s=>s.margin!=null)&&!['net','base'].some(k=>out.reports.every((r,i)=>(k==='net'?r.joint??r.high:r.jointBase??Math.max(...r.baseSpan))>=state.sides[i].margin-1e-9))?'<p class="notice">Neither version of the model clears both teams’ margin minimums together. Try different workloads or terms.</p>':''}
+  <div class="grid">${state.sides.map((s,i)=>panel(s,i,out.reports?.[i],out)).join('')}</div>
+  <section class="sp" id="draft"><div class="row"><h2>Draft rights</h2>${button('pick','+ Add pick or swap')}</div>
+  ${state.picks.some(p=>p.kind==='Second'&&p.origin!==state.sides[p.from].team)?'<p class="notice">Outside second. Verify its chain of ownership.</p>':''}
+  <p>Test a draft position. A swap improves a slot only when exercised. It never adds a pick.</p>
+  ${state.picks.some(p=>p.kind==='First')?`<p class="tight">Top 12–15 protections, including top 14, are unavailable for newly traded picks under the <a href="https://pr.nba.com/nba-board-of-governors-approves-new-draft-lottery-system-to-address-tanking/">NBA’s 2026 rule change</a>. Top 10 keeps slots 1–10 with the sender.</p>`:''}
+  ${state.picks.map((p,j)=>draftCard(p,j,out.branches?.[j])).join('')}
+  ${state.picks.length?`<p class="sp">Hypothetical ownership. Draft extremes are separate stress tests. They may not occur together. Check existing obligations, earlier swaps, retained firsts in consecutive drafts and frozen picks. Enter both fallback years for the same origin.</p>`:''}
+  ${out.reports&&state.picks.some(p=>p.kind==='Swap')?`<p class="tight">A slot near the top can matter more than a late one. The swap budget counts places moved, not pick value.</p>`:''}
+  ${(out.warnings||[]).map(w=>`<p class="notice tight">${w}</p>`).join('')}</section>
+  <section><details id="linked" ${extended?'open':''}><summary>What if a linked move fails?</summary>
+  <p>Mark dependent players or picks above. If the follow-up fails, those pieces drop out together. For a required signing, test the condition only. No player value is assumed.</p>
+  <label class="actions"><input type="checkbox" id="prerequisite" ${state.prerequisite?'checked':''}>Block the entire offer if the prerequisite fails</label>
+  ${state.sides.map((s,i)=>`<label class="actions"><input type="checkbox" id="s${i}-signing" ${s.signing?'checked':''}>${short(s)} require an outside signing</label>`).join('')}
+  ${extended?`<h3 class="sp">If all linked conditions fail</h3>${fail.reason?esc(fail.reason):`<div class="grid">${summaryRow({...state,sides:state.sides.map(s=>({...s,out:s.out.filter(m=>!m.linked)})),picks:state.picks.filter(p=>!p.linked)},fail)}</div>`}`:''}
+  ${extended?['linked','signing0','signing1'].map((mode,n)=>{
+    if(n?!state.sides[n-1].signing:!state.picks.some(p=>p.linked)&&!state.sides.some(s=>s.out.some(m=>m.linked)))return ''
+    const scenario=evaluate(pool,state,mode)
+    return `<div class="item"><h3>${n?short(state.sides[n-1])+' signing fails alone':'Only linked pieces fall away'}</h3><div class="grid tight">${scenario.reason||scenario.reports.map((r,i)=>`<div><b>${short(state.sides[i])} ${sign(r.delta)}</b> · ${labelGoal(r,state.sides[i])}${scenarioDetail(r)}</div>`).join('')}</div></div>`
+  }).join(''):''}
+  </details></section>
+  <p>Scenario only · “Met” applies to entered minimums. Ownership, salary matching, health, fit and acceptance are unverified.</p>`
+  for(const control of $('app').querySelectorAll('select,input')){
+    const article=control.closest('article'),row=control.closest('.item')
+    const name=control.parentElement.firstChild.textContent.trim()
+    if(name&&!control.hasAttribute('aria-label')){
+      const context=[article?.getAttribute('aria-label'),row?.querySelector('b')?.textContent].filter(Boolean)
+      if(context.length)control.setAttribute('aria-label',name+' · '+context.join(' · '))
     }
   }
-  function toggle(show){
-    $('openSearch').setAttribute('aria-expanded',String(show));
-    $('openSearch').textContent=show?'Close finder':'Trade finder';
-    $('playerSearch').hidden=!show;
-    if(show){search();$('findName').focus()}
+  opens.forEach(id=>{if($(id))$(id).open=true})
+  $('undo').disabled=!history.length
+  $('pin').disabled=!!out.reason
+  $('pin').textContent=pinned?'Replace pin':'Pin offer'
+  const firstInvalid=$('app').querySelector('[aria-invalid=true]')
+  if(out.reason&&firstInvalid){
+    const label=firstInvalid.parentElement.firstChild.textContent
+    const entry=firstInvalid.id.match(/^m(\d+)-(\d+)-/)
+    const player=entry?pool[state.sides[+entry[1]].out[+entry[2]].key].name+' · ':''
+    $('app').querySelector('[role=alert]').textContent=player+label+' · '+$('err'+firstInvalid.id).textContent+' Both scores withheld.'
   }
-  $('openSearch').onclick=()=>toggle($('playerSearch').hidden);
-  $('ratedOnly').onchange=$('findName').oninput=$('findPosition').onchange=()=>{page=0;search()};
-  $('clearHits').onclick=()=>{
-    $('ratedOnly').checked=false;
-    $('findName').value='';
-    $('findPosition').value='';
-    page=0;
-    search();
-    $('findName').focus();
-  };
-  function turnPage(step){
-    page+=step;
-    search();
-    ($('realHits').querySelector('button:enabled')??$('findName')).focus();
-  }
-  $('prevHits').onclick=()=>turnPage(-1);
-  $('nextHits').onclick=()=>turnPage(1);
-  $('pastMinutes').onclick=()=>{keep();refresh()};
-  $('evenMinutes').onclick=()=>{keep();refresh(defaultMinutes().map(()=>24))};
-  $('startOver').onclick=()=>{keep();deal=sample();toggle(false);refresh();focusOn('realHeading')};
-  $('reverseEdit').onclick=()=>{
-    const previous=past.pop();
-    deal=previous.deal;
-    toggle(false);
-    refresh(previous.values,previous.priorities);
-    focusOn('realHeading');
-  };
-  refresh();
+  const describe=result=>result.reason||result.reports.map((r,i)=>short(state.sides[i])+' '+sign(r.delta)+' '+labelGoal(r,state.sides[i])).join(' / ')
+  if(message)$('status').textContent=message+(out.reason?' · Scores withheld.':' · '+describe(out)+(extended?' · If conditions fail · '+describe(fail):''))
+  if(summary&&$(summary)&&!target)$(summary).querySelector('summary').focus({preventScroll:true})
+  if(focus&&$(focus))$(focus).focus({preventScroll:!target})
 }
-startRosters();
-$('loading').hidden=true;
-$('desk').hidden=false;
+function change(fn,msg,target,defer=false){
+  history.push({snapshot:structuredClone(state),focus:target||document.activeElement?.id})
+  fn()
+  if(defer)setTimeout(()=>render(msg,target),0)
+  else render(msg,target)
+}
+$('undo').onclick=()=>{if(history.length){const last=history.pop();state=last.snapshot;render('Undone',history.length?'undo':null);if(!history.length){const field=$(last.focus);(field&&field.offsetWidth&&field.id!=='reset'?field:$('s0-team')).focus()}}}
+$('reset').onclick=()=>change(()=>state=sample(pool),'Example restored')
+$('pin').onclick=()=>{pinned=structuredClone(state);render('Offer pinned for comparison','restore')}
+const normalize=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+function browse(){
+  const [i,j]=editing,s=state.sides[i]
+  const list=Object.values(pool).filter(p=>p.team===s.team&&!s.out.some((m,n)=>n!==j&&m.key===p.key)&&normalize(p.name).includes(normalize($('search').value.trim())))
+  $('count').textContent=list.length===1?'1 player · Press Enter to select':list.length?list.length+' players · Age and current minutes':'No matches. Try another name.'
+  $('list').innerHTML=list.map(p=>`<button data-key="${esc(p.key)}">${p.name} ${s.out[j]?.key===p.key?' · Selected':''}<small>${p.pos} ${p.tag} · Age ${p.age} · ${hint(p)}</small></button>`).join('')
+}
+// Keep the identity above the focused button visible below the sticky summary.
+$('app').addEventListener('focusin',e=>{
+  if(e.target.id.startsWith('replace')){
+    const card=e.target.closest('.item')
+    if(card.getBoundingClientRect().top<document.querySelector('.strip').getBoundingClientRect().bottom)
+      card.scrollIntoView({block:'start'})
+  }
+})
+$('close').onclick=()=>$('picker').close()
+$('search').oninput=browse
+$('search').onkeydown=e=>{
+  if(e.key==='Enter'&&$('list').children.length===1){e.preventDefault();$('list').firstElementChild.click()}
+}
+$('list').onclick=e=>{
+  const key=e.target.closest('button')?.dataset.key
+  if(!key)return
+  const [i,j]=editing
+  $('picker').close()
+  change(()=>{state.sides[i].out[j]=move(pool[key]);state.sides.forEach(s=>s.priority='')},pool[key].name+' selected','replace'+i+'-'+j)
+}
+$('app').onclick=e=>{
+  const id=e.target.id
+  if(id?.startsWith('control')){
+    const idx=id.slice(7)
+    $('role'+idx).open=true
+    const years=$('m'+idx+'-years')
+    years.focus({preventScroll:true})
+    years.closest('.item').scrollIntoView({block:'start'})
+    return
+  }
+  if(id==='restore')change(()=>state=structuredClone(pinned),'Pinned offer restored')
+  if(id==='unpin'){pinned=null;render('Pin removed','pin')}
+  if(id==='pick')change(()=>{
+    const from=state.sides[0].firsts>0?1:0,origin=state.sides[from].team
+    const year=[2027,2029,2031,2033,2028,2030,2032].find(y=>!state.picks.some(p=>p.year===y&&p.origin===origin))||2027
+    state.picks.push({from,origin,year,secondA:year,secondB:year+1,kind:'First',slot:10,other:20,protect:0,fall:'Expire'})
+  },'Draft right added','p'+state.picks.length+'-from')
+  const cmd=id?.match(/^(add|replace|remove|drop)(\d+)(?:-(\d+))?$/)
+  if(!cmd)return
+  const [,act,n,k]=cmd,i=+n,s=state.sides[i]
+  if(act==='drop')return change(()=>state.picks.splice(i,1),'Draft right removed','pick')
+  if(act==='remove')return change(()=>{s.out.splice(+k,1);s.priority=''},'Player removed','add'+i)
+  editing=[i,k===undefined?s.out.length:+k]
+  $('picktitle').textContent=teams[s.team]
+  $('search').value=''
+  browse();$('picker').showModal();$('search').focus()
+}
+$('app').onchange=e=>{
+  const el=e.target,[prefix,...tail]=el.id.split('-'),[key]=tail.slice(-1),idx=+prefix.slice(1)
+  const v=el.type==='checkbox'?el.checked:el.value===''?null:isNaN(+el.value)?el.value:+el.value
+  if(el.id==='prerequisite')return change(()=>state.prerequisite=v,'Dependency updated')
+  const s=state.sides[idx]
+  change(()=>{
+    if(prefix[0]==='p'){
+      const p=state.picks[idx]
+      if(key==='year'){p.secondA=v;p.secondB=v+1}
+      if(key==='from')p.origin=state.sides[v].team
+      p[key]=v
+    }else if(prefix[0]==='m')s.out[+tail[0]][key]=v
+    else if(key==='team'){state.sides[idx]=side(v);state.picks=[]}
+    else if(key==='plan')Object.assign(s,{plan:v,...goals[v],maxLoss:null})
+    else s[key]=v
+  },key==='team'?'Team changed. Its outgoing players and all draft rights cleared. Undo to restore.':'Offer updated',el.tagName==='SELECT'?el.id:null,el.type==='number')
+}
+render()
