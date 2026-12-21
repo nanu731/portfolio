@@ -1,7 +1,8 @@
 import {pickContext} from './nba-assets.js'
-import {finderPool,blocked} from './nba-finder.js'
+import {finderPool,blocked,fits} from './nba-finder.js'
 import {mountFinder} from './nba-finder-ui.js'
-import {tradeRosters} from './nba-market.js'
+import {codes} from './nba-draft-ledger.js'
+import {tradeRosters,contracts,kicker,former} from './nba-market.js'
 import {rosters as snapshot} from './nba-rosters.js'
 import {players} from './nba-forecast.js'
 import {ages} from './nba-ages.js'
@@ -44,7 +45,7 @@ function playerCard(m,i,j){
 function term(t,i){
   const unit=t.name==='Margin'?' pts':t.name==='Young minutes'?' min':t.name==='Net firsts'?(t.short===1?' first':' firsts'):t.name==='Swap budget'?' slots':t.name==='Outside signing'?' signing':' yr'
   const fix=t.short===null?'Set control in the other team’s player row':t.short>1e-9?'Needs '+(t.short<.005?'&lt;0.01':fmt(t.short))+unit+' more':'Met'
-  return `<div class="term"><div class="row"><b>${t.name==='Swap budget'?'Swap slots left':t.name} · ${fmt(t.value)} / ${fmt(t.goal)}</b>${t.short===null?button('control'+(1-i)+'-'+state.sides[1-i].out.findIndex(m=>t.name===pool[m.key].name+' control'),'Set seasons','flat','for '+t.name.replace(/ control$/,'')):t.name==='Net firsts'&&t.short>0?`<a href="#draft">${fix}</a>`:`<span class="${t.selected}">${fix}</span>`}</div>
+  return `<div class="term"><div class="row"><b>${t.name==='Swap budget'?'Swap slots left':t.name} · ${fmt(t.value)} / ${fmt(t.goal)}</b>${t.short===null?button('control'+(1-i)+'-'+state.sides[1-i].out.findIndex(m=>t.name===pool[m.key].name+' control'),'Set seasons','flat','for '+t.name.replace(/ control$/,'')):t.name==='Net firsts'&&t.short>0?`<a href="#draftRights">${fix}</a>`:`<span class="${t.selected}">${fix}</span>`}</div>
   ${t.status==='Conditional'?`<small>Conditional · ${fmt(t.low)} to ${fmt(t.high)} across ${['Net firsts','Swap budget'].includes(t.name)?'draft branches':'rotations or model assumptions'}</small>`:''}
   ${t.flips?'<small>Result flips without the early team update.</small>':''}</div>`
 }
@@ -116,11 +117,11 @@ function render(message='',target){
   const extended=state.prerequisite||state.sides.some(s=>s.signing||s.out.some(m=>m.linked))||state.picks.some(p=>p.linked)
   $('app').innerHTML=`${out.reason?'<section class="notice" role="alert">'+esc(out.reason)+'</section>':''}
   <a class="skip" href="#${state.sides[0].out.length?'replace0-0':'add0'}">Skip to player choices</a>
-  <nav class="strip" aria-label="Jump to offer details">${state.sides.map((s,i)=>{const r=out.reports?.[i];return `<a href="#side${i}"><span>${short(s)} ${r?sign(r.delta):'—'}</span> ${r?badge(r,s):''}</a>`}).join('')}${pinned?'<a href="#comparison">Pin ↑</a>':''}<a href="#draft">Draft rights ↓</a></nav>
+  <nav class="strip" aria-label="Jump to offer details">${state.sides.map((s,i)=>{const r=out.reports?.[i];return `<a href="#side${i}"><span>${short(s)} ${r?sign(r.delta):'—'}</span> ${r?badge(r,s):''}</a>`}).join('')}${pinned?'<a href="#comparison">Pin ↑</a>':''}<a href="#draftRights">Draft rights ↓</a></nav>
   ${pinned?`<section id="comparison"><div class="row"><h3>Pinned offer</h3><div class="actions">${button('restore','Restore')}${button('unpin','Unpin')}</div></div><div class="grid">${summaryRow(pinned,evaluate(pool,pinned),out)}</div></section>`:''}
   ${out.reports&&state.sides.every(s=>s.margin!=null)&&!['net','base'].some(k=>out.reports.every((r,i)=>(k==='net'?r.joint??r.high:r.jointBase??Math.max(...r.baseSpan))>=state.sides[i].margin-1e-9))?'<p class="notice">Neither version of the model clears both teams’ margin minimums together. Try different workloads or terms.</p>':''}
   <div class="grid">${state.sides.map((s,i)=>panel(s,i,out.reports?.[i],out)).join('')}</div>
-  <section class="sp" id="draft"><div class="row"><h2>Draft rights</h2>${button('pick','+ Add pick or swap')}</div>
+  <section class="sp" id="draftRights"><div class="row"><h2>Draft rights</h2>${button('pick','+ Add pick or swap')}</div>
   ${state.picks.some(p=>p.kind==='Second'&&p.origin!==state.sides[p.from].team)?'<p class="notice">Outside second. Verify its chain of ownership.</p>':''}
   <p>Test a draft position. A swap improves a slot only when exercised. It never adds a pick.</p>
   ${state.picks.some(p=>p.kind==='First')?`<p class="tight">Top 12–15 protections, including top 14, are unavailable for newly traded picks under the <a href="https://pr.nba.com/nba-board-of-governors-approves-new-draft-lottery-system-to-address-tanking/">NBA’s 2026 rule change</a>. Top 10 keeps slots 1–10 with the sender.</p>`:''}
@@ -304,4 +305,254 @@ function rotation(){
 }
 $('picker').addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();$('picker').close()}
+})
+
+function loadPair(pair){
+  $('buildMode').click()
+  change(()=>state=pair,'Pair opened. Undo to restore your trade.','s0-team')
+}
+const salary=p=>contracts[p.key]?.[0]
+const money=p=>salary(p)?'$'+Number((salary(p)/1e6).toFixed(2))+'M':'Unlisted'
+function screenPair(pair){
+  for(const [i,p] of pair.entries()){
+    const reason=blocked(p)
+    if(reason)return p.name+' · '+reason
+    if(former[p.key]?.includes(pair[1-i].team))return p.name+' cannot return to this former team in the model.'
+  }
+  for(const [i,p] of pair.entries()){
+    const q=pair[1-i]
+    if(!fits(p.team,salary(p),salary(q)*(kicker.has(q.key)?1.2:1),1,1))
+      return codes[p.team]+' exceeds the salary screen. Try a lower salary for '+q.name+'.'
+  }
+  return ''
+}
+function jersey(p){
+  return `<svg class="kit" viewBox="0 0 180 184" aria-hidden="true">
+    <path fill="currentColor" stroke="currentColor" stroke-width="3" d="M29 12 62 2Q90 37 118 2L151 12Q144 55 170 69L165 180H15L10 69Q36 55 29 12Z"/>
+    <g fill="none" stroke="var(--paper)" stroke-width="4">
+      <path d="M36 10Q43 55 9 78M144 10Q137 55 171 78M56 2Q90 53 124 2M14 170H166"/>
+      <path stroke-width="1.5" d="M41 9Q48 57 10 84M139 9Q132 57 170 84M51 3Q90 63 129 3M14 164H166"/>
+    </g>
+    <g fill="var(--paper)" text-anchor="middle"><text x="90" y="75" font-family="var(--mono)" font-size="21" letter-spacing="3">${codes[p.team]}</text>
+    <text x="90" y="137" font-family="var(--display)" font-weight="600" font-size="55">${p.name.split(' ').slice(0,2).map(x=>x[0]).join('')}</text></g></svg>`
+}
+
+function start(){
+  document.body.classList.add('seventh')
+  const tab=document.createElement('button')
+  tab.id='pairMode'
+  tab.textContent='1 for 1'
+  document.querySelector('.trade-app .mode').prepend(tab)
+  const board=document.createElement('div')
+  board.id='pairBoard'
+  $('main-content').prepend(board)
+  board.innerHTML=`<div class="swap-heading"><h1>One for one</h1><button id="rewind" disabled>Undo</button></div>
+    <div class="court"><button id="send0"></button><span aria-hidden="true">⇄</span><button id="send1"></button></div>
+    <div id="outcome" role="status"></div>
+    <div class="swap-actions"><button id="extend" class="primary">Open in full builder →</button>
+    <details><summary>How this works</summary><p>Choose a player on each side. Each team gives the incoming player his usual minutes. The model redistributes the rest and compares the new scoring margin with keeping the roster.</p>
+    <p>The screen checks listed pay, a salary buffer, potential bonuses and selected restrictions. It cannot predict agreement or certify NBA rules. The full builder lets you adjust minutes and add players or picks.</p>
+    <p>December 21, 2026 snapshot · Forecast through December 13. Jersey letters are player initials.</p></details></div>
+    <dialog id="swapPicker" aria-labelledby="pickHeading"><div class="swap-heading"><h2 id="pickHeading"></h2><button id="swapClose">Close</button></div>
+    <label>Player or team<input type="search" name="lookup" id="lookup" autocomplete="off" spellcheck="false" placeholder="Search by name or team…" autofocus></label>
+    <label class="check"><input type="checkbox" id="onlyFits"> Show passing swaps only</label>
+    <small role="status" id="found"></small><div id="choices"></div></dialog>`
+  let pair=[pool.Jayson_Tatum,pool["De'Aaron_Fox"]],editing
+  const undo=[]
+  const picker=$('swapPicker')
+  function scenario(){
+    return {picks:[],sides:pair.map(p=>({...side(p.team),out:[{...move(p),years:contracts[p.key]?.[1]||null}]}))}
+  }
+  function draw(){
+    const reason=screenPair(pair)
+    const result=reason?null:evaluate(pool,scenario())
+    const issue=reason||result.reason
+    pair.forEach((p,i)=>{
+      const button=$('send'+i)
+      button.innerHTML=`<span class="send">${teams[p.team]} send</span>${jersey(p)}
+        <strong>${p.name}</strong><span class="terms">${p.pos} · ${money(p)}</span>
+        <span class="dest">To ${codes[pair[1-i].team]}</span><span class="replace">Change player</span>`
+      button.setAttribute('aria-label',`Change player. ${teams[p.team]} send ${p.name} to ${teams[pair[1-i].team]}, ${p.pos}, ${money(p)}`)
+    })
+    $('outcome').innerHTML=issue?`<div class="held"><b>Swap on hold</b><p>${issue}</p></div>`:
+      `<div class="score">${result.reports.map((r,i)=>`<div>${codes[pair[i].team]} <b>${sign(r.delta)}</b></div>`).join('')}</div>
+      <p>Modeled margin change · pts/game</p><p>Salary check passed · Approval unknown</p>`
+    $('extend').disabled=!!issue
+    $('rewind').disabled=!undo.length
+  }
+  const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f'’.-]/g,'').toLowerCase()
+  const players=Object.values(pool).sort((a,b)=>a.name.localeCompare(b.name))
+  const swap=p=>pair.map((q,i)=>i===editing?p:q)
+  function list(){
+    const query=normalize($('lookup').value.trim())
+    const matches=players.filter(p=>p.team!==pair[1-editing].team&&p!==pair[editing]&&
+      normalize(p.name+' '+teams[p.team]+' '+codes[p.team]).includes(query))
+      .map(p=>({p,held:!!screenPair(swap(p))}))
+      .filter(row=>!$('onlyFits').checked||!row.held)
+    if(!query)matches.sort((a,b)=>Number(a.held)-Number(b.held))
+    $('found').textContent=matches.length?matches.length+(matches.length===1?' match · ':' matches · ')+codes[pair[1-editing].team]+' excluded':'No matches. Try another player or team, or clear the filter.'
+    $('choices').innerHTML=matches.map(({p,held})=>`<button data-player="${p.key}"><b>${p.name}</b><small>${codes[p.team]} · ${p.pos} · ${money(p)} · ${held?'On hold':'Passes'}</small></button>`).join('')
+    $('choices').scrollTop=0
+  }
+  for(const i of [0,1])$('send'+i).onclick=()=>{
+    editing=i
+    $('pickHeading').textContent='Replace '+pair[i].name
+    $('lookup').value=''
+    $('onlyFits').checked=false
+    list()
+    picker.showModal()
+  }
+  picker.onkeydown=e=>{
+    if(e.key==='Escape'){e.preventDefault();picker.close()}
+    if(e.key==='Enter'&&e.target===$('lookup')&&!e.isComposing&&$('choices').childElementCount===1){
+      e.preventDefault()
+      $('choices').firstElementChild.click()
+    }
+  }
+  $('lookup').oninput=list
+  $('onlyFits').onchange=list
+  $('swapClose').onclick=()=>picker.close()
+  $('choices').onclick=e=>{
+    const key=e.target.closest('button')?.dataset.player
+    if(!key)return
+    undo.push({pair,editing})
+    pair=swap(pool[key])
+    draw()
+    picker.close()
+    $('send'+editing).focus({preventScroll:true})
+  }
+  $('rewind').onclick=()=>{
+    const previous=undo.pop()
+    pair=previous.pair
+    draw()
+    $('send'+previous.editing).focus()
+  }
+  $('extend').onclick=()=>loadPair(scenario())
+  function show(active){
+    board.hidden=!active
+    tab.setAttribute('aria-pressed',String(active))
+    if(active){
+      for(const id of ['builder','builderActions','assets','finder'])$(id).hidden=true
+      for(const id of ['buildMode','assetMode','findMode'])$(id).setAttribute('aria-pressed','false')
+      window.history.replaceState(null,'','#swap')
+    }
+  }
+  tab.onclick=()=>show(true)
+  for(const id of ['buildMode','assetMode','findMode'])$(id).addEventListener('click',()=>show(false),true)
+  draw()
+  show(!['#finder','#assets','#builder'].includes(location.hash))
+}
+start()
+
+{
+  const one=(root,q)=>root.querySelector(q)
+  function fold(label,nodes,id){
+    const box=document.createElement('details')
+    box.className='extra'
+    if(id)box.id=id
+    const title=document.createElement('summary')
+    title.textContent=label
+    const active=document.activeElement
+    const restore=nodes.some(node=>node.contains(active))
+    nodes[0].before(box)
+    box.append(title,...nodes)
+    if(restore){
+      box.open=true
+      active.focus({preventScroll:true})
+    }
+    return box
+  }
+  function watch(id,update){
+    const root=$(id)
+    const observer=new MutationObserver(run)
+    function run(){
+      observer.disconnect()
+      update(root)
+      observer.observe(root,{childList:true})
+    }
+    run()
+  }
+  one($('builder'),'h1').textContent='Build a trade'
+  $('pin').classList.remove('primary')
+  watch('app',app=>{
+    for(const [i,side] of [...app.querySelectorAll('article[id^=side]')].entries()){
+      const outcome=one(side,'.outcome')
+      if(!outcome||one(side,'.extra'))continue
+      for(const item of side.querySelectorAll('.item:has([id^=replace])')){
+        const role=one(item,'details')
+        role.append(one(item,'label.actions'),one(item,'[id^=shop]'))
+        const title=one(role,'summary')
+        title.textContent='Minutes & terms'+(one(role,'input[type=checkbox]').checked?' · Linked':'')
+      }
+      const names=[...side.querySelectorAll('.item:has([id^=replace])>.row b')].map(el=>el.textContent)
+      const caption=document.createElement('b')
+      caption.textContent=names.join(' + ')||'No players'
+      one(app,'.strip a[href="#side'+i+'"]').prepend(caption)
+      const more=fold('Team breakdown',[outcome,...side.querySelectorAll(':scope > details')],'moreSide'+i)
+      const plan=one(side,'.plan')
+      const focused=plan.contains(document.activeElement)
+      one(more,'summary').after(plan)
+      if(focused){more.open=true;one(plan,'select').focus({preventScroll:true})}
+      more.open=more.open||!!one(more,'details[open],[aria-invalid=true],.notice')
+    }
+    const draft=$('draftRights')
+    if(draft&&!one(draft,'.item'))one(draft,'p')?.remove()
+  })
+  watch('assets',panel=>{
+    if(!one(panel,'.assetFilters')||one(panel,'.extra'))return
+    one(panel,'h1').textContent='Team assets'
+    one(panel,'.intro p').textContent='December 21, 2026'
+    const picks=!!$('assetYear')
+    one(panel,'.assetNote').textContent=picks?'Original picks and possible recipients. Ownership alone doesn’t establish trade eligibility.':'2026–27 pay estimates. Held contracts fall outside the offer search.'
+    for(const row of panel.querySelectorAll('.assetLine')){
+      const info=row.children[2]
+      const action=one(info,'button')
+      const held=one(info,'.held')
+      if(action)row.append(action)
+      const box=fold(held?'Why held?':picks?'Pick terms':'Contract',[info,row.children[3]])
+      if(held)box.classList.add('restricted')
+    }
+  })
+  watch('finder',view=>{
+    const visual=one(view,'.visual')
+    if(!visual||one(view,'.optionsPanel'))return
+    one(view,'h1').textContent='Find a trade'
+    one(visual,'h2').textContent='Compare offers'
+    const layout=one(view,'.marketLayout')
+    const panel=fold('Filters & offer details',[layout])
+    panel.classList.add('optionsPanel')
+    const filter=one(visual,'.actions .flat')
+    filter.textContent='Filters'
+    filter.addEventListener('click',()=>panel.open=true,true)
+    const display=one(visual,'.display')
+    filter.addEventListener('click',()=>view.classList.remove('inspecting'),true)
+    function simplify(){
+      const browse=one(display,'.browse')
+      if(!browse||browse.closest(".ranked"))return
+
+      const list=fold('All offers & map',[browse])
+      list.classList.add('ranked')
+
+    }
+    simplify()
+    let expanded=false
+    display.addEventListener('toggle',e=>{if(e.target.matches('.ranked'))expanded=e.target.open},true)
+    new MutationObserver(()=>{
+      simplify()
+      if(expanded)one(display,'.ranked').open=true
+    }).observe(display,{childList:true})
+    one(visual,'.map-jump').remove()
+    visual.addEventListener('click',e=>{
+      if(e.target.closest('[data-inspect]')){
+        panel.open=true
+        view.classList.add('inspecting')
+      }
+    },true)
+    view.classList.remove('inspecting')
+  })
+}
+
+addEventListener('hashchange',()=>{
+  const mode={'#builder':'buildMode','#finder':'findMode','#assets':'assetMode','#swap':'pairMode'}[location.hash]
+  if(mode&&$(mode).getAttribute('aria-pressed')!=='true')$(mode).click()
 })
