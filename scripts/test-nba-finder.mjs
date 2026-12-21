@@ -3,7 +3,7 @@ import {rosters} from '../public/nba-rosters.js'
 import {players} from '../public/nba-forecast.js'
 import {ages} from '../public/nba-ages.js'
 import {catalog,evaluate,move,side} from '../public/nba-negotiation.js'
-import {contracts,flags,tradeRosters,market,former,slots,revisions} from '../public/nba-market.js'
+import {contracts,flags,tradeRosters,market,former,slots,revisions,kicker} from '../public/nba-market.js'
 import {searchOffers,blocked,limit,fits,finderPool} from '../public/nba-finder.js'
 const pool=finderPool(catalog({rosters:tradeRosters(rosters),players,ages}))
 const all=Object.values(pool)
@@ -250,3 +250,48 @@ for(const failed of [true,'linked']){
   assert.match(holds(fallback.active),/SAS would have 13/)
 }
 assert.equal(holds(evaluate(pool,linked).active),'')
+
+// Full snapshot replay. Run with node scripts/test-nba-finder.mjs --stress
+if(process.argv.includes('--stress')){
+  const counts={searches:0,packages:0,offers:0,swaps:0,signSensitive:0,thin:0}
+  for(const p of all)for(const plan of ['Retool','Contend','Rebuild']){
+    const safe=plan==='Contend'
+    const run=searchOffers(pool,p.key,{thin:true,plan,safe,sendFirst:plan==='Retool'})
+    counts.searches++
+    counts.packages+=run.tested
+    counts.offers+=run.offers.length
+    assert.equal(new Set(run.offers.map(o=>o.team)).size,run.offers.length)
+    for(const o of run.offers){
+      assert.notEqual(o.team,p.team)
+      assert.equal(o.reports[1].selected,'Met')
+      assert.deepEqual(evaluate(pool,o.state).reports,o.reports)
+      if(safe)assert.ok(o.reports.every(r=>Math.min(r.low,...r.baseSpan)>=-1e-9))
+      if(o.alternative)assert.deepEqual(o.alternative.state.picks,o.state.picks)
+      const reasons=packageHolds(pool,o.state)
+      assert.equal(reasons.length,Number(o.refill))
+      if(o.refill)assert.match(reasons[0],/13 standard contracts/)
+    }
+  }
+  const eligible=all.filter(p=>!blocked(p))
+  const accepts=(p,q)=>!former[p.key]?.includes(q.team)&&
+    fits(p.team,contracts[p.key][0],contracts[q.key][0]*(kicker.has(q.key)?1.2:1),1,1)
+  for(const [index,p] of eligible.entries())for(const q of eligible.slice(index+1)){
+    if(p.team===q.team||!accepts(p,q)||!accepts(q,p))continue
+    const forward=pair(p,q)
+    assert.equal(holds(forward),'')
+    const reports=evaluate(pool,forward).reports
+    const reverse=evaluate(pool,pair(q,p)).reports
+    for(const [i,r] of reports.entries()){
+      assert.ok(Math.abs(r.delta-reverse[1-i].delta)<1e-9)
+      for(const key of ['before','after']){
+        assert.ok(r.rows.every(row=>row[key]>=0&&row[key]<=48))
+        assert.ok(Math.abs(r.rows.reduce((n,row)=>n+row[key],0)-240)<1e-7)
+      }
+    }
+    counts.swaps++
+    if(Math.min(p.min,q.min)<100)counts.thin++
+    if(reports.some(r=>Math.min(r.low,...r.baseSpan)<-1e-9&&Math.max(r.high,...r.baseSpan)>1e-9))counts.signSensitive++
+  }
+  assert.ok(counts.swaps&&counts.offers&&counts.packages)
+  console.log(counts)
+}
