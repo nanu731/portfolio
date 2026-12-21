@@ -1,23 +1,49 @@
 const covers = [...document.querySelectorAll('[data-cover]')];
-const requested = new URL(location.href).searchParams.get('cover');
-const sport = covers.some((a) => a.dataset.cover === requested)
-  ? requested
-  : 'nba';
+const posters = [...document.querySelectorAll('.cover-stage .poster')];
+const model = document.querySelector('#model');
+const index = document.querySelector('.index-list');
+
+function showCover() {
+  const requested = new URL(location.href).searchParams.get('cover');
+  const active = Math.max(0, covers.findIndex(link => link.dataset.cover === requested));
+  for (const [i, link] of covers.entries()) {
+    const poster = posters[i];
+    poster.hidden = false;
+    poster.inert = i !== active;
+    poster.classList.toggle('before', i < active);
+    const heading = poster.querySelector('h1');
+    if (i === active) {
+      link.setAttribute('aria-current', 'true');
+      heading.id = 'featured';
+    } else {
+      link.removeAttribute('aria-current');
+      heading.removeAttribute('id');
+    }
+  }
+
+  const nba = covers[active].dataset.cover === 'nba';
+  const anchor = nba ? document.querySelector('.cover') : index;
+  if (anchor.nextElementSibling !== model) anchor.after(model);
+  model.querySelector('.directory-link').textContent = nba
+    ? 'Project questions ↓' : 'Project questions ↑';
+}
+
 for (const link of covers) {
   link.href = '/?cover=' + link.dataset.cover + '#featured';
-  if (link.dataset.cover === sport) link.setAttribute('aria-current', 'page');
+  link.addEventListener('click', event => {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (link.hasAttribute('aria-current')) return;
+    const url = new URL(location.href);
+    url.searchParams.set('cover', link.dataset.cover);
+    url.hash = 'featured';
+    history.pushState(null, '', url);
+    showCover();
+  });
 }
-for (const poster of document.querySelectorAll('.poster')) {
-  if (poster.dataset.sport !== sport) poster.remove();
-  else {
-    poster.hidden = false;
-    poster.querySelector('h1').id = 'featured';
-  }
-}
-if (sport !== 'nba') {
-  document.querySelector('.index-list').after(document.querySelector('#model'));
-  document.querySelector('.directory-link').textContent = 'Project questions ↑';
-}
+window.addEventListener('popstate', showCover);
+showCover();
+
 function syncCoverLinks() {
   const current = new URL(location.href);
   for (const link of document.querySelectorAll('.home .cover a[href^="/?"]')) {
