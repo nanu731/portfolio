@@ -167,7 +167,7 @@ function profile(matches, players, mode, attempt) {
         "</tbody>",
     ) +
       note(
-        "For each share, we average the player’s percentage across games. A four-point hold, a long deuce game and a tiebreak each count once." + (match ? "" : " Longer matches contribute more games."),
+        "Each game counts once, whether it’s a four-point hold or a tiebreak." + (match ? "" : " Longer matches contribute more games."),
       ),
   );
   if (mode === "player") {

@@ -1,0 +1,61 @@
+main .study-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.35rem;
+  font:
+    500 1rem/1.45 'Portfolio Serif',
+    Georgia,
+    serif;
+  max-width: 100%;
+  color: #14532d;
+  margin-top: 0.5rem;
+}
+main .study-route details {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+  min-width: 0;
+  background: none;
+}
+main .study-route details[open] {
+  flex-basis: 100%;
+}
+main .study-route :is(summary, a) {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  min-height: 44px;
+  padding: 0.7rem 0;
+  display: inline-block;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+main .study-route summary {
+  display: list-item;
+  font-weight: 600;
+}
+main .study-route a {
+  color: #9c3d1e;
+}
+main .study-route :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+main .study-route ol {
+  max-width: 59ch;
+  margin: 0.75rem 0 0;
+  padding-left: 1.5rem;
+  list-style: decimal;
+}
+main .study-route li {
+  padding-bottom: 0.5rem;
+}
+main .study-lead {
+  max-width: 52ch;
+  margin-block: 0.5rem 0;
+}
+body[data-project='rally'] .intro.wrap {
+  display: block;
+}
