@@ -1,7 +1,7 @@
 import {market,contracts,flags,revisions} from './nba-market.js'
 import {setupAssets} from './nba-assets.js'
 import {codes} from './nba-draft-ledger.js'
-import {searchOffers,limit,buffer} from './nba-finder.js'
+import {searchOffers,limit,buffer,draftOptions,pickKey,pickLabel} from './nba-finder.js'
 
 const plans=['Contend','Retool','Rebuild']
 const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',minimumFractionDigits:1,maximumFractionDigits:1})
@@ -98,7 +98,7 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
     const from=sides[0].team,to=sides[1].team
     const incoming=sides[1].out.map(m=>pool[m.key])
     const pick=picks[0]
-    const rights=pick?`<div class="draftLine">${pick.from?'':codes[from]+' also send · '}${pick.year} first via ${teams[pick.origin]}<small>Unprotected · Ownership checked Dec 21, 2026</small></div>`:''
+    const rights=pick?`<div class="draftLine">${pick.from?'':codes[from]+' also send · '}${pickLabel(pick)}<small>${pick.protect?'Expires if protected · Test slot 15':pick.kind==='Swap'?'Test slots 15 and 20 · No additional pick':'Ledger screened'} · Dec 21, 2026</small></div>`:''
     const label=['Falls short for you','Sensitive to assumptions','Both goals hold'][o.tier]
     const {needs}=o
     return `<article class="bid pad" aria-label="Offer from ${teams[to]}">
@@ -145,6 +145,7 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
     const f=preferences
     teamGoals[selected.team]=f.plan
     lastBid=null
+    const choices=f.partner<0?[]:[...draftOptions(f.partner,selected.team),...draftOptions(selected.team,f.partner,0)]
     run=searchOffers(pool,selected.key,{...f,needPick:f.draft==='Require',noDraft:f.draft==='None',sendFirst:f.draft==='Send'})
     visible=run.offers.filter(o=>f.partner<0||o.team===f.partner)
     const clubs=run.clubs.filter(c=>f.partner<0||c.team===f.partner)
@@ -165,9 +166,11 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
       <div class="fields">
         ${select('plan','Your goal',plans,f.plan)}
         ${select('partner','Trade partner',[[-1,'All 29 teams'],...planList],f.partner)}
-        ${select('draft','First-round picks',[['Auto','Can receive'],['Require','Must receive'],['None','Players only'],...(canSend?[['Send','Can also send']]:[])],f.draft)}
+        ${f.partner>=0?select('right','Test a specific right',[['','Automatic'],...choices.map(p=>[pickKey(p),(p.from?'Receive ':'Send ')+pickLabel(p)])],f.right||''):''}
+        ${f.right?'':select('draft','First-round picks',[['Auto','Can receive'],['Require','Must receive'],['None','Players only'],...(canSend?[['Send','Can also send']]:[])],f.draft)}
         ${f.partner>=0?select('partnerPlan','Partner goal',plans,f.plans[f.partner]||market[f.partner].plan):''}
       </div>
+      <p class="tight">${f.right?'Proposed terms. Edit test slots in Build Trade. Existing conditional rights stay in Assets.':'Choose a partner to test a first, protection, swap or second.'}</p>
       <p class="goalNote">${purpose(f.plan,f.min)} ${f.draft==='Send'?market[selected.team].note:''}</p>
       ${f.plan==='Rebuild'&&f.draft==='None'?'<p class="notice">Rebuild requires a first. Players only will miss that goal.</p>':''}
       <details id="finderFilters" ${openFilters?'open':''}><summary>More Filters</summary>
@@ -184,7 +187,7 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
     <div class="row"><h2 id="bidSummary" tabindex="-1">${stats}</h2></div>
     ${run.reason?`<p class="notice">${run.reason} Choose a different player or use Build trade to explore manually.</p>`:`
       <p class="tight">${checked.toLocaleString('en-US')} packages checked ${scope} · One return per partner at the selected minutes. ${run.capacity?'':'No open roster spot, so only one-for-one returns.'}</p>
-      ${!visible.length?`<p class="notice sp">${f.partner>=0?'Check the partner goal or choose All 29 teams.':'Open Team Goals below to see why teams passed. Reset Filters to broaden your search.'}</p>`:''}
+      ${!visible.length?`<p class="notice sp">${f.partner>=0?'Try another right, change the partner goal or choose All 29 teams.':'Open Team Goals below to see why teams passed. Reset Filters to broaden your search.'}</p>`:''}
       ${f.draft==='Send'&&!visible.some(o=>o.state.picks[0]?.from===0)?'<p class="tight">No listed return cleared the screen for sending your first.</p>':''}
       <p class="scopeNote">Assumed team goals · Modeled vs. keeping both rosters · No official bids or legal clearance</p>
       <div id="offers" class="sp"></div>
@@ -225,6 +228,8 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
   }
   view.onchange=e=>{
     const {id,type,checked,value}=e.target
+    if(id==='partner')preferences.right=null
+    if(id==='right')preferences.draft='Auto'
     if(id==='partnerPlan')preferences.plans[preferences.partner]=value
     else if(id.startsWith('goalFor'))preferences.plans[id.slice(7)]=value
     else preferences[id]=type==='checkbox'?checked:value!==''&&!isNaN(+value)?Number(value):value||null
