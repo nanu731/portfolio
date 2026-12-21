@@ -146,19 +146,6 @@ if (shares) {
 }
 const directory = document.querySelector('.index-list');
 if (directory) {
-  const count = directory.querySelector('.filter-count');
-  const refresh = () => {
-    const n = directory.querySelectorAll('[data-study]:not([hidden])').length;
-    count.classList.toggle('unfiltered', n === 8);
-    count.textContent = n === 8 ? 'All eight questions' : n + ' of 8 questions';
-  };
-  const observer = new MutationObserver(refresh);
-  observer.observe(directory.querySelector('ul'), {
-    attributes: true,
-    attributeFilter: ['hidden'],
-    subtree: true,
-  });
-  window.addEventListener('pageshow', refresh);
   for (const details of directory.querySelectorAll('details')) {
     const id = 'method-' + details.closest('[data-study]').dataset.study;
     try {

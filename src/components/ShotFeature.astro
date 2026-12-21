@@ -27,11 +27,15 @@ const shotDescription = [
 	`Within five feet of the basket, ${player.player_name} made ${nearMade.length} of ${nearMade.length + nearMissed.length} attempts and missed ${nearMissed.length}.`,
 	'Marks can overlap. This chart shows no modeled moves.',
 ].join(' ');
-const gains = player.sliders.map(({actual_relocated_share,season_gain}) => ({
+type Scenario = {
+  actual_relocated_share: number;
+  season_gain: {mean: number; lower_90: number; upper_90: number};
+};
+const gains = (player.sliders as Scenario[]).map(({actual_relocated_share,season_gain}) => ({
   share:Math.round(actual_relocated_share*100), mean:Math.round(season_gain.mean),
   low:Math.round(season_gain.lower_90), high:Math.round(season_gain.upper_90)
 }));
-const initial=gains.find(g=>g.share===25);
+const initial = gains.find(g => g.share === 25)!;
 ---
 <section class="spread experiment" id="model" tabindex="-1">
   <div>
