@@ -63,7 +63,7 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
     showAssets((selected||current().player).team)
   }
   if(location.hash==='#assets')$('assetMode').onclick()
-  else if(!location.hash||location.hash==='#finder'){
+  else if(location.hash==='#finder'){
     const {player,plan}=current()
     find(player,plan,true)
   }

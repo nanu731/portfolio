@@ -123,14 +123,16 @@ globalThis.document={querySelector(){return null},getElementById(id){
   if(!nodes.has(id))nodes.set(id,{setAttribute(){},focus(){},scrollIntoView(){}})
   return nodes.get(id)
 }}
-globalThis.location={hash:'#builder'}
+globalThis.location={hash:''}
 globalThis.window={history:{replaceState(){}}}
 let picked,loaded
 const find=mountFinder({pool,teams:rosters.map(r=>r.team),button:()=>'',select:()=>'',sign:String,fmt:String,
   choose:callback=>callback(picked),open:state=>loaded=state,current:()=>({player:pool.Derrick_White,plan:'Rebuild'})})
 const ui=nodes.get('finder')
 const click=id=>ui.onclick({target:{id}})
-find(pool.Derrick_White,'Rebuild')
+assert.equal(ui.innerHTML,undefined,'Pair mode must not seed a hidden Finder search')
+nodes.get('findMode').onclick()
+assert.match(ui.innerHTML,/Derrick White/)
 ui.onchange({target:{id:'draft',value:'Require'}})
 picked=pool.Jayson_Tatum
 click('pickTarget')
