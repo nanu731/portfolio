@@ -86,7 +86,7 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
   function takeaway(r){
     const gaps=r.terms.filter(t=>t.selected!=='Met')
     if(gaps.length)return gaps.map(t=>{
-      const n=fmt(t.short)
+      const n=t.short>0&&t.short<.005?'<0.01':fmt(t.short)
       if(t.name==='Margin')return n+' pts/game short'
       if(t.name==='Young minutes')return n+' young minutes short'
       if(t.name==='Net firsts')return 'Needs a net first'
@@ -114,6 +114,7 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
         <div><span class="eyebrow">${codes[from]} receive for ${selected.name}</span>
           ${incoming.map(p=>`<div class="returnPlayer"><b>${p.name}</b><small>${info(p)}</small></div>`).join('')}
           ${rights}
+          ${o.alternative?`<small>Closer to your youth goal. Compared with ${o.alternative.state.sides[1].out.map(m=>pool[m.key].name).join(' + ')} for the same pick terms, this adds ${fmt(o.reports[0].youth-o.alternative.reports[0].youth)} young minutes and changes your margin by ${sign(o.reports[0].delta-o.alternative.reports[0].delta)} pts/game.</small>`:''}
         </div>
         <div class="bidScores"><span class="label">Margin change · points per game</span>${o.reports.map((r,i)=>`<div><span class="clubCode" title="${teams[sides[i].team]}">${codes[sides[i].team]} · ${sides[i].plan}</span>
           <strong class="${r.delta<0?'down':'up'}">${sign(r.delta)}</strong>
@@ -214,7 +215,7 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
           rights:pick?(pick.from?'':code+' also send · ')+pickLabel(pick):'',
           condition:pick?.protect?'Expires if protected · Test slot 15':pick?.kind==='Swap'?'Test slots 15 and 20 · No additional pick':'',
           tag:offerTag(o,code),
-          sides:o.reports.map((r,j)=>({name:teams[sides[j].team],goal:codes[sides[j].team]+' · '+sides[j].plan,delta:sign(r.delta),reason:takeaway(r)}))}
+          sides:o.reports.map((r,j)=>({name:teams[sides[j].team],goal:codes[sides[j].team]+' · '+sides[j].plan,delta:r.delta,label:sign(r.delta),reason:takeaway(r)}))}
       }),selected.name,stats)
     }
     $('findStatus').textContent=stats+' for '+selected.name
@@ -263,22 +264,22 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
 
 const $ = (selector, root=document) => root.querySelector(selector)
 const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const value=side=>`<b class="amount">${side.delta}</b>`
+const value=side=>`<b class="amount">${safe(side.label)}</b>`
 function rights(o){
   return o.rights?safe(o.rights)+(!o.condition?'':' · '+safe(o.condition)):''
 }
 let zoom=true, mapOpen=false
-function plot(rows,active){
-  const values=rows.flatMap(o=>o.sides.map(s=>+s.delta))
+export function plot(rows,active){
+  const values=rows.flatMap(o=>o.sides.map(s=>s.delta))
   const max=Math.max(1,Math.ceil(Math.max(...values.map(Math.abs))))
   const axes=[0,1].map(i=>{
-    const data=rows.map(o=>+o.sides[i].delta)
+    const data=rows.map(o=>o.sides[i].delta)
     const lo=zoom?Math.floor(Math.min(...data)*2-0.25)/2:-max
     const hi=zoom?Math.ceil(Math.max(...data)*2+0.25)/2:max
     return {lo,hi,pos:v=>30+240*(v-lo)/(hi-lo)}
   })
   const [x,y]=axes
-  const both=rows.filter(o=>o.sides.every(s=>Number(s.delta)>0)).length
+  const both=rows.filter(o=>o.sides.every(s=>s.delta>0)).length
   return `<div class="chart" tabindex="-1" role="group" aria-label="Both teams’ margin changes">
   <span>${zoom?"Zoomed":"Zero-centered"} · ↑ Partner change · pts/game</span>
   <svg viewBox="-18 0 332 310" aria-hidden="true">
@@ -288,10 +289,10 @@ function plot(rows,active){
     <g text-anchor="middle" fill="currentColor">
     ${[0,.5,1].map(f=>`<text x="${30+240*f}" y="293">${x.lo+(x.hi-x.lo)*f}</text><text x="25" text-anchor="end" y="${274-240*f}">${y.lo+(y.hi-y.lo)*f}</text>`).join('')}
     </g>
-    ${[...rows.filter(o=>o!==active),active].map(o=>`<g transform="translate(${x.pos(+o.sides[0].delta)} ${300-y.pos(+o.sides[1].delta)})" data-point="${o.i}"><title>${safe(o.sides[1].name)}</title><circle r="15" fill="transparent"/><circle r="${o===active?12:10}" fill="${o===active?'var(--rust)':'var(--paper)'}" stroke="currentColor" stroke-width="1.5"/><text text-anchor="middle" y="4" fill="${o===active?'var(--paper)':'var(--ink)'}">${o.i+1}</text></g>`).join('')}
+    ${[...rows.filter(o=>o!==active),active].map(o=>`<g transform="translate(${x.pos(o.sides[0].delta)} ${300-y.pos(o.sides[1].delta)})" data-point="${o.i}"><title>${safe(o.sides[1].name)}</title><circle r="15" fill="transparent"/><circle r="${o===active?12:10}" fill="${o===active?'var(--rust)':'var(--paper)'}" stroke="currentColor" stroke-width="1.5"/><text text-anchor="middle" y="4" fill="${o===active?'var(--paper)':'var(--ink)'}">${o.i+1}</text></g>`).join('')}
   </svg><span>${safe(active.sides[0].name)} · change in pts/game →</span>
   <button id="zoomOffers">${zoom?'Show zero on both axes':'Zoom to offers'}</button>
-  <p>${both} of ${rows.length} improve both margins. Right means better for your team, up means better for the partner.</p></div>`
+  <p>${both} of ${rows.length} improve both margins. Counts use unrounded changes. Tiny differences may be negligible. Right means better for your team, up means better for the partner.</p></div>`
 }
 function duel(o){
   return `<div class="duel">${o.sides.map((s,i)=>`<div><span class="mono">${safe(s.goal)}</span>${value(s)}<span>${safe(s.name)} · pts/game</span><small>${safe(s.reason.replace("Rotation range","Rotation sensitivity"))}</small></div>`).join('')}</div>`

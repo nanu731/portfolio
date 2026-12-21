@@ -117,7 +117,7 @@ assert.ok(!white.offers.some(o=>o.team===21))
 assert.ok(white.offers.every(o=>o.bonuses[0]>0))
 
 // Exercise the Finder state transitions without a browser or network.
-const {mountFinder}=await import('../public/nba-finder-ui.js')
+const {mountFinder,plot}=await import('../public/nba-finder-ui.js')
 const nodes=new Map()
 globalThis.document={querySelector(){return null},getElementById(id){
   if(!nodes.has(id))nodes.set(id,{setAttribute(){},focus(){},scrollIntoView(){}})
@@ -220,3 +220,17 @@ assert.doesNotMatch(holds(current),/2032 Second/)
 terms.fall='Expire'
 assert.equal(holds(current),'')
 assert.deepEqual(pin,pair(pool.Jayson_Tatum,fox))
+
+const spurs=searchOffers(pool,'Joel_Embiid',{plan:'Rebuild'}).offers.find(o=>o.team===26)
+assert.equal(spurs.reports[0].youth,11)
+assert.equal(spurs.alternative.reports[0].youth,5.75)
+assert.deepEqual(spurs.state.picks,spurs.alternative.state.picks)
+assert.equal(spurs.tier,0)
+assert.ok(spurs.reports[0].delta<spurs.alternative.reports[0].delta)
+const metrics=(key,team)=>searchOffers(pool,key,{plan:'Contend'}).offers.find(o=>o.team===team).reports
+const points=[metrics('Bennedict_Mathurin',6),metrics('Isaac_Okoro',8),[{delta:0},{delta:1}]]
+  .map((sides,i)=>({sides,i}))
+assert.match(plot(points,points[0]),/1 of 3 improve both margins/)
+find(pool.Isaac_Okoro,'Contend')
+ui.onchange({target:{id:'partner',value:'8'}})
+assert.match(nodes.get('offers').innerHTML,/<0.01 pts\/game short/)

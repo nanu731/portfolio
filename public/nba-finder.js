@@ -163,6 +163,9 @@ export function searchOffers(pool,id,opt={}){
     const usable=roster.filter(p=>!blocked(p))
     // A single outgoing player cannot offset two incoming standard contracts on a full roster.
     const pairs=capacity&&!opt.singles&&(slots(team,roster)>14||!profile.flat)
+    // Compare young-minute deficits only within one like-for-like goal.
+    const youthOnly=o=>seller.margin==null&&o.misses===1&&o.reports[0].terms.some(t=>t.name==='Young minutes'&&t.selected==='Missed')
+    let closest
     for(const incoming of packages(usable,pairs)){
       club.screened++
       if(former[id]?.includes(team)||incoming.some(p=>former[p.key]?.includes(target.team))){reject('Return to prior club');continue}
@@ -232,8 +235,14 @@ export function searchOffers(pool,id,opt={}){
       const offer={team,plan,misses,state,reports:result.reports,bonuses,salary:[pay,back],tier,
         cushion,needs,fit:needs.length,cost:incoming.length+state.picks.length,
         refill:incoming.length>1&&slots(team,roster)===14}
+      if(youthOnly(offer)&&(!closest||own.youth>closest.reports[0].youth||
+         own.youth===closest.reports[0].youth&&compare(offer,closest)<0))closest=offer
       club.eligible++
       if(!club.best||compare(offer,club.best)<0)club.best=offer
+    }
+    if(closest&&youthOnly(club.best)&&closest!==club.best){
+      closest.alternative=club.best
+      club.best=closest
     }
     if(club.best)offers.push(club.best)
   }
