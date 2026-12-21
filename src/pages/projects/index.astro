@@ -3,11 +3,10 @@ import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import Header from '../../components/Header.astro';
-import GamePredictorLink from '../../components/GamePredictorLink.astro';
+import ProjectDirectory from '../../components/ProjectDirectory.astro';
 import { isPublished, SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 
 const projects = await getCollection('projects', isPublished);
-projects.sort((a, b) => Number(b.id === 'nba-statistical-twins') - Number(a.id === 'nba-statistical-twins') || Number(a.id === 'nba-draft-success') - Number(b.id === 'nba-draft-success'));
 ---
 
 <!doctype html>
@@ -15,88 +14,14 @@ projects.sort((a, b) => Number(b.id === 'nba-statistical-twins') - Number(a.id =
 	<head>
 		<BaseHead title={`Projects — ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
 	</head>
-	<body>
-		<Header />
-		<main id="main-content" tabindex="-1">
-			<div class="band heading-band">
-				<div class="band-inner band-inner--wide at-edge">
-					<h1>Projects</h1>
-				</div>
-			</div>
-
-			<div class="band list-band">
-				<div class="band-inner band-inner--wide at-edge">
-					{
-						projects.length === 0 ? (
-							/* Deliberate empty state. No "coming soon" cards, no dummy entries, and no
-							   empty list container sitting under a heading. */
-							<p class="label">Nothing here yet.</p>
-						) : (
-							<ul class="rows">
-								{projects.map((project) => (
-									<li>
-										<a href={`/projects/${project.id}/`}>
-											<span class="row-question">{project.data.question}</span>
-											<span class="row-meta label">
-												{project.data.title}
-												{project.data.draft && ' · draft'}
-											</span>
-										</a>
-									</li>
-								))}
-							</ul>
-						)
-					}
-					<div class="predictor-links">
-						<GamePredictorLink />
-						<GamePredictorLink label="MLB Game Predictor" href="https://mlbpredictions.happybuddha1008.workers.dev/" />
-					</div>
-				</div>
-			</div>
+	<body class="website">
+		<Header compact />
+		<main id="main-content" class="spread" tabindex="-1">
+			<ProjectDirectory projects={projects} />
 		</main>
 		<Footer />
 	</body>
 </html>
 <style>
-	.heading-band {
-		padding-block: var(--space-2xl) var(--space-m);
-	}
-	h1 {
-		margin-bottom: 0;
-	}
-	.list-band {
-		padding-block: var(--space-m) var(--space-xl);
-	}
-
-	/* Rows, not cards. All rows share one inset; alternating offsets per row would
-	   read as noise rather than rhythm. */
-	.rows {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		border-top: var(--rule) solid var(--green);
-	}
-	.rows li {
-		border-bottom: var(--rule-thin) solid rgb(20 83 45 / 22%);
-	}
-	.rows a {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-3xs);
-		padding-block: var(--space-m);
-		text-decoration: none;
-	}
-	.rows a:hover {
-		background: none;
-	}
-	.rows a:hover .row-question {
-		color: var(--accent);
-	}
-	.row-question {
-		max-width: 40rem;
-		font-family: var(--font-display);
-		font-size: var(--type-h3);
-		font-variation-settings: 'opsz' 36, 'SOFT' 0, 'WONK' 0;
-		line-height: 1.15;
-	}
+	main { padding-block: var(--space-l) var(--space-xl); }
 </style>

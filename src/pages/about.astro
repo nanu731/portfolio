@@ -15,28 +15,19 @@ import Header from '../components/Header.astro';
 			description="A high school student working in sports analytics, bringing basic analytics to his school's basketball team."
 		/>
 	</head>
-	<body>
-		<Header />
+	<body class="website">
+		<Header compact />
 		<main id="main-content" tabindex="-1">
-			<div class="band heading-band">
-				<div class="band-inner band-inner--wide at-edge">
-					<h1>About</h1>
-				</div>
+			<div class="spread lead">
+				<h1>About</h1>
+				<p>
+					I'm a high school student working in sports analytics. My projects start with
+					something I notice during games and can't find answers to.
+				</p>
 			</div>
 
-			<div class="band tight">
-				<div class="band-inner at-edge">
-					<p>
-						I'm a high school student working in sports analytics. My projects start with
-						something I notice during games and can't find answers to.
-					</p>
-				</div>
-			</div>
-
-			<!-- The thesis of the page gets the green band. Body size, so it reads as
-			     emphasis rather than a second headline. -->
 			<div class="band band--green">
-				<div class="band-inner at-step">
+				<div class="spread work">
 					<p>
 						Right now I'm bringing basic analytics to my school's basketball team. Half of
 						the work is the data analysis and the other more important half is
@@ -48,7 +39,7 @@ import Header from '../components/Header.astro';
 			</div>
 
 			<div class="band">
-				<div class="band-inner at-deep">
+				<div class="spread club">
 					<p>
 						I also lead the sports analytics club at my school where I spearhead
 						discussions and teach other students who are interested in sports beyond the
@@ -63,16 +54,14 @@ import Header from '../components/Header.astro';
 	</body>
 </html>
 <style>
-	.heading-band {
-		padding-block: var(--space-2xl) var(--space-m);
-	}
-	h1 {
-		margin-bottom: 0;
-	}
-	.tight {
-		padding-block: var(--space-m) var(--space-xl);
-	}
-	p {
-		margin: 0;
+	.lead { display: grid; gap: var(--space-m); padding-block: var(--space-l); }
+	h1, p { margin: 0; }
+	p { max-width: 58ch; text-wrap: pretty; }
+	.lead p { font: 500 clamp(1.6rem, 3.2vw, 3rem)/1.16 var(--font-display); letter-spacing: -.02em; }
+	@media (min-width: 48.01rem) {
+		.lead { grid-template-columns: 1fr 2fr; padding-block: var(--space-2xl); }
+		.work p { margin-inline-start: var(--space-2xl); }
+		.club { display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-m); }
+		.club p { grid-column: 2; }
 	}
 </style>
