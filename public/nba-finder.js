@@ -1,3 +1,36 @@
+import {codes,ledger} from './nba-draft-ledger.js'
+
+// Require a definite holder. A new protection or swap is a proposed term,
+// never an assignment of an existing conditional obligation.
+const clearRight=([holder,note],team)=>holder===codes[team]&&!/frozen|unverified|forfeited under/i.test(note)
+function retained(team,year){
+  return !ledger[year]||Object.values(ledger[year][1]).some(row=>row[0]===codes[team])
+}
+export function draftOptions(sender,receiver,from=1){
+  const list=[]
+  if(sender===receiver||!market[sender]||!market[receiver])return list
+  for(const [key,d] of Object.entries(ledger)){
+    const year=Number(key)
+    const spare=Object.values(d[1]).filter(row=>row[0]===codes[sender]).length>1
+    const safe=spare||retained(sender,year-1)&&retained(sender,year+1)
+    for(const [origin,code] of codes.entries()){
+      const base=draftFirst(from,{year,origin})
+      if(clearRight(d[2][code],sender))list.push({...base,kind:'Second'})
+      if(!clearRight(d[1][code],sender))continue
+      const prior=market[sender].first
+      if(safe||prior?.year===year&&prior.origin===origin){
+        list.push(base)
+        if(sender===origin)for(const protect of [1,3,5,10])list.push({...base,protect})
+      }
+      if(sender===origin&&clearRight(d[1][codes[receiver]],receiver)){
+        list.push({...base,kind:'Swap',other:20})
+      }
+    }
+  }
+  return list
+}
+export const pickKey=p=>[p.from,p.year,p.origin,p.kind,p.protect].join('-')
+export const pickLabel=p=>p.year+' '+codes[p.origin]+' '+(p.kind==='Swap'?'swap':p.kind==='Second'?'second':p.protect?'first · top '+p.protect+' protected':'first · unprotected')
 import {move,side,evaluate} from './nba-negotiation.js'
 import {contracts,flags,market,former,slots,outForSeason,kicker} from './nba-market.js'
 
@@ -78,6 +111,11 @@ export function searchOffers(pool,id,opt={}){
   for(const profile of market){
     const team=profile.team
     if(team===target.team)continue
+    if(opt.right&&opt.partner!==team)continue
+    const requested=opt.right
+      ?(opt.right.startsWith('0-')?draftOptions(target.team,team,0):draftOptions(team,target.team)).find(p=>pickKey(p)===opt.right)
+      :null
+    if(opt.right&&(!requested||opt.noDraft||opt.needPick&&(requested.kind!=='First'||!requested.from)))continue
     const roster=groups[team],plan=opt.plans?.[team]||profile.plan
     const club={team,plan,screened:0,eligible:0,rejected:{},best:null}
     clubs.push(club)
@@ -115,7 +153,9 @@ export function searchOffers(pool,id,opt={}){
       const buyer=side(team,plan)
       buyer.out=incoming.map(assignment)
       const state={sides:[seller,buyer],picks:[]}
-      if(plan==='Rebuild'){
+      if(requested){
+        state.picks.push({...requested})
+      }else if(plan==='Rebuild'){
         if(!opt.sendFirst||!market[seller.team].first||opt.needPick||seller.firsts>0){
           reject('Partner wants a first from you');continue
         }
@@ -127,7 +167,10 @@ export function searchOffers(pool,id,opt={}){
       if(other.selected!=='Met'){reject(other.terms.find(t=>t.selected!=='Met')?.name+' below partner minimum');continue}
       // A first requires a substantial basketball upgrade across rotations, or it stays home.
       // Use an unprotected scenario. Slot 15 is a placeholder, never a predicted draft result.
-      if(!opt.noDraft&&profile.first&&plan==='Contend'&&other.low>=1&&other.base>0&&
+      if(requested?.from===1&&(plan!=='Contend'||other.low<1||other.base<=0||target.mpg<24||target.min<200||contracts[id][1]<2)){
+        reject('Too little return for requested right');continue
+      }
+      if(!requested&&!opt.noDraft&&profile.first&&plan==='Contend'&&other.low>=1&&other.base>0&&
           target.mpg>=24&&target.min>=200&&contracts[id][1]>=2&&
           (opt.needPick||seller.firsts>0||own.delta<=-1)){
         state.picks.push(draftFirst(1,profile.first))

@@ -61,3 +61,23 @@ check([],pool)
 assert.equal(cases,720)
 pool.forEach((team,i)=>assert.deepEqual(destinations[i],new Set(ledger[2032][2][team][0].split('/'))))
 console.log({total,shared,forfeited,frozen,cases})
+import {draftOptions,pickKey} from '../public/nba-finder.js'
+const rights=new Set(),swaps=new Set()
+for(let a=0;a<30;a++)for(let b=0;b<30;b++){
+  const list=draftOptions(a,b)
+  assert.equal(new Set(list.map(pickKey)).size,list.length)
+  for(const p of list){
+    const d=ledger[p.year]
+    const [holder,note]=d[p.kind==='Second'?2:1][codes[p.origin]]
+    assert.equal(holder,codes[a])
+    assert.doesNotMatch(note,/frozen|unverified/i)
+    if(p.kind==='Swap'){
+      assert.equal(p.origin,a)
+      assert.equal(d[1][codes[b]][0],codes[b])
+      assert.doesNotMatch(d[1][codes[b]][1],/frozen/i)
+      swaps.add([a,b,p.year].join('-'))
+    }else rights.add(pickKey(p))
+    if(p.protect)assert.ok(p.origin===a&&p.fall==='Expire'&&p.protect<=10)
+  }
+}
+console.log('Distinct pick terms',rights.size,'directed swap scenarios',swaps.size)
