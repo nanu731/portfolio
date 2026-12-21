@@ -63,7 +63,7 @@ const ratios = [
 			<ul class="chips">
 				{
 					swatches.map(([token, name, role]) => (
-						<li class="chip">
+						<li class="chip" id={token.slice(2)}>
 							<i style={`background: var(${token})`}></i>
 							<b class="label">{name}</b>
 							<span class="numeric" data-token={token}>
@@ -285,7 +285,7 @@ const ratios = [
 			}
 			.chips {
 				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+				grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
 				gap: var(--space-m);
 				list-style: none;
 				margin: 0;
