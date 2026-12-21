@@ -87,6 +87,42 @@ const assignment=p=>({...move(p),years:contracts[p.key][1]})
 // Stress, not a payroll calculation. No waiver assumed. Allow 20% for a reported kicker.
 const stress=list=>list.reduce((n,p)=>n+(kicker.has(p.key)?contracts[p.key][0]*.20:0),0)
 const sumPay=list=>list.reduce((s,p)=>s+contracts[p.key][0],0)
+// Manual trades stay editable even when a Finder prerequisite fails.
+// Check every reachable claim, including the branch outside the test slot.
+export function packageHolds(pool,{sides,picks}){
+  const holds=new Set()
+  const groups=sides.map(s=>s.out.map(m=>pool[m.key]))
+  for(const [i,{team}] of sides.entries()){
+    const outgoing=groups[i],incoming=groups[1-i]
+    const count=slots(team,Object.values(pool).filter(p=>p.team===team))+incoming.length-outgoing.length
+    if(count>15||count<14)holds.add(codes[team]+' would have '+count+' standard contracts. Check roster moves.')
+    for(const p of outgoing){
+      const reason=p.unavailable?'Reported out for the season on Dec 21. Availability is hypothetical.':blocked(p,outgoing.length)
+      if(reason)holds.add(p.name+' · '+reason)
+      if(former[p.key]?.includes(sides[1-i].team))holds.add(p.name+' cannot return to this former team in the model.')
+    }
+    if(incoming.length&&outgoing.length===0)holds.add(codes[team]+' needs a separate salary exception or cap room.')
+    else if(incoming.length&&[...incoming,...outgoing].every(p=>!blocked(p))&&
+      !fits(team,sumPay(outgoing),sumPay(incoming)+stress(incoming),outgoing.length,incoming.length))
+      holds.add(codes[team]+' exceeds the buffered salary limit.')
+  }
+  for(const p of picks){
+    const sender=sides[p.from].team,receiver=sides[1-p.from].team
+    const options=draftOptions(sender,receiver)
+    function verify(year,kind,branch){
+      const row=ledger[year]?.[kind==='Second'?2:1][codes[p.origin]]
+      if(options.some(q=>q.year===year&&q.origin===p.origin&&q.kind===kind))return
+      const issue=!row?'Outside ledger.':!clearRight(row,sender)?row[1]||'Not held by '+codes[sender]+'.':'Check retained firsts and swap rights.'
+      holds.add(branch+codes[p.origin]+' '+year+' '+kind+' · '+issue)
+    }
+    verify(p.year,p.kind,'')
+    if(p.kind!=='First'||!p.protect)continue
+    const branch=p.slot<=p.protect?'Selected fallback · ':'Possible fallback · '
+    if(p.fall==='Roll')verify(p.year+1,'First',branch)
+    if(p.fall==='Seconds')for(const y of [p.secondA,p.secondB])verify(y,'Second',branch)
+  }
+  return [...holds]
+}
 function compare(a,b){
   return b.tier-a.tier||a.misses-b.misses||b.cushion-a.cushion||b.fit-a.fit||a.cost-b.cost||
     b.reports[0].delta-a.reports[0].delta||a.team-b.team
