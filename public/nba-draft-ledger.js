@@ -220,7 +220,9 @@ export const ledger={
       "https://www.si.com/nba/pacers/onsi/roster/indiana-pacers-officially-acquire-obi-toppin-via-trade-with-new-york-knicks",
       "https://www.nba.com/news/spurs-pelicans-trade-richardson-graham",
       "https://www.reedrosenbacher.com/cap-sheets/charlotte-hornets",
-      "https://www.salaryswish.com/draft/2029"
+      "https://www.salaryswish.com/draft/2029",
+      "https://www.nba.com/mavs/news/mavericks-acquire-santi-aldama-tarik-biberovic-and-marcus-sasser",
+      "https://www.reedrosenbacher.com/cap-sheets/houston-rockets"
     ],
     1:{
       ATL:["ATL", "", [0, 1]],
@@ -265,7 +267,7 @@ export const ledger={
       DEN:["CHA/OKC", "CHA gets this pick if DEN sent its earlier first-round obligation to OKC by 2029. Otherwise OKC gets the second instead.", [0, 14, 22]],
       DET:["DET/CHI", "CHI gets the last of MIL, DET and NYK via SAC. DET keeps the earlier two.", [0, 10]],
       GSW:["BKN", "Acquired in the Schröder deal.", [0, 9]],
-      HOU:["DAL", "Via OKC and WAS in the Davis trade.", [0, 1]],
+      HOU:["MEM", "Via OKC, WAS and DAL. Dallas sent this second to Memphis for Aldama in July 2026.", [27, 28]],
       IND:["IND/POR", "IND gets the earlier of IND and WAS. POR gets the later pick via NYK.", [0, 20, 23]],
       LAC:["SAS", "Via PHI in the McDermott deal.", [0, 2]],
       LAL:["WAS", "Acquired in the Hachimura trade.", [0, 1]],
