@@ -94,7 +94,7 @@ function draftCard(p,j,result){
   ${first||swap?num(id+'slot','Test slot',p.slot,1,30):''}
   ${swap?num(id+'other','Receiver’s own slot',p.other,1,30):''}
   ${first?select(id+'protect','Protection',Array.from({length:30},(_,n)=>n).filter(n=>n<12||n>15).map(n=>[n,n?'Top '+n:'None']),p.protect):''}
-  ${first&&p.protect?select(id+'fall','If protected',[['Expire','Expires'],['Roll','Next year first'],['Seconds','Two seconds']],p.fall):''}
+  ${first&&p.protect&&p.year===2033?'<p class="notice">If protected, this pick expires. The ledger ends in 2033, so neither a rollover nor two distinct fallback years fit.</p>':first&&p.protect?select(id+'fall','If protected',[['Expire','Expires'],['Roll','Next year first'],['Seconds','Two seconds']],p.fall):''}
   ${first&&p.protect&&p.fall==='Seconds'?num(id+'secondA','First fallback year',p.secondA,p.year,2033)+num(id+'secondB','Second fallback year',p.secondB,p.year,2033):''}
   </div>${pickContext(p,state.sides[p.from].team)}${linked('p'+j,p)}
   ${result?`<div class="metric"><b>${result.text}</b>${swap?`<small>${short(state.sides[1-p.from])} #${p.other} → #${Math.min(p.slot,p.other)} · ${short(state.sides[p.from])} #${p.slot} → #${Math.max(p.slot,p.other)}</small>`:''}<small>${result.alt}</small></div>`:''}</div>`
@@ -162,6 +162,7 @@ function render(message='',target){
   }
   const describe=result=>result.reason||result.reports.map((r,i)=>short(state.sides[i])+' '+sign(r.delta)+' '+labelGoal(r,state.sides[i])).join(' / ')
   if(message)$('status').textContent=message+(out.reason?' · Scores withheld.':' · '+describe(out)+(extended?' · If conditions fail · '+describe(fail):''))
+  rotation()
   if(summary&&$(summary)&&!target)$(summary).querySelector('summary').focus({preventScroll:true})
   if(focus&&$(focus))$(focus).focus({preventScroll:!target})
 }
@@ -230,7 +231,7 @@ $('app').onclick=e=>{
   if(id==='pick')change(()=>{
     const from=state.sides[0].firsts>0?1:0,origin=state.sides[from].team
     const year=[2027,2029,2031,2033,2028,2030,2032].find(y=>!state.picks.some(p=>p.year===y&&p.origin===origin))||2027
-    state.picks.push({from,origin,year,secondA:year,secondB:year+1,kind:'First',slot:10,other:20,protect:0,fall:'Expire'})
+    state.picks.push({from,origin,year,secondA:year,secondB:year===2033?null:year+1,kind:'First',slot:10,other:20,protect:0,fall:'Expire'})
   },'Draft right added','p'+state.picks.length+'-from')
   const cmd=id?.match(/^(add|replace|remove|drop)(\d+)(?:-(\d+))?$/)
   if(!cmd)return
@@ -250,7 +251,11 @@ $('app').onchange=e=>{
   change(()=>{
     if(prefix[0]==='p'){
       const p=state.picks[idx]
-      if(key==='year'){p.secondA=v;p.secondB=v+1}
+      if(key==='year'){
+        p.secondA=v
+        p.secondB=v===2033?null:v+1
+        if(v===2033)p.fall='Expire'
+      }
       if(key==='from')p.origin=state.sides[v].team
       p[key]=v
     }else if(prefix[0]==='m')s.out[+tail[0]][key]=v
@@ -273,3 +278,30 @@ const find=mountFinder({pool,teams,select,button,sign,fmt,
   current:()=>({player:pool[state.sides[0].out[0]?.key]||pool.Derrick_White,plan:state.sides[0].out.length?state.sides[0].plan:undefined})
 })
 render()
+
+// The source table remains authoritative for both the minutes and their labels.
+function rotation(){
+  for(const link of document.querySelectorAll('.strip a[href^="#side"] span:first-child')){
+    if(link.textContent.includes('—'))continue
+    const units=document.createElement('small')
+    units.className='units'
+    units.textContent=' Δ pts/game'
+    link.append(units)
+  }
+  for(const table of document.querySelectorAll('#app table:has(caption)')){
+    if(!table.caption.textContent.startsWith('Minutes per game'))continue
+    const box=document.createElement('div')
+    box.className='minutes-line'
+    box.innerHTML='<p>Minutes per game · ○ Keep · ● Trade</p>'
+    for(const row of table.tBodies[0].rows){
+      const from=Number(row.cells[1].textContent),to=Number(row.cells[2].textContent)
+      if(!Number.isFinite(from+to)||from===to)continue
+      const name=esc(row.cells[0].firstChild.textContent)
+      box.insertAdjacentHTML('beforeend',`<div>${name} · ${from} → ${to}<svg viewBox="0 0 252 16" aria-hidden="true"><path d="M6 8H246" stroke="currentColor" opacity=".25"/><path d="M${6+from*5} 8H${6+to*5}" stroke="currentColor" stroke-width="3"/><circle cx="${6+from*5}" cy="8" r="5" fill="var(--paper)" stroke="currentColor" stroke-width="2"/><circle cx="${6+to*5}" cy="8" r="4" fill="var(--rust)"/></svg></div>`)
+    }
+    if(box.children.length>1){box.insertAdjacentHTML('beforeend','<small>Scale 0–48 minutes. Only players with changed minutes appear above.</small>');table.before(box)}
+  }
+}
+$('picker').addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();$('picker').close()}
+})

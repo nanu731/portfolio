@@ -19,6 +19,8 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
   const guide=document.querySelector('.trade-app .study-route')
   const labels=teams.map((t,i)=>[i,t])
   $('contractSources').innerHTML=teams.map((team,i)=>`<a href="https://fr.wikipedia.org/?oldid=${revisions[i]}#Contrats_des_joueurs">${team}</a>`).join(' ')
+  const instructions=guide?.querySelector('ol')
+  const original=instructions?.innerHTML
   const teamGoals={}
   let selected,preferences,shown=3,run,visible=[],lastBid
   function defaults(player,plan){
@@ -26,6 +28,7 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
   }
   const showAssets=setupAssets({pool,teams,select,find})
   function mode(find,assets=false){
+    if(instructions)instructions.innerHTML=find?original:'<li>Check what each team sends and what it gets back.</li><li>Pin the offer. Change a player or edit the minimums for one team.</li><li>Compare the new margins and goals with the pinned offer. Undo your change to return.</li>'
     $('assets').hidden=!assets
     $('assetMode').setAttribute('aria-pressed',String(assets))
     if(!find||location.hash)window.history.replaceState(window.history.state,'',assets?'#assets':find?'#finder':'#builder')
@@ -48,10 +51,10 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
     if(!selected){const {player,plan}=current();find(player,plan)}
     else {
       mode(true)
-      if(guide)view.querySelector('.intro>div').append(guide)
+      if(guide)view.querySelector('.marketLayout').before(guide)
       const previous=lastBid&&$(lastBid)
       if(previous)previous.closest('article').scrollIntoView({block:'start'})
-      ;(previous||$('pickTarget')).focus({preventScroll:!!previous})
+      ;(previous||view.querySelector('.change-target')||$('pickTarget')).focus({preventScroll:!!previous})
     }
   }
   $('buildMode').onclick=()=>mode(false)
@@ -93,16 +96,20 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
     if(r.terms.some(t=>t.name==='Young minutes'))return sign(r.youth)+' min for ages 25 and under'
     return 'Rotation range '+sign(r.low)+' to '+sign(r.high)
   }
+  function offerTag(o,code){
+    const label=[code+' goal missed','Sensitive to assumptions','Both goals hold'][o.tier]
+    return `<span class="tag ${['Missed','Conditional','Met'][o.tier]}">${label}</span>`
+  }
   function card(o,index){
     const {sides,picks}=o.state
     const from=sides[0].team,to=sides[1].team
     const incoming=sides[1].out.map(m=>pool[m.key])
     const pick=picks[0]
     const rights=pick?`<div class="draftLine">${pick.from?'':codes[from]+' also send · '}${pickLabel(pick)}<small>${pick.protect?'Expires if protected · Test slot 15':pick.kind==='Swap'?'Test slots 15 and 20 · No additional pick':'Ledger screened'} · Dec 21, 2026</small></div>`:''
-    const label=['Falls short for you','Sensitive to assumptions','Both goals hold'][o.tier]
+
     const {needs}=o
     return `<article class="bid pad" aria-label="Offer from ${teams[to]}">
-      <div class="row bidHead"><h3><span class="rank" aria-hidden="true">${String(index+1).padStart(2,'0')}</span>${teams[to]}</h3><span class="tag ${['Missed','Conditional','Met'][o.tier]}">${label}</span></div>
+      <div class="row bidHead"><h3><span class="rank" aria-hidden="true">${String(index+1).padStart(2,'0')}</span>${teams[to]}</h3>${offerTag(o,codes[from])}</div>
       <div class="bidBody">
         <div><span class="eyebrow">${codes[from]} receive for ${selected.name}</span>
           ${incoming.map(p=>`<div class="returnPlayer"><b>${p.name}</b><small>${info(p)}</small></div>`).join('')}
@@ -156,7 +163,7 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
     const check=(id,label)=>`<label class="actions"><input type="checkbox" name="${id}" id="${id}" ${f[id]?'checked':''}>${label}</label>`
     const canSend=market[selected.team].first&&f.plan!=='Rebuild'
     const planList=labels.filter(([t])=>t!==selected.team)
-    view.innerHTML=`<div class="intro row"><div><h1>Trade Finder</h1>
+    view.innerHTML=`<div class="intro row"><div><h1>Match Desk</h1>
       <p>Choose a player to compare modeled offers from around the league.</p></div>
       <small>Dec 21, 2026 · Forecast through Dec 13</small></div>
     <div class="marketLayout"><section class="finderSetup">
@@ -195,10 +202,24 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
       <p>Edit any team’s assumed goal to rerun the search. Counts give the first reason each package failed. A pass can still miss your goal.</p>
       ${clubs.map(audit).join('')}</details></section>`}
       </div></div>`
-    if(guide)view.querySelector('.intro>div').append(guide)
-    if(!run.reason)results()
+    if(guide)view.querySelector('.marketLayout').before(guide)
+    if(!run.reason){
+      results()
+      if(visible.length) mountDesk(visible.map((o,i)=>{
+        const {sides,picks}=o.state
+        const pick=picks[0]
+        const code=codes[sides[0].team]
+        return {i,rank:String(i+1).padStart(2,'0'),id:'loadBid'+o.team,
+          players:sides[1].out.map(m=>pool[m.key].name).join(' + '),
+          rights:pick?(pick.from?'':code+' also send · ')+pickLabel(pick):'',
+          condition:pick?.protect?'Expires if protected · Test slot 15':pick?.kind==='Swap'?'Test slots 15 and 20 · No additional pick':'',
+          tag:offerTag(o,code),
+          sides:o.reports.map((r,j)=>({name:teams[sides[j].team],goal:codes[sides[j].team]+' · '+sides[j].plan,delta:sign(r.delta),reason:takeaway(r)}))}
+      }),selected.name,stats)
+    }
     $('findStatus').textContent=stats+' for '+selected.name
-    if(focus)$(focus)?.focus({preventScroll:true})
+    const target=focus==='pickTarget'?document.querySelector('#finder .change-target')||$('pickTarget'):$(focus)
+    target?.focus({preventScroll:true})
     if(reset&&focus)view.scrollIntoView({block:'start'})
   }
   view.onclick=e=>{
@@ -238,4 +259,171 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
     refresh(id)
   }
   return find
+}
+
+const $ = (selector, root=document) => root.querySelector(selector)
+const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const value=side=>`<b class="amount">${side.delta}</b>`
+function rights(o){
+  return o.rights?safe(o.rights)+(!o.condition?'':' · '+safe(o.condition)):''
+}
+let zoom=true, mapOpen=false
+function plot(rows,active){
+  const values=rows.flatMap(o=>o.sides.map(s=>+s.delta))
+  const max=Math.max(1,Math.ceil(Math.max(...values.map(Math.abs))))
+  const axes=[0,1].map(i=>{
+    const data=rows.map(o=>+o.sides[i].delta)
+    const lo=zoom?Math.floor(Math.min(...data)*2-0.25)/2:-max
+    const hi=zoom?Math.ceil(Math.max(...data)*2+0.25)/2:max
+    return {lo,hi,pos:v=>30+240*(v-lo)/(hi-lo)}
+  })
+  const [x,y]=axes
+  const both=rows.filter(o=>o.sides.every(s=>Number(s.delta)>0)).length
+  return `<div class="chart" tabindex="-1" role="group" aria-label="Both teams’ margin changes">
+  <span>${zoom?"Zoomed":"Zero-centered"} · ↑ Partner change · pts/game</span>
+  <svg viewBox="-18 0 332 310" aria-hidden="true">
+    <path d="M30 30H270V270H30Z M30 90H270M30 150H270M30 210H270M90 30V270M150 30V270M210 30V270" fill="none" stroke="currentColor" opacity=".25"/>
+    ${x.lo<=0&&x.hi>=0?`<path d="M${x.pos(0)} 30V270" stroke="currentColor"/>`:''}
+    ${y.lo<=0&&y.hi>=0?`<path d="M30 ${300-y.pos(0)}H270" stroke="currentColor"/>`:''}
+    <g text-anchor="middle" fill="currentColor">
+    ${[0,.5,1].map(f=>`<text x="${30+240*f}" y="293">${x.lo+(x.hi-x.lo)*f}</text><text x="25" text-anchor="end" y="${274-240*f}">${y.lo+(y.hi-y.lo)*f}</text>`).join('')}
+    </g>
+    ${[...rows.filter(o=>o!==active),active].map(o=>`<g transform="translate(${x.pos(+o.sides[0].delta)} ${300-y.pos(+o.sides[1].delta)})" data-point="${o.i}"><title>${safe(o.sides[1].name)}</title><circle r="15" fill="transparent"/><circle r="${o===active?12:10}" fill="${o===active?'var(--rust)':'var(--paper)'}" stroke="currentColor" stroke-width="1.5"/><text text-anchor="middle" y="4" fill="${o===active?'var(--paper)':'var(--ink)'}">${o.i+1}</text></g>`).join('')}
+  </svg><span>${safe(active.sides[0].name)} · change in pts/game →</span>
+  <button id="zoomOffers">${zoom?'Show zero on both axes':'Zoom to offers'}</button>
+  <p>${both} of ${rows.length} improve both margins. Right means better for your team, up means better for the partner.</p></div>`
+}
+function duel(o){
+  return `<div class="duel">${o.sides.map((s,i)=>`<div><span class="mono">${safe(s.goal)}</span>${value(s)}<span>${safe(s.name)} · pts/game</span><small>${safe(s.reason.replace("Rotation range","Rotation sensitivity"))}</small></div>`).join('')}</div>`
+}
+function spotlight(rows,active){
+  const buttons=`<div class="navigator"><button data-step="-1" aria-label="Previous offer">←</button><label>Partner
+  <select id="matchup" name="matchup">${rows.map(o=>`<option value="${o.i}" ${active===o?'selected':''}>${o.rank} · ${safe(o.sides[1].name)}</option>`).join('')}</select></label><button data-step="1" aria-label="Next offer">→</button></div>`
+  return `<div class="spot"><div class="exchange">
+   ${rows.length>1?buttons:''}<div aria-live="polite" aria-atomic="true"><div class="row"><h3>${safe(active.sides[1].name)}</h3>${active.tag}</div>
+   <p>${safe(active.sides[0].name)} receive <b>${safe(active.players)}</b>${active.rights?' · '+rights(active):''}</p>
+   ${duel(active)}</div>
+   <button class="primary" data-inspect="${active.i}">Inspect offer ${active.rank} ↓</button>
+   </div></div>`
+}
+function desk(rows,active){
+  const list=rows.map(o=>`<button class="choose-bid" data-rank="${o.i}" aria-pressed="${o===active}">
+    <span class="ordinal">${o.rank}</span><span><b>${safe(o.sides[1].name)}</b>
+    <small>${safe(o.players)}${o.rights?' · '+rights(o):''}</small></span>${o.tag}
+  </button>`).join('')
+  return `<div class="desk">${spotlight(rows,active)}
+  <div class="browse"><div class="row"><h3>${mapOpen?'Trade map':'Ranked offers'}</h3>
+  <button id="switch-view" aria-controls="alternatives">${mapOpen?'Ranked index':'View map'}</button></div>
+  <div id="alternatives">${mapOpen?plot(rows,active)+'<small>Numbers match the partner list. Use the arrows to reach overlapping points.</small>':'<p class="rank-note">Both goals hold first, then sensitive offers, then missed goals. Select a team to compare.</p>'+list}</div></div></div>`
+}
+function inspect(o){
+  if(!document.getElementById(o.id))$('#moreBids')?.click()
+  const target=document.getElementById(o.id)?.closest('.bid')
+  if(!target)return
+  const finder = $('#finder')
+  $('.return-overview',finder)?.remove()
+  const back=document.createElement('button')
+  back.className='return-overview flat'
+  back.textContent='↑ Back to Match Desk'
+  back.onclick=()=>{
+    const opener=$('[data-inspect="'+o.i+'"]',finder)
+    if(opener){opener.focus({preventScroll:true});opener.scrollIntoView({block:'center'})}
+  }
+  target.append(back)
+  const heading=$('h3',target)
+  heading.tabIndex=-1
+  heading.focus({preventScroll:true})
+  target.scrollIntoView({block:'start'})
+}
+function mountDesk(rows,player,stats){
+  let selected=0
+  const setup=$('.finderSetup')
+  const summary=$('#bidSummary')
+  if(!setup || !summary) return
+  summary.textContent='Offer details'
+  const block=document.createElement('div')
+  block.className='visual'
+  block.innerHTML=`<div class="row"><h2>What changes for each side?</h2><span class="mono">${safe(stats)}*</span></div>
+  <p class="basis">${safe(rows[0].sides[0].name)} send ${safe(player)} · ${safe($('#plan').value)} · Modeled margin change vs. keeping each roster.</p>
+  <div class="display"></div>
+  <p class="caution">* Counts both goals at the chosen settings, including sensitive results. Hypothetical offers only. No legal clearance.</p>`
+  const jump=document.createElement('button')
+  jump.className='jump-results'
+  jump.textContent='↑ Compare offers'
+  jump.onclick=()=>{block.tabIndex=-1;block.focus({preventScroll:true});block.scrollIntoView()}
+  $('.target',setup).append(jump)
+  const display=$('.display',block)
+  const show=()=>{
+    display.innerHTML=desk(rows,rows[selected])
+  }
+  show()
+  block.onclick=e=>{
+    if(e.target.id==='switch-view'){
+      mapOpen=!mapOpen
+      show()
+      $('#switch-view').focus({preventScroll:true})
+      return
+    }
+    const rank=e.target.closest('[data-rank]')
+    if(rank){
+      selected=Number(rank.dataset.rank)
+      show()
+      const heading=$('.exchange h3',display)
+      heading.tabIndex=-1
+      heading.focus({preventScroll:true})
+      if(heading.getBoundingClientRect().top<0)heading.scrollIntoView({block:'start'})
+      return
+    }
+    if(e.target.id==='zoomOffers'){
+      zoom=!zoom
+      show()
+      $('#zoomOffers').focus({preventScroll:true})
+      return
+    }
+    const t=e.target.closest('[data-step],[data-point],[data-inspect]')
+    if(!t)return
+    if(t.hasAttribute('data-inspect')){inspect(rows[+t.dataset.inspect]);return}
+    selected=t.dataset.step?(selected+rows.length+Number(t.dataset.step))%rows.length:+t.dataset.point
+    show()
+    if(t.hasAttribute('data-point') && matchMedia('(max-width:60rem)').matches){
+      $('.exchange h3').scrollIntoView({block:'start'})
+    }
+    if(t.dataset.step)$(`[data-step="${t.dataset.step}"]`,display).focus({preventScroll:true})
+  }
+  block.onchange=e=>{
+    if(e.target.id!=='matchup')return; e.stopPropagation()
+    selected=Number(e.target.value)
+    show()
+    $('#matchup').focus({preventScroll:true})
+  }
+    const change=document.createElement('button')
+    change.className='change-target'
+    change.textContent='Choose Player'
+    change.onclick=()=>{
+      $('#picker').addEventListener('close',()=>{
+        if(change.isConnected)change.focus({preventScroll:true})
+      },{once:true})
+      $('#pickTarget').click()
+    }
+    const filters=document.createElement('button')
+    filters.className='flat'
+    filters.textContent='Filters ↓'
+    filters.onclick=()=>{
+      $('#plan').focus({preventScroll:true})
+      setup.scrollIntoView({block:'start'})
+    }
+    const actions=document.createElement('div')
+    actions.className='actions'
+    actions.append(change,filters)
+      const indexLink=document.createElement('button')
+      indexLink.className='flat map-jump'
+      indexLink.textContent='Index & map ↓'
+      indexLink.onclick=()=>{
+        $('#switch-view').focus({preventScroll:true})
+        $('.browse').scrollIntoView({block:'start'})
+      }
+      actions.append(indexLink)
+    block.firstElementChild.append(actions)
+    $('.marketLayout').before(block)
+  if($('#finder>.study-route'))block.after($('#finder>.study-route'))
 }
