@@ -14463,7 +14463,7 @@
     "nba-market.js": "d760a4ef2ad8392e6f1dab7e8d3e8b06488b75bae171e9e2a2a377c18bbc97d0",
     "nba-finder.js": "d2cb86fb2940dd67360b68720cab469016c40fe89df67900266fbb7b73c9949f",
     "nba-finder-ui.js": "ac39157fb076cdf87ccf55ebeb5777e831762e04ae0e9c2934cffebb830aca57",
-    "nba-draft-ledger.js": "6eb10301455d8ebeaa01dcdd5e416256fc89a4ea5d6b24434257772352482c39",
+    "nba-draft-ledger.js": "da004915ee55221cd98dcabb1bb3b29c862974d2699b0350c11a6f15227a288b",
     "nba-assets.js": "10b0c18a576adbc9ca0a98b61e4cccbc5d935ffe3ebd6f038d2178ec0baccccc"
   },
   "integrationChanges": [
