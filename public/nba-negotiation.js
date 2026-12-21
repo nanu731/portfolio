@@ -115,7 +115,7 @@ function rotation(pool,a,b){
     return {p,before:out?minutes:0,after:out?0:minutes}
   }
   const moved=[...a.out.map(m=>row(m,true)),...b.out.map(m=>row(m,false))]
-  const stay=Object.values(pool).filter(p=>p.team===a.team&&!a.out.some(m=>m.key===p.key))
+  const stay=Object.values(pool).filter(p=>p.team===a.team&&!p.unavailable&&!a.out.some(m=>m.key===p.key))
   const group=stay.filter(p=>p.min&&p.net!==null).sort((x,y)=>y.min-x.min||x.id-y.id).slice(0,4)
   const fixed=stay.filter(p=>!group.includes(p))
   const freed=total(moved.map(r=>r.before)),balance=freed-total(moved.map(r=>r.after))

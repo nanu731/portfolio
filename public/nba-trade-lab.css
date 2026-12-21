@@ -47,7 +47,7 @@ input,select{display:block;width:100%;margin-top:3px;font-weight:500;color:#173b
 input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--pine)}
 button,summary,select{cursor:pointer}
 
-button{font-weight:620;color:var(--pine);transition:background .14s}
+button{font-weight:620;color:var(--pine);touch-action:manipulation}
 button:hover,summary:hover{background:#edf3ed}
 
 button:disabled{opacity:.52;cursor:default}
@@ -75,7 +75,7 @@ details{min-width:0}
 summary{padding:12px 0;font-weight:650;min-height:48px;color:var(--pine)}
 
 article>details>summary{padding-inline:20px}
-section>details>summary{padding-block:6px;min-height:36px}
+section>details>summary{padding-block:6px;min-height:44px}
 
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:10px;margin:12px 0}
 
@@ -145,4 +145,101 @@ button[id^="replace"]{scroll-margin-top:195px}
 .strip a{min-width:0;text-align:center;overflow-wrap:anywhere}
 }
 
+}
+
+:where(.trade-app) {
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mode{display:flex;padding:4px;gap:3px;background:#092e27;border-radius:12px}
+.mode button{flex:1 0 auto;border-color:transparent;padding-inline:16px}
+.mode [aria-pressed=true]{color:#173b31;background:#e7f7bf}
+.skip:focus{left:10px;top:6px}
+h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
+dialog,#list{overscroll-behavior:contain}
+#list button{content-visibility:auto;contain-intrinsic-size:auto 60px}
+dialog input,#finder select{font-size:16px}
+select,summary,input{touch-action:manipulation}
+#finder .intro{padding-block:24px}
+.marketLayout{display:grid;grid-template-columns:minmax(275px,30%) minmax(0,1fr);align-items:start;gap:clamp(18px,2vw,32px)}
+.shortlist,.marketLayout *{min-width:0}
+.finderSetup{padding:0 18px 8px}
+.target{background:#123d34;color:white;margin:0 -18px 16px;padding:20px 18px;border-radius:16px 16px 0 0}
+.eyebrow,.rank,.clubCode{font-weight:750;letter-spacing:.065em;text-transform:uppercase;font-size:12px;color:var(--pine)}
+.target .eyebrow{color:#d8eea1}
+.target h2{font-size:clamp(25px,2.3vw,31px);letter-spacing:-.035em;line-height:1.14;margin-block:6px}
+.target p{color:#eef5ed}
+.target button.primary{width:100%;background:#e7f7bf;color:#123d34;margin-top:16px}
+.target button.primary:hover{background:#fff}
+.target :focus-visible{outline-color:white}
+.finderSetup .fields,.checks{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.checks{gap:0}
+.checks label{min-height:44px;flex-wrap:nowrap}
+.checks input{flex:none;margin:0}
+.goalNote{background:#f2f6f2;padding:10px;border-radius:8px}
+#finderFilters{margin-top:10px;border-block:1px solid var(--line)}
+.finderSetup .flat{padding-left:0}
+#bidSummary{font-size:clamp(20px,1.9vw,25px);letter-spacing:-.025em}
+.scopeNote{margin-top:4px}
+.bid{margin-bottom:16px;border:1px solid #c8d3cc;box-shadow:0 4px 9px #18382606}
+.bidHead{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.bid h3{font-size:20px;line-height:1.24;letter-spacing:-.02em}
+.rank{margin-right:10px;color:var(--muted);font-size:14px;letter-spacing:0}
+.bid .Met{background:#e7f4e6;border-color:#cde3cd}
+.bid .Missed{background:#fbede5;border-color:#edd2c1}
+.bid .Conditional{background:#fbf2de;border-color:#efdfbc}
+.bidBody,.bidScores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.bidBody{margin:14px 0;align-items:start}
+.returnPlayer,.draftLine{margin-top:8px}
+.returnPlayer b{font-size:17px}
+.draftLine{border-left:3px solid #ce9237;padding:2px 9px;font-weight:650}
+.draftLine small{font-weight:400}
+.bidScores{background:#f2f6f2;border-radius:12px;padding:12px;gap:8px 14px}
+.bidScores .label{grid-column:1/-1}
+.bidScores strong{display:block;font-size:29px;line-height:1.25;letter-spacing:-.04em}
+.bidScores small{font-size:13px}
+.bid p+p,.bid details .grid{margin-top:8px}
+.bid .divider{padding-top:12px}
+.bid details[open]{padding-bottom:12px}
+.bid>details>summary{padding-inline:0}
+#finder .item label{max-width:100%}
+#contractSources{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));margin-top:10px}
+#contractSources a{display:flex;align-items:center;min-height:44px}
+@media(min-width:900px){
+  .trade-toolbar>div{display:grid;grid-template-columns:1fr auto 1fr}
+  #builderActions{justify-self:end}
+}
+@media(min-width:901px) and (min-height:810px){
+  .finderSetup:not(:has(details[open])){position:sticky;top:14px}
+}
+@media(max-width:900px){
+  .marketLayout{grid-template-columns:minmax(0,1fr);gap:0}
+  .finderSetup>.fields{grid-template-columns:repeat(auto-fit,minmax(min(172px,100%),1fr))}
+  .target{display:grid;grid-template-columns:1fr auto;column-gap:12px;padding-block:15px}
+  .target button.primary{grid-area:1/2/4/3;align-self:center;margin-top:0}
+}
+@media(max-width:780px){
+  .mode{width:100%}
+  #finder .intro{padding-block:16px}
+  #finder .intro br{display:none}
+  #finder .intro small{font-size:13px}
+  .bidScores{padding:12px;gap:8px}
+  .bid button{width:100%}
+  input,select{font-size:16px}
+}
+@media(max-width:660px){
+  .bidBody{grid-template-columns:minmax(0,1fr)}
+  .finderSetup{padding-inline:14px}
+  .target{margin-inline:-14px;padding-inline:14px;display:block}
+  .target button.primary{margin-top:12px}
+  .finderSetup>.fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .finderSetup>.fields label:nth-child(3){grid-column:1/-1}
+  .finderSetup>.fields label:nth-child(4){grid-column:1/-1}
+  .bidHead{gap:8px}
+  .bid .divider{gap:6px}
+  .trade-toolbar>div,main{padding-inline:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
+}
+@media(max-width:370px){
+  .finderSetup>.fields{grid-template-columns:minmax(0,1fr)}
+  .finderSetup>.fields label:nth-child(3){grid-area:auto}
+}
 }

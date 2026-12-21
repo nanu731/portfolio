@@ -43,9 +43,9 @@ const studies = {
   ],
   'nba-trade-lab': [
     'What would each team still need from this deal?',
-    'Check both teams’ example goals. Select Pin offer.',
-    'Change one player. Compare margin changes against keeping the roster and against the pinned offer, in points per game.',
-    'Open Edit minimums. Change one target. Which goals, if any, still fall short?',
+    'In Trade Finder, choose a player and set a goal. Compare each team’s margin with keeping its roster.',
+    'Open Why This Offer? to check the minutes and salary assumptions. Choose Edit Trade, then Pin offer.',
+    'Change a player or minimum. Compare both teams with the pinned trade. Use Undo to go back.',
     portfolio + 'scripts/forecast-trade-lab.py',
     'Forecast code',
   ],
