@@ -31,6 +31,6 @@ for (const hash of page.styleHashes) Astro.csp?.insertStyleHash(hash);
     <Header compact />
     <Fragment set:html={rendered.replace('<main>', '<main id="main-content" tabindex="-1">')} />
     <Footer project={page.title} credit={page.kind === 'rally'} showProjectTitle={page.kind !== 'nfl'} />
-    <Fragment set:html={afterFooter.replace("nfl-radar-first.947a9dfc13bc.js","nfl-radar-first.d72b6e26b6fe.js").replace("TennisPointPhases.astro_astro_type_script_index_0_lang.DXSy1315.js","TennisPointPhases.astro_astro_type_script_index_0_lang.72c16a33f40c.js")} />
+    <Fragment set:html={afterFooter} />
   </body>
 </html>

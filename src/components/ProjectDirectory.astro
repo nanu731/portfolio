@@ -73,6 +73,7 @@ const sports = [
 	if (filters && jumps) {
 		const buttons = filters.querySelectorAll<HTMLButtonElement>('button');
 		const rows = document.querySelectorAll<HTMLElement>('[data-study]');
+		const isIndex = !!filters.closest('.index-list');
 		const status = filters.querySelector('[role="status"]')!;
 		function applySport() {
 			const prefix = new URL(location.href).searchParams.get('sport') || '';
@@ -84,7 +85,10 @@ const sports = [
 				row.hidden = !!sport && !row.dataset.study!.startsWith(sport + '-');
 				if (!row.hidden) count++;
 			}
-			status.textContent = count + (count === 1 ? ' project shown' : ' projects shown');
+			status.classList.toggle('unfiltered', count === rows.length);
+			status.textContent = isIndex
+				? count + ' of ' + rows.length + ' questions'
+				: count + (count === 1 ? ' project shown' : ' projects shown');
 		}
 		for (const button of buttons) button.addEventListener('click', () => {
 			const url = new URL(location.href);
