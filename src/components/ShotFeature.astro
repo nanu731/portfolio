@@ -1,27 +1,18 @@
 ---
-import type { CollectionEntry } from 'astro:content';
 import { readFileSync } from 'node:fs';
 
-interface Props { project: CollectionEntry<'projects'> }
-const { project } = Astro.props;
-
-// Render only the two paths at build time. Home never requests the explorer's data.
 const file = 'public/data/spatial-shot-selection/v4/seasons/2025-26/players/2544.json';
 const player = JSON.parse(readFileSync(file, 'utf8'));
 const made: string[] = [];
 const missed: string[] = [];
-let closeMakes = 0;
-let closeMisses = 0;
+const nearMade: string[] = [], nearMissed: string[] = [];
 for (const shot of player.shots) {
-	if (Math.hypot(shot.x_ft, shot.y_ft) <= 5) {
-		if (shot.made) closeMakes++;
-		else closeMisses++;
-	}
 	// Match the explorer's court, with the basket at (250, 397.5).
 	const x = Math.round(250 + shot.x_ft * 10);
 	const y = 397.5 - Math.round(shot.y_ft * 10);
-	if (shot.made) made.push(`M${x} ${y}h0`);
-	else missed.push(`M${x - 2} ${y - 2}l4 4m0-4l-4 4`);
+	const mark = shot.made ? `M${x} ${y}h0` : `M${x-2} ${y-2}l4 4m0-4l-4 4`;
+    (shot.made ? made : missed).push(mark);
+    if (Math.hypot(shot.x_ft,shot.y_ft)<=5) (shot.made ? nearMade : nearMissed).push(mark);
 }
 const scenario = player.sliders.find((s: {requested_share: number}) => s.requested_share === 0.25);
 if (player.player_id !== '2544' || player.season !== '2025-26' ||
@@ -29,43 +20,73 @@ if (player.player_id !== '2544' || player.season !== '2025-26' ||
 	made.length + missed.length !== player.observed_attempts || scenario?.actual_relocated_share !== 0.25 || !scenario.season_gain) {
 	throw new Error('Check the featured player, shot counts and 25% example against the reviewed export.');
 }
-const gain = scenario.season_gain;
 const season = player.season.replace('-', '–');
 const shotDescription = [
 	'The basket is at the bottom.',
 	`Green circles indicate ${made.length} makes and rust crosses indicate ${missed.length} misses.`,
-	`Within five feet of the basket, ${player.player_name} made ${closeMakes} of ${closeMakes + closeMisses} attempts and missed ${closeMisses}.`,
+	`Within five feet of the basket, ${player.player_name} made ${nearMade.length} of ${nearMade.length + nearMissed.length} attempts and missed ${nearMissed.length}.`,
 	'Marks can overlap. This chart shows no modeled moves.',
 ].join(' ');
+const gains = player.sliders.map(({actual_relocated_share,season_gain}) => ({
+  share:Math.round(actual_relocated_share*100), mean:Math.round(season_gain.mean),
+  low:Math.round(season_gain.lower_90), high:Math.round(season_gain.upper_90)
+}));
+const initial=gains.find(g=>g.share===25);
 ---
-<section class="feature" aria-labelledby="featured-question">
-	<div class="story">
-		<div class="byline"><a href="/about/">Narayan Lekhi</a><span>NBA shot selection</span></div>
-		<h1 id="featured-question">{project.data.question}</h1>
-		<p>
-			The model estimates <strong>{Math.round(gain.mean)} extra points</strong> in {season} if {player.player_name} shifts 25% of his {player.observed_attempts} shots.
-			The middle 90% of estimates span {Math.round(gain.lower_90)}–{Math.round(gain.upper_90)} points.
-		</p>
-		<p class="limits">The model holds shooting ability fixed and leaves out defensive reactions.</p>
-		<div class="actions">
-			<a class="study" href={`/projects/${project.id}/#std-explorer`}>
-				Explore shots
-				<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19m-7-7 7 7-7 7"/></svg>
-			</a>
-			<a href="/#home-projects">All projects
-				<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v19m-7-7 7 7 7-7"/></svg>
-			</a>
-		</div>
-		<details>
-			<summary>How to check the estimate</summary>
-			<p>Open Explore shots. Keep {player.player_name} and {season}, then move the slider from 0% to 25%.</p>
-		</details>
-	</div>
-	<figure id="recorded-shots">
+<section class="spread experiment" id="model" tabindex="-1">
+  <div>
+    <div class="stamp">Shot selection · {player.player_name} · <span class="year">{season}</span></div>
+    <h2>What if LeBron changed his shot mix?</h2>
+    <p>Shift a share of his {player.observed_attempts} attempts toward his strongest areas. The model holds shooting ability fixed and leaves out defensive reactions.</p>
+    <a class="way" href="#recorded-shots">See recorded shots ↓</a>
+    <fieldset id="shares" hidden>
+      <legend>Share of shots shifted</legend>
+      {gains.map(({share})=><label><input name="share" type="radio" value={share} checked={share===25}/>{share}%</label>)}
+    </fieldset>
+  </div>
+  <div class="plot">
+    <div role="status" id="gain"><strong>{initial.mean}</strong> estimated extra points
+      <p>At 25% shifted · Middle 90%: <span class="year">{initial.low}–{initial.high} points</span></p>
+    </div>
+    <div class="plot-label">Estimated season points gained</div>
+    <svg viewBox="0 0 424 286" aria-hidden="true">
+      <path d="M42 238H382" opacity=".3" stroke="currentColor"/>
+      {gains.map(({share,mean,low,high},i)=>{
+        const x=42+i*68;
+        return <g data-dot={share} class={share===25?'on':''}>
+          <path d={`M${x} ${238-low}V${238-high}m-6 0h12M${x-6} ${238-low}h12`}/>
+          <circle cx={x} cy={238-mean} r="4"/>
+          <text x={x} y={223-high}>{mean}</text><text x={x} y="268">{share}%</text>
+        </g>
+      })}
+    </svg>
+    <p>Dots show the mean gain in season points. Bars span the middle 90% of estimates. The bottom scale shows the share shifted.</p>
+    <details><summary>All six estimates</summary>
+      <table><thead><tr><th>Shift</th><th>Points</th><th>Middle 90%</th></tr></thead>
+      <tbody>{gains.map(({share,mean,low,high})=><tr><th scope="row">{share}%</th><td>{mean}</td><td>{low}–{high}</td></tr>)}</tbody></table>
+    </details>
+  </div>
+  <div class="paths">
+    <a class="go" href="/projects/nba-shot-selection-analytics/#std-explorer">Explore shots from 0% →</a>
+    <a class="way" href="/projects/nba-shot-selection-analytics/#std-method">How the model works →</a>
+    <a class="way directory-link" href="#home-projects">Project questions ↓</a>
+  </div>
+</section>
+<slot/>
+<section class="spread historical">
+  <div>
+    <h2 id="recorded-shots" tabindex="-1">LeBron’s recorded shots</h2>
+    <p>Changing the percentage updates the estimate. The court shows the original attempts.</p>
+    <p>Within five feet, LeBron made <strong>{nearMade.length} of {nearMade.length+nearMissed.length}</strong> shots.</p>
+  </div>
+<figure id="shot-history">
 		<figcaption>
 			<strong>{player.player_name}</strong>
 			<span>{season} · Recorded shots</span>
 		</figcaption>
+    <div class="pills" hidden id="distance" role="group" aria-label="Distance from basket">
+      <button aria-pressed="true">All distances</button><button aria-pressed="false">Within 5 ft</button>
+    </div>
 		<svg class="court" viewBox="0 0 500 450" role="img" aria-labelledby="shot-title shot-detail">
 			<title id="shot-title">{player.player_name}, {season} historical shot locations</title>
 			<desc id="shot-detail">{shotDescription}</desc>
@@ -77,8 +98,8 @@ const shotDescription = [
 				<circle cx="250" cy="397.5" r="7.5" />
 			</g>
 			<g fill="none" stroke-linecap="round">
-				<path class="misses" d={missed.join('')} stroke="var(--accent)" stroke-width="1.8" />
-				<path class="makes" d={made.join('')} stroke="var(--green)" stroke-width="6.4" />
+				<path class="misses" data-near={nearMissed.join('')} d={missed.join('')} stroke="var(--accent)" stroke-width="1.8" />
+				<path class="makes" data-near={nearMade.join('')} d={made.join('')} stroke="var(--green)" stroke-width="6.4" />
 			</g>
 		</svg>
 		<fieldset>
@@ -93,44 +114,12 @@ const shotDescription = [
 				{missed.length} misses
 			</label>
 		</fieldset>
-		<p class="observed">Within five feet of the basket, {player.player_name} made <strong>{closeMakes} of {closeMakes + closeMisses}</strong> shots. Marks can overlap.</p>
-	</figure>
+		<p class="caption" role="status">All distances · {player.observed_attempts} attempts. Marks can overlap.</p>
+  </figure>
+  <div class="paths"><a class="way" href="#model">Back to the model ↑</a><a class="way" href="#home-projects">Project questions ↑</a></div>
 </section>
-
 <style>
-	.feature {
-		display: grid;
-		gap: var(--space-m);
-		align-items: center;
-		padding-block: var(--space-l);
-	}
-	.byline { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3xs) var(--space-s); margin-bottom: var(--space-s); font: 500 .875rem/1.4 var(--font-numeric); }
-	.byline span { text-transform: uppercase; letter-spacing: .05em; }
-	.story .limits, figure .observed { font-size: 1rem; margin-top: var(--space-xs); }
-	figure .observed { font-variant-numeric: tabular-nums; }
-	.story, figure { min-width: 0; }
-	#featured-question {
-		font-size: clamp(2rem, 5.4vw, 3.25rem);
-		font-optical-sizing: auto;
-		font-variation-settings: 'SOFT' 95, 'WONK' 1;
-		text-wrap: balance;
-		margin-bottom: var(--space-s);
-	}
-	p { max-width: 46ch; margin: 0; line-height: 1.45; text-wrap: pretty; }
-	details { font-size: 1rem; margin-top: var(--space-xs); }
-	summary { cursor: pointer; min-height: 44px; padding-block: var(--space-2xs); }
-	details p { margin-bottom: var(--space-2xs); }
-	.actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2xs) var(--space-m); margin-top: var(--space-m); }
-	.actions a { display: inline-flex; align-items: center; min-height: 44px; gap: var(--space-2xs); font-weight: 600; font-size: 1.0625rem; }
-	.actions svg { fill: none; stroke: currentColor; stroke-width: 1.8; flex: none; }
-	.study {
-		padding: var(--space-xs) var(--space-s);
-		background: var(--green);
-		color: var(--cream);
-		text-decoration: none;
-	}
-	.study:hover { background: var(--accent); }
-	figure { margin: 0; max-width: 36rem; }
+figure { margin: 0; max-width: 36rem; }
 	figcaption {
 		display: flex;
 		flex-wrap: wrap;
@@ -171,22 +160,5 @@ const shotDescription = [
 	label:focus-within { outline: 3px solid var(--accent); outline-offset: -3px; }
 	figure:has([value="made"]:checked) .misses,
 	figure:has([value="missed"]:checked) .makes { display: none; }
-	@container (min-width: 45rem) {
-		.feature { grid-template-columns: 42fr 50fr; gap: var(--space-xl); }
-		figure { grid-row: 1; grid-column: 1; }
-		#featured-question { font-size: clamp(2.25rem, 4.1vw, 4.125rem); margin-bottom: var(--space-m); }
-		.actions { margin-top: var(--space-m); }
-	}
-	@media (max-width: 30rem) {
-		.feature { padding-block: var(--space-m); }
-		.actions { gap: var(--space-2xs) var(--space-s); margin-top: var(--space-s); }
-		.actions a { font-size: 1rem; }
-		.study { padding: var(--space-2xs) var(--space-xs); }
-		figcaption strong { font-size: 1.25rem; }
-		p { font-size: 1.0625rem; }
-		details { margin-top: var(--space-3xs); }
-		fieldset { order: -1; margin-bottom: var(--space-2xs); }
-		figure { display: flex; flex-direction: column; }
-		figcaption { order: -2; padding-bottom: var(--space-3xs); }
-	}
+	@media(max-width:30rem){figcaption strong{font-size:1.25rem}}
 </style>

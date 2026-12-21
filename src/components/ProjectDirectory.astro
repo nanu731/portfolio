@@ -17,7 +17,7 @@ const sports = [
 ].filter(sport => ordered.some(project => project.id.startsWith(sport.prefix)));
 ---
 <div class="heading">
-	<Heading id={home ? 'home-projects' : undefined} tabindex="-1">Projects</Heading>
+	<Heading id={home ? 'home-projects' : undefined} tabindex="-1">{home ? 'Project questions' : 'Projects'}</Heading>
 	{sports.length > 1 && (
 		<nav aria-label="Jump to a sport" data-jumps>
 			{sports.map(({ prefix, name }) => (
@@ -37,9 +37,10 @@ const sports = [
 		<span role="status" class="filter-count"></span>
 	</div>
 	<ul>
-		{ordered.map(({ id, data }) => (
+		{ordered.map(({ id, data }, index) => (
 			<li data-study={id}>
 				<a id={id} class="entry" href={`/projects/${id}/`}>
+					{home && <span class="serial" aria-hidden="true">{String(index+1).padStart(2, '0')}</span>}
 					<span class="name">{data.title}{data.draft && ' · draft'}</span>
 					<span class="question">{data.question}</span>
 					<span class="seasons">{id === 'tennis-shots-and-errors' && 'Tennis · '}{data.seasons}</span>
@@ -47,10 +48,16 @@ const sports = [
 						<path d="M2 12h19m-7-7 7 7-7 7" stroke="currentColor" stroke-width="1.7" fill="none"/>
 					</svg>
 				</a>
-				{id === 'nba-shot-selection-analytics' && comparison && (
+				{home && id==='nba-shot-selection-analytics' && <a class="way model-link" href="#model">Try the shot mix model</a>}
+                {id === 'nba-shot-selection-analytics' && comparison && (
 					<a class="related" href="/projects/nba-player-comparison/">{comparison.title} →</a>
 				)}
-			</li>
+			  {home && <details>
+                  <summary>Data and method<span class="sr"> for {data.title}</span></summary>
+                  <p><b>Data</b> {data.dataset}</p>
+                  <p><b>Method</b> {data.method}</p>
+                </details>}
+            </li>
 		))}
 	</ul>
 </>) : <p class="label">Nothing here yet.</p>}

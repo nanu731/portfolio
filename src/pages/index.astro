@@ -8,49 +8,74 @@ import { isPublished, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { getCollection } from 'astro:content';
 
 const projects = await getCollection('projects', isPublished);
-const featured = projects.find(project => project.id === 'nba-shot-selection-analytics');
-const IntroHeading = featured ? 'h2' : 'h1';
+import '../styles/home.css';
+const covers = [
+  {
+    key: 'nba', name: 'NBA', link: 'All five NBA studies', slug: 'nba-shot-selection-analytics',
+    first: 'nba-statistical-twins',
+    description: 'Try six shot mixes for LeBron James, then explore five seasons of NBA shots.',
+    drawing: '<circle r="144"/><path d="M-144 0H144M0-144V144M-100-103C-34-50-34 50-100 103M100-103C34-50 34 50 100 103"/>',
+  },
+  {
+    key: 'nfl', name: 'NFL', link: 'NFL in the index', slug: 'nfl-qbs-re-evaluated',
+    first: 'nfl-qbs-re-evaluated',
+    description: 'Compare 560 qualifying player-seasons using nflverse play-by-play. The estimates cannot isolate every team effect.',
+    drawing: '<path d="M-195 0Q0-215 195 0Q0 215-195 0Z"/><path d="M-124-64Q-90 0-124 64M124-64Q90 0 124 64M-194 0H194M-64-20V20M-43-20V20M-22-20V20M0-20V20M22-20V20M43-20V20M64-20V20"/>',
+  },
+  {
+    key: 'tennis', name: 'Tennis', link: 'Both tennis studies', slug: 'tennis-point-phases',
+    first: 'tennis-point-phases',
+    description: 'Tennis Abstract’s Match Charting Project records how points end. Compare the serve, return and later stages.',
+    drawing: '<circle r="137"/><path d="M-126-54C-25-6 25-6 126-54M-126 54C-25 6 25 6 126 54"/>',
+  },
+].map(cover => ({...cover, data: projects.find(project=>project.id===cover.slug)!.data}));
 ---
-
 <!doctype html>
 <html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body class="website">
-		<Header compact />
-		<main id="main-content" tabindex="-1">
-			{featured && <div class="spread" data-opening><ShotFeature project={featured} /></div>}
-			<section class="band--green introduction">
-				<div class="spread">
-					<div>
-						<IntroHeading>Signal Through Noise</IntroHeading>
-						<p>Attempting to answer questions about sports that we think about but never act upon.</p>
-					</div>
-					<div>
-						<p>I'm a high school student working in sports analytics. Right now I'm bringing basic analytics to my school's basketball team.</p>
-						<a href="/about/">About Narayan Lekhi</a>
-					</div>
-				</div>
-			</section>
-			{projects.length > 0 && (
-				<section class="spread directory" aria-labelledby="home-projects">
-					<ProjectDirectory projects={projects} home />
-				</section>
-			)}
-		</main>
-		<Footer />
-	</body>
+<head><BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} /></head>
+<body class="website home">
+<Header compact />
+<main id="main-content" tabindex="-1">
+  <section class="band--green cover">
+    <div class="spread">
+      <nav aria-label="Featured sport">
+        <span>Featured study</span>
+        {covers.map(({key, name, first}) => (
+          <a data-cover={key} href={'#'+first}>{name}</a>
+        ))}
+      </nav>
+      {covers.map(({key,slug,first,link,description,data,drawing}) => (
+        <div class="poster" data-sport={key} hidden={key!=='nba'}>
+          <div>
+            <div class="stamp">{data.title}<br/>{data.seasons.replace(/(\d{4})-(\d{2})/g,'$1–$2')}</div>
+            <h1 tabindex="-1">{data.question}</h1>
+            <p>{description}</p>
+            <div class="paths">
+              {key==='nba' ? <a class="go" href="#model">Try the model ↓</a> : <a class="go" href={'/projects/'+slug+'/'}>Open study →</a>}
+              <a class="way" href={'/?cover='+key+'&sport='+key+'#'+first}>{link} ↓</a>
+              <a class="way" href={'/?cover='+key+'#home-projects'}>All projects ↓</a>
+            </div>
+          </div>
+          <svg viewBox="-230 -185 460 370" aria-hidden="true">
+            <g transform="rotate(-32)" stroke="currentColor" fill="none" stroke-width="7" set:html={drawing}/>
+          </svg>
+        </div>
+      ))}
+    </div>
+  </section>
+  <ShotFeature>
+    <div class="spread sign">
+      <p>I'm a high school student working in sports analytics. Right now I'm bringing basic analytics to my school's basketball team.</p>
+      <a class="way" href="/about/">About Narayan Lekhi →</a>
+    </div>
+    <section class="spread directory index-list" aria-labelledby="home-projects">
+      <ProjectDirectory projects={projects} home />
+    </section>
+  </ShotFeature>
+</main>
+<Footer />
+<script>
+  import '../lib/home.js';
+</script>
+</body>
 </html>
-<style>
-	.directory { padding-block: var(--space-m) var(--space-xl); }
-	.spread { container-type: inline-size; }
-	.introduction { padding-block: var(--space-l); }
-	.introduction :is(h1, h2) { color: var(--cream); margin-bottom: var(--space-s); }
-	.introduction p { margin: 0 0 var(--space-s); max-width: 45ch; }
-	.introduction a:focus-visible { outline: 3px solid var(--cream); outline-offset: var(--space-3xs); }
-	.introduction .spread { display: grid; gap: var(--space-m); }
-	@media (min-width: 48.01rem) {
-		.introduction .spread { grid-template-columns: 1fr 1fr; padding-left: calc(var(--inset) + var(--space-xl)); }
-	}
-</style>
