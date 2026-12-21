@@ -35,6 +35,13 @@ const links = [['/blog/', 'Blog'], ['/about/', 'About'], ['/contact/', 'Contact'
   </div>
 </header>
 <script>
+  // Animate internal links only. Reloads and history restores keep their position.
+  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  if (navigation?.type === 'navigate' && document.referrer &&
+      new URL(document.referrer).origin === location.origin) {
+    document.documentElement.classList.add('portfolio-arrival');
+  }
+
   const menu = document.querySelector<HTMLDetailsElement>('.portfolio-projects');
   if (menu) {
     document.addEventListener('click', event => {

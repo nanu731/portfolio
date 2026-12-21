@@ -149,9 +149,16 @@ body[data-project="rally"] .intro.wrap {
   .portfolio-mobile-toggle:not([hidden])[aria-expanded="false"] + nav { display: none; }
 }
 
-/* Keep both ends of project navigation consistent. Chrome can abort the
-   transition before the destination stylesheet loads. */
+/* Keep the header still while the destination slides into view. */
 @view-transition { navigation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  html.portfolio-arrival main { animation: portfolio-enter 240ms ease-out; }
+}
+@keyframes portfolio-enter {
+  from { transform: translateX(-4vw); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
 
 /* Let the study controls wrap as text grows independently of viewport width. */
 body[data-project="twins"] .player-actions,
