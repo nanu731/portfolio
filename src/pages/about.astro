@@ -47,6 +47,7 @@ import Header from '../components/Header.astro';
 						through the lens of other students. After all, there's a lot I haven't learned
 						yet, which is why I want to grow and share as much of my journey as I can.
 					</p>
+					<a href="/projects/">Explore my projects</a>
 				</div>
 			</div>
 		</main>
@@ -57,11 +58,12 @@ import Header from '../components/Header.astro';
 	.lead { display: grid; gap: var(--space-m); padding-block: var(--space-l); }
 	h1, p { margin: 0; }
 	p { max-width: 58ch; text-wrap: pretty; }
+	.club a { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--space-xs); }
 	.lead p { font: 500 clamp(1.6rem, 3.2vw, 3rem)/1.16 var(--font-display); letter-spacing: -.02em; }
 	@media (min-width: 48.01rem) {
 		.lead { grid-template-columns: 1fr 2fr; padding-block: var(--space-2xl); }
 		.work p { margin-inline-start: var(--space-2xl); }
 		.club { display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-m); }
-		.club p { grid-column: 2; }
+		.club :is(p,a) { grid-column: 2; }
 	}
 </style>
