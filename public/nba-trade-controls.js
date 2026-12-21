@@ -1,9 +1,13 @@
-import {rosters} from './nba-rosters.js'
+import {finderPool,blocked} from './nba-finder.js'
+import {mountFinder} from './nba-finder-ui.js'
+import {tradeRosters} from './nba-market.js'
+import {rosters as snapshot} from './nba-rosters.js'
 import {players} from './nba-forecast.js'
 import {ages} from './nba-ages.js'
 import {catalog,goals,move,side,sample,evaluate,inRange} from './nba-negotiation.js'
+const rosters=tradeRosters(snapshot)
 const data={rosters,players,ages}
-const $=id=>document.getElementById(id),pool=catalog(data),teams=data.rosters.map(r=>r.team)
+const $=id=>document.getElementById(id),pool=finderPool(catalog(data)),teams=data.rosters.map(r=>r.team)
 let state=sample(pool),pinned=null,history=[],editing
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const fmt=(n,k=2)=>n==null?'—':Number(n.toFixed(k)).toString()
@@ -15,11 +19,11 @@ const options=(items,val)=>items.map(x=>{
   const [v,l]=Array.isArray(x)?x:[x,x]
   return `<option value="${v}" ${v===val?'selected':''}>${esc(l)}</option>`
 }).join('')
-const select=(id,label,items,val,cl='')=>`<label class="${cl}">${label}<select id="${id}">${options(items,val)}</select></label>`
+const select=(id,label,items,val,cl='')=>`<label class="${cl}">${label}<select name="${id}" id="${id}">${options(items,val)}</select></label>`
 function num(id,name,v,min,max,step=1){
   const required=/-(keep|get|available|cap|slot|other|secondA|secondB)$/.test(id)
   const invalid=v==null?required:v<min||v>max||Math.abs(v/step-Math.round(v/step))>1e-7
-  return `<label>${name}<input type="number" id="${id}" value="${v??''}" min="${min}" max="${max}" step="${step}" placeholder="${required?'Required':'Unset'}" ${invalid?'aria-invalid="true" aria-describedby="err'+id+'"':''}>${invalid?`<small class="Missed" id="err${id}">Enter ${min}–${max} in steps of ${step}.</small>`:''}</label>`
+  return `<label>${name}<input type="number" inputmode="decimal" autocomplete="off" name="${id}" id="${id}" value="${v??''}" min="${min}" max="${max}" step="${step}" placeholder="${required?'Required':'Unset'}" ${invalid?'aria-invalid="true" aria-describedby="err'+id+'"':''}>${invalid?`<small class="Missed" id="err${id}">Enter ${min}–${max} in steps of ${step}.</small>`:''}</label>`
 }
 const linked=(id,x)=>`<label class="actions"><input type="checkbox" id="${id}-linked" ${x.linked?'checked':''}>Depends on a follow-up</label>`
 const names=s=>s.out.map(m=>pool[m.key].name).join(', ')||'No players'
@@ -29,7 +33,7 @@ const hint=p=>p.net===null?'No forecast':!p.min?'Older data only':p.min<100?'Thi
 function playerCard(m,i,j){
   const p=pool[m.key],id='m'+i+'-'+j
   return `<div class="item"><div class="row"><div><b>${p.name}</b><small>${p.pos} ${p.tag} · Age ${p.age} · ${hint(p)}</small></div>
-  <div class="actions">${button('replace'+i+'-'+j,'Change','',p.name)}${button('remove'+i+'-'+j,'Remove','flat',p.name)}</div></div>
+  <div class="actions">${button('shop'+i+'-'+j,'Find Offers','', 'for '+p.name)}${button('replace'+i+'-'+j,'Change','',p.name)}${button('remove'+i+'-'+j,'Remove','flat',p.name)}</div></div>
   <label class="actions tight"><input type="checkbox" id="${id}-linked" aria-label="Link player ${p.name}" ${m.linked?'checked':''}>Link player to a follow-up</label>
   <details id="role${i}-${j}" class="tight"><summary aria-label="Edit ${p.name} minutes, availability and control, ${m.keep} to ${m.get} minutes, ${m.available}% available, ${m.years?m.years+' seasons':'control unknown'}">${m.keep} → ${m.get} min · ${m.available}% available · ${m.years?m.years+' yr':'Control unknown'}${m.linked?' · Linked':''}</summary>
   <div class="fields">${num(id+'-keep','If kept · min',m.keep,0,48,.5)}${num(id+'-get','If traded · min',m.get,0,48,.5)}${num(id+'-available','Available %',m.available,0,100)}${num(id+'-years','Control · seasons',m.years,1,6)}</div>
@@ -137,6 +141,7 @@ function render(message='',target){
   <p>Scenario only · “Met” applies to entered minimums. Ownership, salary matching, health, fit and acceptance are unverified.</p>`
   for(const control of $('app').querySelectorAll('select,input')){
     const article=control.closest('article'),row=control.closest('.item')
+    control.name=control.id
     const name=control.parentElement.firstChild.textContent.trim()
     if(name&&!control.hasAttribute('aria-label')){
       const context=[article?.getAttribute('aria-label'),row?.querySelector('b')?.textContent].filter(Boolean)
@@ -169,7 +174,16 @@ $('undo').onclick=()=>{if(history.length){const last=history.pop();state=last.sn
 $('reset').onclick=()=>change(()=>state=sample(pool),'Example restored')
 $('pin').onclick=()=>{pinned=structuredClone(state);render('Offer pinned for comparison','restore')}
 const normalize=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+let finderPick
 function browse(){
+  if(!editing){
+    const query=normalize($('search').value.trim())
+    const list=Object.values(pool).filter(p=>normalize(p.name+' '+teams[p.team]).includes(query))
+    $('count').textContent=list.length===1?'1 player · Press Enter to select':list.length?list.length+' players · Search by name or team':'No matches. Try another name or team.'
+    $('list').innerHTML=list.map(p=>`<button data-key="${esc(p.key)}">${esc(p.name)}<small>${teams[p.team]} · ${p.pos} ${p.tag} · Age ${p.age} · ${blocked(p)||hint(p)}</small></button>`).join('')
+    $('list').scrollTop=0
+    return
+  }
   const [i,j]=editing,s=state.sides[i]
   const list=Object.values(pool).filter(p=>p.team===s.team&&!s.out.some((m,n)=>n!==j&&m.key===p.key)&&normalize(p.name).includes(normalize($('search').value.trim())))
   $('count').textContent=list.length===1?'1 player · Press Enter to select':list.length?list.length+' players · Age and current minutes':'No matches. Try another name.'
@@ -191,12 +205,17 @@ $('search').onkeydown=e=>{
 $('list').onclick=e=>{
   const key=e.target.closest('button')?.dataset.key
   if(!key)return
+  if(!editing){$('picker').close();finderPick(pool[key]);return}
   const [i,j]=editing
   $('picker').close()
   change(()=>{state.sides[i].out[j]=move(pool[key]);state.sides.forEach(s=>s.priority='')},pool[key].name+' selected','replace'+i+'-'+j)
 }
 $('app').onclick=e=>{
   const id=e.target.id
+  if(id?.startsWith('shop')){
+    const [i,j]=id.slice(4).split('-').map(Number),s=state.sides[i]
+    return find(pool[s.out[j].key],s.plan)
+  }
   if(id?.startsWith('control')){
     const idx=id.slice(7)
     $('role'+idx).open=true
@@ -239,4 +258,17 @@ $('app').onchange=e=>{
     else s[key]=v
   },key==='team'?'Team changed. Its outgoing players and all draft rights cleared. Undo to restore.':'Offer updated',el.tagName==='SELECT'?el.id:null,el.type==='number')
 }
+const find=mountFinder({pool,teams,select,button,sign,fmt,
+  choose:onChoose=>{
+    editing=null
+    finderPick=onChoose
+    $('picktitle').textContent='Choose Player'
+    $('search').value=''
+    browse()
+    $('picker').showModal()
+    if(!matchMedia('(pointer: coarse)').matches)$('search').focus()
+  },
+  open:offer=>change(()=>state=offer,'Offer opened. Undo to restore your trade.','s0-team'),
+  current:()=>({player:pool[state.sides[0].out[0]?.key]||pool.Derrick_White,plan:state.sides[0].out.length?state.sides[0].plan:undefined})
+})
 render()

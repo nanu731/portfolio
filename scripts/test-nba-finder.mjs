@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict'
+import {rosters} from '../public/nba-rosters.js'
+import {players} from '../public/nba-forecast.js'
+import {ages} from '../public/nba-ages.js'
+import {catalog,evaluate} from '../public/nba-negotiation.js'
+import {contracts,flags,tradeRosters,market,former,slots,revisions} from '../public/nba-market.js'
+import {searchOffers,blocked,limit,fits,finderPool} from '../public/nba-finder.js'
+const pool=finderPool(catalog({rosters:tradeRosters(rosters),players,ages}))
+const all=Object.values(pool)
+assert.equal(all.length,526)
+assert.equal(market.length,30)
+assert.equal(market.filter(t=>t.first).length,17)
+assert.equal(pool.Aaron_Gordon.team,12)
+assert.equal(pool.Rui_Hachimura.team,7)
+assert.equal(rosters[7].players.find(p=>p[3]==='Aaron_Gordon')[0],'Aaron Gordon')
+assert.equal(Object.keys(contracts).length,334)
+assert.equal(Object.keys(flags).length,68)
+assert.ok(Object.keys(contracts).every(id=>pool[id]&&contracts[id][0]>0&&contracts[id][1]>=1))
+assert.equal(limit(19,20e6),20e6)
+assert.equal(limit(8,20e6),29.096e6)
+assert.equal(limit(8,40e6),50.25e6)
+for(const b of [8846000,35384000]){
+  assert.ok(limit(8,b-1)<=limit(8,b)&&limit(8,b)<=limit(8,b+1))
+}
+assert.ok(!searchOffers(pool,'Zeke_Nnaji').offers.some(o=>o.team===7))
+assert.equal(limit(8,5e6),10.25e6)
+assert.match(blocked(pool.Stephen_Curry),/signing/i)
+assert.match(blocked(pool.Victor_Wembanyama),/poison/i)
+assert.match(blocked(pool.Jonathan_Isaac),/consent/i)
+assert.match(blocked(pool.Arthur_Kaluma),/two-way/i)
+assert.equal(searchOffers(pool,'Stephen_Curry').offers.length,0)
+
+let pairs=0,firsts=0,total=0
+for(const id of ['Derrick_White','Josh_Hart','Jayson_Tatum','Luka_Dončić','Tyler_Herro','Anthony_Davis','Austin_Reaves','Sam_Hauser','Jalen_Johnson','Devin_Booker','Jalen_Brunson','Naz_Reid','Nikola_Jokić']){
+  for(const plan of ['Contend','Rebuild','Retool']){
+    const run=searchOffers(pool,id,{plan})
+    if(run.reason){assert.ok(blocked(pool[id]));continue}
+    assert.equal(run.clubs.length,29)
+    assert.equal(new Set(run.offers.map(o=>o.team)).size,run.offers.length)
+    for(const o of run.offers){
+      const {sides,picks}=o.state
+      assert.equal(sides[0].out[0].key,id)
+      assert.notEqual(sides[0].team,o.team)
+      assert.equal(sides[1].team,o.team)
+      assert.equal(o.reports[1].selected,'Met')
+      const replay=evaluate(pool,o.state)
+      assert.deepEqual(o.reports.map(r=>[r.delta,r.low,r.high,r.status]),replay.reports.map(r=>[r.delta,r.low,r.high,r.status]))
+      for(const i of [0,1]){
+        assert.ok(fits(sides[i].team,o.salary[i],o.salary[1-i]+o.bonuses[1-i],sides[i].out.length,sides[1-i].out.length))
+        assert.ok(sides[i].out.every(m=>!blocked(pool[m.key],sides[i].out.length)))
+      }
+      for(const p of picks){
+        assert.equal(p.from,1)
+        assert.deepEqual({year:p.year,origin:p.origin},market[o.team].first)
+        firsts++
+      }
+      pairs+=Number(sides[1].out.length===2)
+      total++
+    }
+  }
+}
+assert.ok(firsts&&pairs&&total)
+console.log({total,firsts,pairs})
+
+// A short-term margin improvement alone cannot justify surrendering a young starter.
+for(const id of ['Stephon_Castle','Dylan_Harper','Scottie_Barnes']){
+  for(const offer of searchOffers(pool,id,{plan:'Contend'}).offers){
+    assert.ok(offer.state.sides[1].out.some(m=>pool[m.key].age<=26&&m.keep>=24&&m.years>=2))
+  }
+}
+assert.match(searchOffers(pool,'Paolo_Banchero').reason,/100/)
+assert.equal(searchOffers(pool,'Paolo_Banchero',{thin:true}).reason,undefined)
+const dallas=searchOffers(pool,'Onyeka_Okongwu',{plan:'Rebuild'}).offers.find(o=>o.team===6)
+// Atlanta cannot reacquire Risacher from Dallas this season, even with a first.
+assert.ok(!dallas?.state.sides[1].out.some(m=>m.key==='Zaccharie_Risacher'))
+assert.ok(former.Zaccharie_Risacher.includes(0))
+assert.equal(slots(11,all.filter(p=>p.team===11)),15)
+assert.equal(market[16].first,null)
+assert.equal(new Set(revisions).size,30)
+assert.match(blocked(pool['Gary_Trent_Jr.']),/barred/)
+assert.match(blocked(pool.Goga_Bitadze),/out for the season/)
+assert.match(blocked(pool.Cooper_Flagg),/confirmed/)
+assert.match(blocked(pool.Klay_Thompson),/Bonus/)
+assert.match(blocked(pool['Olivier-Maxence_Prosper']),/guarantee/)
+assert.match(blocked(pool.Tolu_Smith),/1\/15/)
+assert.equal(fits(19,20e6,19.7e6,1,1),true)
+assert.equal(fits(19,20e6,19.7e6+1,1,1),false)
+assert.equal(fits(19,20e6,19.7e6,1,2),false)
+assert.equal(limit(13,20e6),26e6)
+const white=searchOffers(pool,'Derrick_White',{plan:'Rebuild',needPick:true,both:true})
+assert.ok(white.offers.length)
+assert.ok(white.offers.every(o=>o.state.picks[0].from===1&&o.tier>0))
+
+// Only an explicit opt-in can send the seller's first to a rebuilding team.
+const wagler=searchOffers(pool,'Keaton_Wagler',{plan:'Contend',sendFirst:true})
+assert.ok(wagler.offers.some(o=>o.team===18&&o.state.picks[0]?.from===0))
+assert.ok(!searchOffers(pool,'Keaton_Wagler',{plan:'Contend'}).offers.some(o=>o.state.picks[0]?.from===0))
+const filtered=searchOffers(pool,'Josh_Hart',{plan:'Contend',maxAge:30,position:'G',min:0,both:true})
+assert.ok(filtered.offers.length)
+for(const o of filtered.offers){
+  const group=o.state.sides[1].out.map(m=>pool[m.key])
+  assert.ok(group.every(p=>p.age<=30)&&group.some(p=>p.pos.includes('G')))
+  assert.ok(o.reports[0].delta>=0&&o.tier>0)
+}
+assert.ok(!searchOffers(pool,'Derrick_White',{plan:'Rebuild',plans:{26:'Retool'}}).offers.some(o=>o.team===26))
+
+assert.ok(!white.offers.some(o=>o.team===21))
+assert.ok(white.offers.every(o=>o.bonuses[0]>0))
+
+// Exercise the Finder state transitions without a browser or network.
+const {mountFinder}=await import('../public/nba-finder-ui.js')
+const nodes=new Map()
+globalThis.document={querySelector(){return null},getElementById(id){
+  if(!nodes.has(id))nodes.set(id,{setAttribute(){},focus(){},scrollIntoView(){}})
+  return nodes.get(id)
+}}
+globalThis.location={hash:'#builder'}
+globalThis.window={history:{replaceState(){}}}
+let picked,loaded
+const find=mountFinder({pool,teams:rosters.map(r=>r.team),button:()=>'',select:()=>'',sign:String,fmt:String,
+  choose:callback=>callback(picked),open:state=>loaded=state,current:()=>({player:pool.Derrick_White,plan:'Rebuild'})})
+const ui=nodes.get('finder')
+const click=id=>ui.onclick({target:{id}})
+find(pool.Derrick_White,'Rebuild')
+ui.onchange({target:{id:'draft',value:'Require'}})
+picked=pool.Jayson_Tatum
+click('pickTarget')
+assert.match(ui.innerHTML,/Jayson Tatum/)
+picked=pool.Derrick_White
+click('pickTarget')
+assert.match(ui.innerHTML,/Derrick White/)
+click('loadBid6')
+assert.equal(loaded.sides[0].plan,'Rebuild')
+assert.equal(loaded.picks[0].origin,13)
+assert.deepEqual(evaluate(pool,loaded).reports.map(r=>r.delta),white.offers[0].reports.map(r=>r.delta))
+console.log('Finder same-team changes, goal retention and draft handoff passed')
