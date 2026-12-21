@@ -13,9 +13,9 @@ assert.equal(market.filter(t=>t.first).length,17)
 assert.equal(pool.Aaron_Gordon.team,12)
 assert.equal(pool.Rui_Hachimura.team,7)
 assert.equal(rosters[7].players.find(p=>p[3]==='Aaron_Gordon')[0],'Aaron Gordon')
-assert.equal(Object.keys(contracts).length,334)
+assert.equal(Object.keys(contracts).length,436)
 assert.equal(Object.keys(flags).length,68)
-assert.ok(Object.keys(contracts).every(id=>pool[id]&&contracts[id][0]>0&&contracts[id][1]>=1))
+assert.ok(Object.keys(contracts).every(id=>pool[id]&&contracts[id][0]>0&&contracts[id][2]>=1&&contracts[id][1]<=contracts[id][2]))
 assert.equal(limit(19,20e6),20e6)
 assert.equal(limit(8,20e6),29.096e6)
 assert.equal(limit(8,40e6),50.25e6)
@@ -79,7 +79,16 @@ assert.equal(market[16].first,null)
 assert.equal(new Set(revisions).size,30)
 assert.match(blocked(pool['Gary_Trent_Jr.']),/barred/)
 assert.match(blocked(pool.Goga_Bitadze),/out for the season/)
-assert.match(blocked(pool.Cooper_Flagg),/confirmed/)
+assert.equal(blocked(pool.Cooper_Flagg),'')
+assert.deepEqual(contracts.Cooper_Flagg.slice(0,3),[14500000,2,3])
+assert.deepEqual(contracts.Daniel_Gafford.slice(0,3),[17300000,3,3])
+assert.deepEqual(contracts['Trayce_Jackson-Davis'].slice(0,3),[2400000,1,1])
+assert.equal(Object.values(contracts).filter(c=>c[1]>0).length,344)
+for(const p of all){
+  const c=contracts[p.key]
+  assert.equal(Boolean(c),!p.tag.includes('TW'),p.name)
+  if(c&&!c[1])assert.ok(blocked(p)&&!searchOffers(pool,p.key).offers.length,p.name)
+}
 assert.match(blocked(pool.Klay_Thompson),/Bonus/)
 assert.match(blocked(pool['Olivier-Maxence_Prosper']),/guarantee/)
 assert.match(blocked(pool.Tolu_Smith),/1\/15/)
@@ -134,3 +143,33 @@ assert.equal(loaded.sides[0].plan,'Rebuild')
 assert.equal(loaded.picks[0].origin,13)
 assert.deepEqual(evaluate(pool,loaded).reports.map(r=>r.delta),white.offers[0].reports.map(r=>r.delta))
 console.log('Finder same-team changes, goal retention and draft handoff passed')
+
+// Each team sees its origins, incoming rights and standard contracts exactly once.
+const {assetRows,pickContext}=await import('../public/nba-assets.js')
+const {codes,ledger}=await import('../public/nba-draft-ledger.js')
+let viewed=0
+for(const [team,code] of codes.entries()){
+  const rows=assetRows({pool,team,tab:'contracts'})
+  assert.equal(rows.length,all.filter(p=>p.team===team&&!p.tag.includes('TW')).length)
+  viewed+=rows.length
+  for(const year of Object.keys(ledger))for(const round of [1,2]){
+    const expected=Object.entries(ledger[year][round]).filter(([from,[to]])=>from===code||to.split('/').includes(code))
+    const picks=assetRows({pool,team,year:Number(year),round,tab:'picks'})
+    assert.equal(picks.length,expected.length)
+    for(const [origin] of expected)assert.equal(picks.filter(p=>p.includes('From '+origin+'<')).length,1)
+  }
+}
+assert.equal(viewed,436)
+for(const id in flags)if(flags[id]==='DRSO'){
+  assert.equal(contracts[id][2],1)
+  assert.match(contracts[id][3],/declined/)
+}
+assert.match(pickContext({year:2032,origin:16,kind:'First'},16),/Forfeited/)
+nodes.get('assetMode').onclick()
+assert.ok(ui.hidden&&nodes.get('builder').hidden&&!nodes.get('assets').hidden)
+nodes.get('assets').onchange({target:{id:'assetTab',value:'contracts'}})
+assert.match(nodes.get('assets').innerHTML,/Derrick White/)
+nodes.get('assets').onclick({target:{dataset:{player:'Jayson_Tatum'}}})
+assert.ok(!ui.hidden&&nodes.get('assets').hidden)
+assert.match(ui.innerHTML,/Jayson Tatum/)
+console.log('All 436 team entries, 420 team/year/round views and Finder navigation verified')

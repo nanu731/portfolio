@@ -23,6 +23,12 @@ export function blocked(p,count=1){
   if(['1YB','MOS','NTC'].includes(flag))return 'Player consent is unresolved.'
   if(count>1&&/^(AG|AR|Recent)/.test(flag))return 'Recent acquisition. No aggregation assumed.'
   if(!contracts[p.key])return 'Salary or contract term could not be confirmed.'
+  if(!contracts[p.key][1]){
+    const [, , ,terms,note]=contracts[p.key]
+    if(note)return note+' Withheld from offers.'
+    if(terms.startsWith('26–27'))return 'Conditional current pay. Confirm the guarantee before matching.'
+    return 'Listed contract. Salary and term need independent confirmation.'
+  }
   if(p.net===null)return 'No eligible PF1 forecast.'
   if(!p.min||p.mpg<=0)return 'No current workload. Try a manual rotation.'
   return ''

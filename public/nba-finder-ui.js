@@ -1,15 +1,16 @@
 import {market,contracts,flags,revisions} from './nba-market.js'
+import {setupAssets} from './nba-assets.js'
+import {codes} from './nba-draft-ledger.js'
 import {searchOffers,limit,buffer} from './nba-finder.js'
 
 const plans=['Contend','Retool','Rebuild']
 const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',minimumFractionDigits:1,maximumFractionDigits:1})
 const cash=n=>money.format(n)
-const codes='ATL BOS BKN CHA CHI CLE DAL DEN DET GSW HOU IND LAC LAL MEM MIA MIL MIN NOP NYK OKC ORL PHI PHX POR SAC SAS TOR UTA WAS'.split(' ')
 const roleNames={G:'guard',F:'forward',C:'center'}
 const purposes={
   Contend:'Hold or improve scoring margin.',
   Retool:'Gain 10 minutes for ages 25 and under while losing at most 1 point per game.',
-  Rebuild:'Gain 15 minutes for ages 25 and under, a net first and two listed seasons per incoming player.'
+  Rebuild:'Gain 15 minutes for ages 25 and under, a net first and two screened seasons per incoming player.'
 }
 
 export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,current}){
@@ -23,13 +24,16 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
   function defaults(player,plan){
     return {plan:plans.includes(plan)?plan:market[player.team].plan,plans:{},partner:-1,draft:'Auto'}
   }
-  function mode(find){
-    if(!find||location.hash)window.history.replaceState(window.history.state,'',find?'#finder':'#builder')
+  const showAssets=setupAssets({pool,teams,select,find})
+  function mode(find,assets=false){
+    $('assets').hidden=!assets
+    $('assetMode').setAttribute('aria-pressed',String(assets))
+    if(!find||location.hash)window.history.replaceState(window.history.state,'',assets?'#assets':find?'#finder':'#builder')
     if(guide&&!find)$('builder').querySelector('.intro>div').append(guide)
-    $('builder').hidden=find
-    $('builderActions').hidden=find
+    $('builder').hidden=find||assets
+    $('builderActions').hidden=find||assets
     view.hidden=!find
-    $('buildMode').setAttribute('aria-pressed',String(!find))
+    $('buildMode').setAttribute('aria-pressed',String(!find&&!assets))
     $('findMode').setAttribute('aria-pressed',String(find))
   }
   function find(player,plan,initial=false){
@@ -51,7 +55,12 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
     }
   }
   $('buildMode').onclick=()=>mode(false)
-  if(!location.hash||location.hash==='#finder'){
+  $('assetMode').onclick=()=>{
+    mode(false,true)
+    showAssets((selected||current().player).team)
+  }
+  if(location.hash==='#assets')$('assetMode').onclick()
+  else if(!location.hash||location.hash==='#finder'){
     const {player,plan}=current()
     find(player,plan,true)
   }
@@ -59,7 +68,7 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
   function info(p){
     const contract=contracts[p.key]
     return [p.pos,'Age '+p.age,fmt(p.mpg,1)+' min/game',
-      p.tag.includes('TW')?'Two-way':contract?'≈'+cash(contract[0])+' · '+contract[1]+' yr':'Pay unconfirmed',
+      p.tag.includes('TW')?'Two-way':contract?'≈'+cash(contract[0])+(contract[4].startsWith('Minimum')?' listed charge':'')+' · '+contract[2]+' yr listed':'Pay unconfirmed',
       p.min<100?'Thin sample · '+p.min+' min':''].filter(Boolean).join(' · ')
   }
   function purpose(plan,min){
