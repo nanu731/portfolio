@@ -13,7 +13,7 @@ const $=id=>document.getElementById(id),pool=finderPool(catalog(data)),teams=dat
 let state=sample(pool),pinned=null,history=[],editing
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const fmt=(n,k=2)=>n==null?'—':Number(n.toFixed(k)).toString()
-const sign=n=>n==null?'—':(n>=.005?'+':'')+fmt(n)
+const sign=n=>n==null?'—':n!==0&&Math.abs(n)<.005?(n>0?'+':'−')+'<0.01':(n>=.005?'+':'')+fmt(n)
 const labelGoal=(r,s)=>r.status==='Unknown'?'Control unknown':r.status==='Open'?'No goals set':(s.plan==='Explore'?'Custom':s.plan)+' goal '+r.status.toLowerCase()
 const badge=(r,s)=>`<span class="tag ${r.status}">${labelGoal(r,s)}</span>`
 const button=(id,label,cl='',who='')=>`<button ${who?'aria-label="'+label+' '+esc(who)+'"':''} id="${id}" class="${cl}">${label}</button>`
