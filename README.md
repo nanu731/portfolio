@@ -19,7 +19,7 @@ under **Try it in 5–10 minutes**. The NBA shot study also has a two-player vie
 | [Moneyball](https://www.nslanalytics.com/projects/nba-economics/) | Compare salaries with LEBRON rate or wins above replacement. | [Basketball economics](https://github.com/nanu731/basketball-econ) |
 | [NBA shot selection](https://www.nslanalytics.com/projects/nba-shot-selection-analytics/) | Move shots to areas where the player has enough attempts to support an estimate. | [Shot analysis](https://github.com/nanu731/nba-shot-analytics) |
 | [Two-player comparison](https://www.nslanalytics.com/projects/nba-player-comparison/) | Apply the same season and shift to two players. | [Shot analysis](https://github.com/nanu731/nba-shot-analytics) |
-| [NBA Trade Lab](https://www.nslanalytics.com/projects/nba-trade-lab/) | Pin an offer, swap a player and check both teams’ goals. | [Forecast](scripts/forecast-trade-lab.py) |
+| [NBA Trade Lab](https://www.nslanalytics.com/projects/nba-trade-lab/) | Swap two players, compare projected margins and build a larger trade. | [Forecast](scripts/forecast-trade-lab.py) |
 | [NFL quarterbacks](https://www.nslanalytics.com/projects/nfl-qbs-re-evaluated/) | Compare season statistics with expert assessments. | [QB analysis](https://github.com/nanu731/nfl-qb-eval) |
 | [Rally Tracker](https://www.nslanalytics.com/projects/tennis-shots-and-errors/) | Trace a rally and see how counting the final miss changes the averages. | [Data scripts](public/projects/tennis-shots-and-errors/scripts/) |
 | [Tennis point stages](https://www.nslanalytics.com/projects/tennis-point-phases/) | Compare how points end on serve and return. | [Chart calculations](src/lib/tennis-profile-renderer.mjs) |
