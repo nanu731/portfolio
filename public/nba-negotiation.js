@@ -217,6 +217,6 @@ export function evaluate(pool,state,failed=false){
     })
     const impossible=sides.every(s=>s.firsts!=null)&&sides[0].firsts+sides[1].firsts>0
     if(impossible)d.warnings.push('Net firsts must balance. These two minimums cannot both be met.')
-    return {...d,reports,impossible}
+    return {...d,reports,impossible,active:{sides,picks}}
   }catch(e){return {reason:e.message}}
 }

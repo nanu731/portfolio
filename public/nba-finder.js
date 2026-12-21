@@ -94,7 +94,8 @@ export function packageHolds(pool,{sides,picks}){
   const groups=sides.map(s=>s.out.map(m=>pool[m.key]))
   for(const [i,{team}] of sides.entries()){
     const outgoing=groups[i],incoming=groups[1-i]
-    const count=slots(team,Object.values(pool).filter(p=>p.team===team))+incoming.length-outgoing.length
+    const retained=Object.values(pool).filter(p=>p.team===team&&!outgoing.includes(p))
+    const count=slots(team,[...retained,...incoming])
     if(count>15||count<14)holds.add(codes[team]+' would have '+count+' standard contracts. Check roster moves.')
     for(const p of outgoing){
       const reason=p.unavailable?'Reported out for the season on Dec 21. Availability is hypothetical.':blocked(p,outgoing.length)

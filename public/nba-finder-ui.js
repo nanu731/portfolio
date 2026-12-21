@@ -98,7 +98,8 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
   }
   function offerTag(o,code){
     const label=[code+' goal missed','Sensitive to assumptions','Both goals hold'][o.tier]
-    return `<span class="tag ${['Missed','Conditional','Met'][o.tier]}">${label}</span>`
+    const refill=o.refill?' · '+codes[o.team]+' needs one roster addition':''
+    return `<span class="tag ${['Missed','Conditional','Met'][o.tier]}">${label}${refill}</span>`
   }
   function card(o,index){
     const {sides,picks}=o.state
@@ -128,7 +129,7 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
           <p>Outgoing ≈${cash(o.salary[i])} · incoming ≈${cash(o.salary[1-i])}. Including rounding${o.bonuses[1-i]?" and a trade bonus allowance":""}, test ${cash(o.salary[1-i]+o.bonuses[1-i]+buffer*sides[1-i].out.length)} against a ${cash(limit(sides[i].team,o.salary[i]-buffer*sides[i].out.length))} limit.</p>
           <p>${market[sides[i].team].note}</p></div>`).join('')}</div>
         <p class="sp">${needs.length?teams[to]+' add '+needs.map(pos=>roleNames[pos]).join(' and ')+' depth where fewer than three regulars were playing 15 minutes.':'No clear shortage at the incoming position. The case rests on the stated goals.'}
-        ${o.refill?'The partner would fall to 13 standard contracts and would need a roster addition.':''}
+        ${o.refill?'The partner would fall to 13 standard contracts and would need a roster addition. Its cost and impact are not modeled.':''}
         ${[selected,...incoming].some(p=>flags[p.key]==='DRSO')?'A declined rookie option affects future rights.':''}</p>
         <p>Check availability, guarantees, options, matching, aprons and consent separately. Listed years are a proxy for control.</p>
       </details>
@@ -214,7 +215,7 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
           players:sides[1].out.map(m=>pool[m.key].name).join(' + '),
           rights:pick?(pick.from?'':code+' also send · ')+pickLabel(pick):'',
           condition:pick?.protect?'Expires if protected · Test slot 15':pick?.kind==='Swap'?'Test slots 15 and 20 · No additional pick':'',
-          tag:offerTag(o,code),
+          tag:offerTag(o,code),youthGap:o.reports[0].terms.find(t=>t.name==='Young minutes'&&t.selected==='Missed')?.short,
           sides:o.reports.map((r,j)=>({name:teams[sides[j].team],goal:codes[sides[j].team]+' · '+sides[j].plan,delta:r.delta,label:sign(r.delta),reason:takeaway(r)}))}
       }),selected.name,stats)
     }
@@ -310,12 +311,12 @@ function spotlight(rows,active){
 function desk(rows,active){
   const list=rows.map(o=>`<button class="choose-bid" data-rank="${o.i}" aria-pressed="${o===active}">
     <span class="ordinal">${o.rank}</span><span><b>${safe(o.sides[1].name)}</b>
-    <small>${safe(o.players)}${o.rights?' · '+rights(o):''}</small></span>${o.tag}
+    <small>${safe(o.players)}${o.rights?' · '+rights(o):''}${o.youthGap?' · '+safe(o.sides[0].reason):''}</small></span>${o.tag}
   </button>`).join('')
   return `<div class="desk">${spotlight(rows,active)}
   <div class="browse"><div class="row"><h3>${mapOpen?'Trade map':'Ranked offers'}</h3>
   <button id="switch-view" aria-controls="alternatives">${mapOpen?'Ranked index':'View map'}</button></div>
-  <div id="alternatives">${mapOpen?plot(rows,active)+'<small>Numbers match the partner list. Use the arrows to reach overlapping points.</small>':'<p class="rank-note">Both goals hold first, then sensitive offers, then missed goals. Select a team to compare.</p>'+list}</div></div></div>`
+  <div id="alternatives">${mapOpen?plot(rows,active)+'<small>Numbers match the partner list. Use the arrows to reach overlapping points.</small>':'<p class="rank-note">Both goals hold first, then sensitive offers, then missed goals. Fewer missed categories rank higher. With no margin floor, Rebuild favors the smaller youth-only gap within each partner. Across partners it breaks ties by your margin.</p>'+list}</div></div></div>`
 }
 function inspect(o){
   if(!document.getElementById(o.id))$('#moreBids')?.click()
