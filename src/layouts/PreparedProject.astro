@@ -25,6 +25,7 @@ for (const hash of page.styleHashes) Astro.csp?.insertStyleHash(hash);
     <Fragment set:html={page.head} />
     <link rel="stylesheet" href="/portfolio-shell.css" />
     {['shots', 'comparison'].includes(page.kind) && <link rel="stylesheet" href="/shot-court-viewport.css" />}
+    {page.slug !== 'nba-trade-lab' && <link rel="stylesheet" href="/study-focus.css" />}
   </head>
   <body class={page.bodyClass} data-project={page.kind}>
     <Fragment set:html={beforeHeader} />
@@ -32,5 +33,6 @@ for (const hash of page.styleHashes) Astro.csp?.insertStyleHash(hash);
     <Fragment set:html={rendered.replace('<main>', '<main id="main-content" tabindex="-1">')} />
     <Footer project={page.title} credit={page.kind === 'rally'} showProjectTitle={page.kind !== 'nfl'} />
     <Fragment set:html={afterFooter} />
+    {page.slug !== 'nba-trade-lab' && <script is:inline type="module" src="/study-focus.js"></script>}
   </body>
 </html>
