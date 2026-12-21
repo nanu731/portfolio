@@ -174,14 +174,14 @@ assert.ok(!ui.hidden&&nodes.get('assets').hidden)
 assert.match(ui.innerHTML,/Jayson Tatum/)
 console.log('All 436 team entries, 420 team/year/round views and Finder navigation verified')
 import {pickKey} from '../public/nba-finder.js'
-for(const right of ['1-2029-10-Second-0','1-2029-13-First-0','1-2031-6-Swap-0','1-2032-6-First-1']){
-  const run=searchOffers(pool,'Derrick_White',{partner:6,plan:'Contend',right})
+for(const right of ['1-2027-8-Second-0','1-2029-13-First-0','1-2031-6-Swap-0','1-2032-6-First-1']){
+  const run=searchOffers(pool,'Derrick_White',{partner:right.includes('Second')?8:6,plan:'Contend',right})
   assert.equal(run.offers.length,1)
   const state=run.offers[0].state
   assert.equal(pickKey(state.picks[0]),right)
   assert.deepEqual(evaluate(pool,state).reports,run.offers[0].reports)
 }
-for(const right of ['1-2032-16-First-0','1-2029-17-First-0','1-2032-6-First-14']){
+for(const right of ['1-2029-10-Second-0','1-2032-16-First-0','1-2029-17-First-0','1-2032-6-First-14']){
   assert.equal(searchOffers(pool,'Derrick_White',{partner:6,plan:'Contend',right}).offers.length,0)
 }
 

@@ -81,3 +81,4 @@ for(let a=0;a<30;a++)for(let b=0;b<30;b++){
   }
 }
 console.log('Distinct pick terms',rights.size,'directed swap scenarios',swaps.size)
+assert.equal(ledger[2029][2].HOU[0],'MEM')
