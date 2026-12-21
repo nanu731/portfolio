@@ -44,6 +44,7 @@ const covers = [
           <a data-cover={key} href={'#'+first}>{name}</a>
         ))}
       </nav>
+      <div class="cover-stage">
       {covers.map(({key,slug,first,link,description,data,drawing}) => (
         <div class="poster" data-sport={key} hidden={key!=='nba'}>
           <div>
@@ -61,6 +62,7 @@ const covers = [
           </svg>
         </div>
       ))}
+      </div>
     </div>
   </section>
   <ShotFeature>
