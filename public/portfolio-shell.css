@@ -152,3 +152,41 @@ body[data-project="rally"] .intro.wrap {
 /* Keep both ends of project navigation consistent. Chrome can abort the
    transition before the destination stylesheet loads. */
 @view-transition { navigation: none; }
+
+/* Let the study controls wrap as text grows independently of viewport width. */
+body[data-project="twins"] .player-actions,
+body[data-project="moneyball"] .mb-examples { flex-wrap: wrap; }
+body[data-project="twins"] .player-actions button,
+body[data-project="moneyball"] .mb-examples button,
+body[data-project="rally"] .ta-jump,
+body[data-project="rally"] .rally-copy,
+body[data-project="shots"] .compare-action {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body[data-project="shots"] .compare-action { flex-wrap: wrap; }
+body[data-project="twins"] .stats-scroll { overflow-x: auto; }
+body[data-project="twins"] .stats-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+body[data-project="rally"] .intro.wrap { flex-wrap: wrap; }
+body[data-project="rally"] .ta-section { container-type: inline-size; }
+@container (width < 36rem) {
+  body[data-project="rally"] .rally-play { grid-template-columns: minmax(0, 1fr); }
+  body[data-project="rally"] .rally-court { max-width: min(100%, 21rem); }
+}
+body[data-project="draft"] .target { container-type: inline-size; }
+@container (width < 10rem) {
+  body[data-project="draft"] .target dl { grid-template-columns: minmax(0, 1fr); }
+}
+body[data-project="tennis"] .tennis-explorer { container-type: inline-size; }
+@container (width < 22rem) {
+  .tennis-explorer .scale { margin-inline: 0; }
+  .tennis-explorer .bar-line > span:first-child { white-space: normal; }
+  .tennis-explorer .reach-row, .tennis-explorer .bar-line {
+    grid-template-columns: minmax(0, 1fr) auto;
+    overflow-wrap: anywhere;
+  }
+  .tennis-explorer :is(.reach-row,.bar-line) > :nth-child(2) { grid-area: 2 / 1 / 3 / -1; }
+  .tennis-explorer .reach-row .counts { grid-column: 1 / -1; }
+}

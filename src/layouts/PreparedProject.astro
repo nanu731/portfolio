@@ -8,6 +8,10 @@ const { page } = Astro.props;
 const parts = page.body.match(/^([\s\S]*?)<header\b[^>]*>[\s\S]*?<\/header>([\s\S]*?)<footer\b[^>]*>[\s\S]*?<\/footer>([\s\S]*)$/);
 if (!parts) throw new Error(`Unrecognized project shell: ${page.slug}`);
 const [, beforeHeader, content, afterFooter] = parts;
+// Keep the comparison key stationary while the wide table scrolls.
+const study = page.kind === 'twins'
+  ? content.replace(/<table class="stats-table">[\s\S]*?<\/table>/, '<div class="stats-scroll" role="region" aria-label="Player statistics" tabindex="0">$&</div>')
+  : content;
 for (const hash of page.scriptHashes) Astro.csp?.insertScriptHash(hash);
 for (const hash of page.styleHashes) Astro.csp?.insertStyleHash(hash);
 ---
@@ -20,8 +24,8 @@ for (const hash of page.styleHashes) Astro.csp?.insertStyleHash(hash);
   </head>
   <body class={page.bodyClass} data-project={page.kind}>
     <Fragment set:html={beforeHeader} />
-    <Header />
-    <Fragment set:html={content.replace('<main>', '<main id="main-content" tabindex="-1">')} />
+    <Header compact />
+    <Fragment set:html={study.replace('<main>', '<main id="main-content" tabindex="-1">')} />
     <Footer project={page.title} credit={page.kind === 'rally'} showProjectTitle={page.kind !== 'nfl'} />
     <Fragment set:html={afterFooter} />
   </body>

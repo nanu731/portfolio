@@ -1,9 +1,11 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { getPreparedProject } from '../lib/prepared-projects';
 import GamePredictorLink from './GamePredictorLink.astro';
 
 interface Props { projects: CollectionEntry<'projects'>[]; home?: boolean }
 const { projects, home } = Astro.props;
+const comparison = getPreparedProject('nba-player-comparison');
 const Heading = home ? 'h2' : 'h1';
 // Keep the published order of the other projects between these two studies.
 const priority = (id: string) => id === 'nba-statistical-twins' ? -1 : id === 'nba-draft-success' ? 1 : 0;
@@ -17,17 +19,26 @@ const sports = [
 <div class="heading">
 	<Heading id={home ? 'home-projects' : undefined} tabindex="-1">Projects</Heading>
 	{sports.length > 1 && (
-		<nav aria-label="Jump to a sport">
+		<nav aria-label="Jump to a sport" data-jumps>
 			{sports.map(({ prefix, name }) => (
 				<a href={`#${ordered.find(project => project.id.startsWith(prefix))!.id}`}>{name}</a>
 			))}
 		</nav>
 	)}
 </div>
-{projects.length ? (
+{projects.length ? (<>
+	<div role="group" aria-label="Filter projects by sport" hidden data-filters>
+		<button type="button" aria-pressed="true" data-prefix="">All {ordered.length}</button>
+		{sports.map(({ prefix, name }) => (
+			<button type="button" aria-pressed="false" data-prefix={prefix.slice(0, -1)}>
+				{name} {ordered.filter(project => project.id.startsWith(prefix)).length}
+			</button>
+		))}
+		<span role="status" class="filter-count"></span>
+	</div>
 	<ul>
 		{ordered.map(({ id, data }) => (
-			<li>
+			<li data-study={id}>
 				<a id={id} class="entry" href={`/projects/${id}/`}>
 					<span class="name">{data.title}{data.draft && ' · draft'}</span>
 					<span class="question">{data.question}</span>
@@ -36,19 +47,67 @@ const sports = [
 						<path d="M2 12h19m-7-7 7 7-7 7" stroke="currentColor" stroke-width="1.7" fill="none"/>
 					</svg>
 				</a>
+				{id === 'nba-shot-selection-analytics' && comparison && (
+					<a class="related" href="/projects/nba-player-comparison/">{comparison.title} →</a>
+				)}
 			</li>
 		))}
 	</ul>
-) : <p class="label">Nothing here yet.</p>}
+</>) : <p class="label">Nothing here yet.</p>}
+<p class="label tools">Other tools</p>
 <div class="predictor-links">
 	<GamePredictorLink />
 	<GamePredictorLink label="MLB Game Predictor" href="https://mlbpredictions.happybuddha1008.workers.dev/" />
 </div>
 
+<script>
+	const filters = document.querySelector<HTMLElement>('[data-filters]');
+	const jumps = document.querySelector<HTMLElement>('[data-jumps]');
+	if (filters && jumps) {
+		const buttons = filters.querySelectorAll<HTMLButtonElement>('button');
+		const rows = document.querySelectorAll<HTMLElement>('[data-study]');
+		const status = filters.querySelector('[role="status"]')!;
+		function applySport() {
+			const prefix = new URL(location.href).searchParams.get('sport') || '';
+			const match = Array.from(buttons).find(b => b.dataset.prefix === prefix) ?? buttons[0];
+			for (const b of buttons) b.setAttribute('aria-pressed', String(b === match));
+			let count = 0;
+			const sport = match.dataset.prefix;
+			for (const row of rows) {
+				row.hidden = !!sport && !row.dataset.study!.startsWith(sport + '-');
+				if (!row.hidden) count++;
+			}
+			status.textContent = count + (count === 1 ? ' project shown' : ' projects shown');
+		}
+		for (const button of buttons) button.addEventListener('click', () => {
+			const url = new URL(location.href);
+			const prefix = button.dataset.prefix;
+			if (prefix) url.searchParams.set('sport', prefix);
+			else url.searchParams.delete('sport');
+			if (url.href !== location.href) history.pushState(null, '', url);
+			applySport();
+		});
+		window.addEventListener('popstate', applySport);
+		jumps.hidden = true;
+		filters.hidden = false;
+		applySport();
+	}
+</script>
+
 <style>
+	.tools { margin: var(--space-l) 0 0; }
+	[data-filters]:not([hidden]) { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin-bottom: var(--space-s); }
+	[data-filters] button { padding-inline: var(--space-s); min-height: 44px; border: var(--rule-thin) solid var(--green); background: transparent; color: var(--green); font: 500 .9375rem/1.4 var(--font-numeric); cursor: pointer; }
+	[data-filters] button[aria-pressed="true"] { background: var(--green); color: var(--cream); font-weight: 600; text-decoration: underline; text-underline-offset: var(--space-3xs); }
+	[data-filters] button:hover { text-decoration: underline; }
+	[data-filters] button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+	.filter-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+	.related { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: var(--space-xs); font-weight: 600; }
+	.entry:has(+ .related) { padding-bottom: 0; }
+
 	.heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-m); justify-content: space-between; margin-bottom: var(--space-s); }
 	.heading :is(h1,h2) { margin: 0; scroll-margin-top: var(--space-m); }
-	nav { display: flex; flex-wrap: wrap; gap: var(--space-s); }
+	nav:not([hidden]) { display: flex; flex-wrap: wrap; gap: var(--space-s); }
 	nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1rem; }
 	ul { container-type: inline-size; list-style: none; margin: 0; padding: 0; border-top: var(--rule) solid var(--green); }
 	li { border-bottom: var(--rule-thin) solid color-mix(in srgb, var(--green) 35%, transparent); }

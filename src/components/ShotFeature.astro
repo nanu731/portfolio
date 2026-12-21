@@ -40,27 +40,28 @@ const shotDescription = [
 ---
 <section class="feature" aria-labelledby="featured-question">
 	<div class="story">
+		<div class="byline"><a href="/about/">Narayan Lekhi</a><span>NBA shot selection</span></div>
 		<h1 id="featured-question">{project.data.question}</h1>
 		<p>
 			The model estimates <strong>{Math.round(gain.mean)} extra points</strong> in {season} if {player.player_name} shifts 25% of his {player.observed_attempts} shots.
 			The middle 90% of estimates span {Math.round(gain.lower_90)}–{Math.round(gain.upper_90)} points.
 		</p>
+		<p class="limits">The model holds shooting ability fixed and leaves out defensive reactions.</p>
 		<div class="actions">
-			<a class="study" href={`/projects/${project.id}/`}>
+			<a class="study" href={`/projects/${project.id}/#std-explorer`}>
 				Explore shots
 				<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19m-7-7 7 7-7 7"/></svg>
 			</a>
-			<a href="#home-projects">All projects
+			<a href="/#home-projects">All projects
 				<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v19m-7-7 7 7 7-7"/></svg>
 			</a>
 		</div>
 		<details>
 			<summary>How to check the estimate</summary>
 			<p>Open Explore shots. Keep {player.player_name} and {season}, then move the slider from 0% to 25%.</p>
-			<p>The model holds shooting ability fixed and leaves out defensive reactions. The court here shows the original shots.</p>
 		</details>
 	</div>
-	<figure>
+	<figure id="recorded-shots">
 		<figcaption>
 			<strong>{player.player_name}</strong>
 			<span>{season} · Recorded shots</span>
@@ -92,6 +93,7 @@ const shotDescription = [
 				{missed.length} misses
 			</label>
 		</fieldset>
+		<p class="observed">Within five feet of the basket, {player.player_name} made <strong>{closeMakes} of {closeMakes + closeMisses}</strong> shots. Marks can overlap.</p>
 	</figure>
 </section>
 
@@ -102,6 +104,10 @@ const shotDescription = [
 		align-items: center;
 		padding-block: var(--space-l);
 	}
+	.byline { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3xs) var(--space-s); margin-bottom: var(--space-s); font: 500 .875rem/1.4 var(--font-numeric); }
+	.byline span { text-transform: uppercase; letter-spacing: .05em; }
+	.story .limits, figure .observed { font-size: 1rem; margin-top: var(--space-xs); }
+	figure .observed { font-variant-numeric: tabular-nums; }
 	.story, figure { min-width: 0; }
 	#featured-question {
 		font-size: clamp(2rem, 5.4vw, 3.25rem);
