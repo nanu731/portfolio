@@ -28,9 +28,9 @@
       "pageSha256": "8094be20fb8856bcf633a944bc9f5ab9060e376d5cb152996d358e72d60dd0fa"
     },
     {
-      "slug": "tennis-point-phases",
-      "sourceSha256": "145e372ae61cd7251f2366997723c0f170d2d09df103e9c80078b292f9dfae8a",
-      "pageSha256": "5cb209a42b842a6042f9d9ce35cb950c6631eb215ede66251801dddc0c637659"
+      "slug": "tennis-shots-and-errors",
+      "sourceSha256": "1ed649dc1275fb16ad35173f953939d66c33310461297bbdd932b8aa9a21ec5d",
+      "pageSha256": "9f5bc44240280dd91ee9e6415313b66cf2d5a08deb54789df60f0945295367b3"
     },
     {
       "slug": "nba-player-comparison",
@@ -43,9 +43,9 @@
       "pageSha256": "29d9394bb16bf3cc08f152c6c9703844b2d1495cbf004810d80690eab845240e"
     },
     {
-      "slug": "tennis-shots-and-errors",
-      "sourceSha256": "1ed649dc1275fb16ad35173f953939d66c33310461297bbdd932b8aa9a21ec5d",
-      "pageSha256": "9f5bc44240280dd91ee9e6415313b66cf2d5a08deb54789df60f0945295367b3"
+      "slug": "tennis-point-phases",
+      "sourceSha256": "145e372ae61cd7251f2366997723c0f170d2d09df103e9c80078b292f9dfae8a",
+      "pageSha256": "5cb209a42b842a6042f9d9ce35cb950c6631eb215ede66251801dddc0c637659"
     }
   ],
   "assets": {
