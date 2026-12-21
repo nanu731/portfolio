@@ -1,3 +1,4 @@
+import {pickContext} from './nba-assets.js'
 import {finderPool,blocked} from './nba-finder.js'
 import {mountFinder} from './nba-finder-ui.js'
 import {tradeRosters} from './nba-market.js'
@@ -95,7 +96,7 @@ function draftCard(p,j,result){
   ${first?select(id+'protect','Protection',Array.from({length:30},(_,n)=>n).filter(n=>n<12||n>15).map(n=>[n,n?'Top '+n:'None']),p.protect):''}
   ${first&&p.protect?select(id+'fall','If protected',[['Expire','Expires'],['Roll','Next year first'],['Seconds','Two seconds']],p.fall):''}
   ${first&&p.protect&&p.fall==='Seconds'?num(id+'secondA','First fallback year',p.secondA,p.year,2033)+num(id+'secondB','Second fallback year',p.secondB,p.year,2033):''}
-  </div>${linked('p'+j,p)}
+  </div>${pickContext(p,state.sides[p.from].team)}${linked('p'+j,p)}
   ${result?`<div class="metric"><b>${result.text}</b>${swap?`<small>${short(state.sides[1-p.from])} #${p.other} → #${Math.min(p.slot,p.other)} · ${short(state.sides[p.from])} #${p.slot} → #${Math.max(p.slot,p.other)}</small>`:''}<small>${result.alt}</small></div>`:''}</div>`
 }
 function scenarioDetail(r){
