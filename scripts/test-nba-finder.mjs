@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {rosters} from '../public/nba-rosters.js'
 import {players} from '../public/nba-forecast.js'
 import {ages} from '../public/nba-ages.js'
-import {catalog,evaluate} from '../public/nba-negotiation.js'
+import {catalog,evaluate,move,side} from '../public/nba-negotiation.js'
 import {contracts,flags,tradeRosters,market,former,slots,revisions} from '../public/nba-market.js'
 import {searchOffers,blocked,limit,fits,finderPool} from '../public/nba-finder.js'
 const pool=finderPool(catalog({rosters:tradeRosters(rosters),players,ages}))
@@ -175,7 +175,7 @@ nodes.get('assets').onclick({target:{dataset:{player:'Jayson_Tatum'}}})
 assert.ok(!ui.hidden&&nodes.get('assets').hidden)
 assert.match(ui.innerHTML,/Jayson Tatum/)
 console.log('All 436 team entries, 420 team/year/round views and Finder navigation verified')
-import {pickKey} from '../public/nba-finder.js'
+import {pickKey,packageHolds} from '../public/nba-finder.js'
 for(const right of ['1-2027-8-Second-0','1-2029-13-First-0','1-2031-6-Swap-0','1-2032-6-First-1']){
   const run=searchOffers(pool,'Derrick_White',{partner:right.includes('Second')?8:6,plan:'Contend',right})
   assert.equal(run.offers.length,1)
@@ -191,3 +191,32 @@ assert.equal(searchOffers(pool,'Derrick_White',{right:1}).offers.length,0)
 assert.equal(contracts.Victor_Wembanyama[2],6)
 assert.equal(contracts.Jaylon_Tyson[1],2)
 assert.ok(blocked(pool.Jevon_Carter)&&blocked(pool.Jordan_McLaughlin))
+
+// The builder may score a hypothetical package but must keep its holds visible.
+const pair=(a,b)=>({sides:[a,b].map(p=>({...side(p.team),out:[move(p)]})),picks:[]})
+const fox=pool["De'Aaron_Fox"]
+const current=pair(pool.Jayson_Tatum,fox)
+const pin=structuredClone(current)
+const holds=st=>packageHolds(pool,st).join(' ')
+assert.equal(holds(pin),'')
+current.sides[0].out=[move(pool.Sam_Hauser)]
+assert.match(holds(current),/BOS exceeds/)
+assert.equal(holds(pin),'')
+for(const key of ['Ajay_Mitchell','Ariel_Hukporti','Goga_Bitadze','Gary_Trent_Jr.']){
+  const scenario=pair(pool[key],fox)
+  assert.match(holds(scenario),/out for the season|barred/)
+  scenario.sides[0].out[0].available=0
+  assert.equal(evaluate(pool,scenario).reports[0].rows[0].before,0)
+}
+const terms={from:0,origin:1,year:2031,kind:'First',protect:10,slot:10,fall:'Roll'}
+current.sides=structuredClone(pin.sides)
+current.picks=[terms]
+assert.match(holds(current),/Selected fallback · BOS 2032 First · Frozen/)
+terms.slot=11
+assert.match(holds(current),/Possible fallback · BOS 2032 First · Frozen/)
+Object.assign(terms,{fall:'Seconds',secondA:2031,secondB:2032})
+assert.match(holds(current),/Possible fallback · BOS 2031 Second/)
+assert.doesNotMatch(holds(current),/2032 Second/)
+terms.fall='Expire'
+assert.equal(holds(current),'')
+assert.deepEqual(pin,pair(pool.Jayson_Tatum,fox))

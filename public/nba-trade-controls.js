@@ -1,5 +1,5 @@
 import {pickContext} from './nba-assets.js'
-import {finderPool,blocked,fits} from './nba-finder.js'
+import {finderPool,blocked,fits,packageHolds} from './nba-finder.js'
 import {mountFinder} from './nba-finder-ui.js'
 import {codes} from './nba-draft-ledger.js'
 import {tradeRosters,contracts,kicker,former} from './nba-market.js'
@@ -36,6 +36,7 @@ function playerCard(m,i,j){
   const p=pool[m.key],id='m'+i+'-'+j
   return `<div class="item"><div class="row"><div><b>${p.name}</b><small>${p.pos} ${p.tag} · Age ${p.age} · ${hint(p)}</small></div>
   <div class="actions">${button('shop'+i+'-'+j,'Find Offers','', 'for '+p.name)}${button('replace'+i+'-'+j,'Change','',p.name)}${button('remove'+i+'-'+j,'Remove','flat',p.name)}</div></div>
+  ${p.unavailable&&m.available>0?button('absent'+i+'-'+j,'Test 0% availability','flat',p.name):''}
   <label class="actions tight"><input type="checkbox" id="${id}-linked" aria-label="Link player ${p.name}" ${m.linked?'checked':''}>Link player to a follow-up</label>
   <details id="role${i}-${j}" class="tight"><summary aria-label="Edit ${p.name} minutes, availability and control, ${m.keep} to ${m.get} minutes, ${m.available}% available, ${m.years?m.years+' seasons':'control unknown'}">${m.keep} → ${m.get} min · ${m.available}% available · ${m.years?m.years+' yr':'Control unknown'}${m.linked?' · Linked':''}</summary>
   <div class="fields">${num(id+'-keep','If kept · min',m.keep,0,48,.5)}${num(id+'-get','If traded · min',m.get,0,48,.5)}${num(id+'-available','Available %',m.available,0,100)}${num(id+'-years','Control · seasons',m.years,1,6)}</div>
@@ -103,22 +104,35 @@ function draftCard(p,j,result){
 function scenarioDetail(r){
   return r.terms.filter(t=>t.status!=='Met').map(t=>`<small>${t.name} minimum ${fmt(t.goal)} · <span class="range">${t.value==null?'Unknown':t.low===t.high?fmt(t.value):fmt(t.low)+' to '+fmt(t.high)}</span></small>`).join('')
 }
+function evidence(st,out){
+  if(!out.reports)return ''
+  const holds=packageHolds(pool,st)
+  const thin=st.sides.flatMap(s=>s.out.map(m=>pool[m.key])).filter(p=>p.min<100)
+  const sensitive=out.reports.flatMap((r,i)=>Math.min(r.low,...r.baseSpan)<-1e-9&&Math.max(r.high,...r.baseSpan)>1e-9?[codes[st.sides[i].team]]:[])
+  const notes=[
+    holds.length?'On hold · Scores and goals are hypothetical. '+holds.join(' '):'',
+    thin.length?'Thin sample · '+thin.map(p=>p.name+' ('+p.min+' current minutes)').join(', ')+'.':'',
+    sensitive.length?sensitive.join(' and ')+' can switch between gain and loss with different rotations or without the early team update.':''
+  ].filter(Boolean)
+  return notes.length?'<p class="notice">'+esc(notes.join(' '))+'</p>':''
+}
 function summaryRow(st,out,current){
   return st.sides.map((s,i)=>{
     const r=out.reports?.[i]
     const live=current?.reports?.[state.sides.findIndex(x=>x.team===s.team)]
-    return `<div><b>${short(s)} ${r?sign(r.delta)+' · '+labelGoal(r,s):'—'}</b>${current?`<p>${r&&live?'Current vs pin '+sign(live.delta-r.delta)+' pts/game':'No same-team comparison'}</p><small>Net firsts ${sign(r.rights.now)} → ${sign(live?.rights.now)} · Swap slots ${sign(r.rights.up)} → ${sign(live?.rights.up)}</small>`:''}<small>${s.plan} · Sends ${names(s)}${st.picks.filter(p=>p.from===i).map(p=>' · '+p.year+' '+p.kind+(p.kind==='First'&&p.protect?' top '+p.protect:'')).join('')}</small></div>`
+    return `<div><b>${short(s)} ${r?sign(r.delta)+' · '+labelGoal(r,s):'—'}</b>${current?`<p>${r&&live?'Current vs pin '+sign(live.delta-r.delta)+' pts/game':'No same-team comparison'}</p><small>Net firsts ${sign(r.rights.now)} → ${sign(live?.rights.now)} · Swap slots ${sign(r.rights.up)} → ${sign(live?.rights.up)}</small>`:''}<small>${s.plan} · Sends ${names(s)}${st.picks.filter(p=>p.from===i).map(p=>' · '+codes[p.origin]+' '+p.year+' '+p.kind+(p.kind==='Second'?'':' #'+p.slot)+(p.kind==='Swap'?' vs #'+p.other:p.kind==='First'&&p.protect?' top '+p.protect+' → '+(p.fall==='Seconds'?p.secondA+' + '+p.secondB+' seconds':p.fall):'')).join('')}</small></div>`
   }).join('')
 }
 function render(message='',target){
   const old=document.activeElement,focus=target||old?.id,summary=old?.tagName==='SUMMARY'?old.parentElement.id:null
   const opens=[...document.querySelectorAll('#app details[open]')].map(el=>el.id)
-  const out=evaluate(pool,state),fail=evaluate(pool,state,true)
+  const out=evaluate(pool,state),fail=evaluate(pool,state,true),saved=pinned&&evaluate(pool,pinned)
   const extended=state.prerequisite||state.sides.some(s=>s.signing||s.out.some(m=>m.linked))||state.picks.some(p=>p.linked)
   $('app').innerHTML=`${out.reason?'<section class="notice" role="alert">'+esc(out.reason)+'</section>':''}
   <a class="skip" href="#${state.sides[0].out.length?'replace0-0':'add0'}">Skip to player choices</a>
   <nav class="strip" aria-label="Jump to offer details">${state.sides.map((s,i)=>{const r=out.reports?.[i];return `<a href="#side${i}"><span>${short(s)} ${r?sign(r.delta):'—'}</span> ${r?badge(r,s):''}</a>`}).join('')}${pinned?'<a href="#comparison">Pin ↑</a>':''}<a href="#draftRights">Draft rights ↓</a></nav>
-  ${pinned?`<section id="comparison"><div class="row"><h3>Pinned offer</h3><div class="actions">${button('restore','Restore')}${button('unpin','Unpin')}</div></div><div class="grid">${summaryRow(pinned,evaluate(pool,pinned),out)}</div></section>`:''}
+  ${evidence(state,out)}
+  ${pinned?`<section id="comparison"><div class="row"><h3>Pinned offer</h3><div class="actions">${button('restore','Restore')}${button('unpin','Unpin')}</div></div>${evidence(pinned,saved)}<div class="grid">${summaryRow(pinned,saved,out)}</div></section>`:''}
   ${out.reports&&state.sides.every(s=>s.margin!=null)&&!['net','base'].some(k=>out.reports.every((r,i)=>(k==='net'?r.joint??r.high:r.jointBase??Math.max(...r.baseSpan))>=state.sides[i].margin-1e-9))?'<p class="notice">Neither version of the model clears both teams’ margin minimums together. Try different workloads or terms.</p>':''}
   <div class="grid">${state.sides.map((s,i)=>panel(s,i,out.reports?.[i],out)).join('')}</div>
   <section class="sp" id="draftRights"><div class="row"><h2>Draft rights</h2>${button('pick','+ Add pick or swap')}</div>
@@ -195,7 +209,7 @@ function browse(){
   const [i,j]=editing,s=state.sides[i]
   const list=Object.values(pool).filter(p=>p.team===s.team&&!s.out.some((m,n)=>n!==j&&m.key===p.key)&&normalize(p.name).includes(normalize($('search').value.trim())))
   $('count').textContent=list.length===1?'1 player · Press Enter to select':list.length?list.length+' players · Age and current minutes':'No matches. Try another name.'
-  $('list').innerHTML=list.map(p=>`<button data-key="${esc(p.key)}">${p.name} ${s.out[j]?.key===p.key?' · Selected':''}<small>${p.pos} ${p.tag} · Age ${p.age} · ${hint(p)}</small></button>`).join('')
+  $('list').innerHTML=list.map(p=>`<button data-key="${esc(p.key)}">${p.name} ${s.out[j]?.key===p.key?' · Selected':''}<small>${p.pos} ${p.tag} · Age ${p.age} · ${blocked(p)||hint(p)}</small></button>`).join('')
 }
 // Keep the identity above the focused button visible below the sticky summary.
 $('app').addEventListener('focusin',e=>{
@@ -225,6 +239,10 @@ $('list').onclick=e=>{
 }
 $('app').onclick=e=>{
   const id=e.target.id
+  if(id?.startsWith('absent')){
+    const [i,j]=id.slice(6).split('-').map(Number)
+    return change(()=>state.sides[i].out[j].available=0,'Testing zero availability','replace'+i+'-'+j)
+  }
   if(id?.startsWith('shop')){
     const [i,j]=id.slice(4).split('-').map(Number),s=state.sides[i]
     return find(pool[s.out[j].key],s.plan)
@@ -387,7 +405,7 @@ function start(){
     })
     $('outcome').innerHTML=issue?`<div class="held"><b>Swap on hold</b><p>${issue}</p></div>`:
       `<div class="score">${result.reports.map((r,i)=>`<div>${codes[pair[i].team]} <b>${sign(r.delta)}</b></div>`).join('')}</div>
-      <p>Modeled margin change · pts/game</p><p>Salary check passed · Approval unknown</p>`
+      <p>Modeled margin change · pts/game</p><p>Salary check passed · Approval unknown</p>${evidence(scenario(),result)}`
     $('extend').disabled=!!issue
     $('rewind').disabled=!undo.length
   }
