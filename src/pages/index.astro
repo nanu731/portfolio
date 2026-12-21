@@ -23,9 +23,9 @@ const covers = [
     drawing: '<path d="M-195 0Q0-215 195 0Q0 215-195 0Z"/><path d="M-124-64Q-90 0-124 64M124-64Q90 0 124 64M-194 0H194M-64-20V20M-43-20V20M-22-20V20M0-20V20M22-20V20M43-20V20M64-20V20"/>',
   },
   {
-    key: 'tennis', name: 'Tennis', link: 'Both tennis studies', slug: 'tennis-point-phases',
-    first: 'tennis-point-phases',
-    description: 'Tennis Abstract’s Match Charting Project records how points end. Compare the serve, return and later stages.',
+    key: 'tennis', name: 'Tennis', link: 'Both tennis studies', slug: 'tennis-shots-and-errors',
+    first: 'tennis-shots-and-errors',
+    description: 'Follow a rally from serve to finish. Compare how many shots players hit before a winner or an unforced error.',
     drawing: '<circle r="137"/><path d="M-126-54C-25-6 25-6 126-54M-126 54C-25 6 25 6 126 54"/>',
   },
 ].map(cover => ({...cover, data: projects.find(project=>project.id===cover.slug)!.data}));

@@ -21,8 +21,8 @@ under **Try it in 5–10 minutes**. The NBA shot study also has a two-player vie
 | [Two-player comparison](https://www.nslanalytics.com/projects/nba-player-comparison/) | Apply the same season and shift to two players. | [Shot analysis](https://github.com/nanu731/nba-shot-analytics) |
 | [NBA Trade Lab](https://www.nslanalytics.com/projects/nba-trade-lab/) | Pin an offer, swap a player and check both teams’ goals. | [Forecast](scripts/forecast-trade-lab.py) |
 | [NFL quarterbacks](https://www.nslanalytics.com/projects/nfl-qbs-re-evaluated/) | Compare season statistics with expert assessments. | [QB analysis](https://github.com/nanu731/nfl-qb-eval) |
+| [Rally Tracker](https://www.nslanalytics.com/projects/tennis-shots-and-errors/) | Trace a rally and see how counting the final miss changes the averages. | [Data scripts](public/projects/tennis-shots-and-errors/scripts/) |
 | [Tennis point stages](https://www.nslanalytics.com/projects/tennis-point-phases/) | Compare how points end on serve and return. | [Chart calculations](src/lib/tennis-profile-renderer.mjs) |
-| [Tennis shots and errors](https://www.nslanalytics.com/projects/tennis-shots-and-errors/) | Trace a rally and see how counting the final miss changes the averages. | [Data scripts](public/projects/tennis-shots-and-errors/scripts/) |
 | [NBA draft success](https://www.nslanalytics.com/projects/nba-draft-success/) | Compare the median for a draft pick with the model’s estimate. | [Page data](src/prepared-projects/nba-draft-success.json) · Analysis repo is private. |
 
 For the NBA explorer, choose a player and season, then move the slider. It starts
