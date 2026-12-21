@@ -1,7 +1,7 @@
 ---
 title: NBA Shot Selection Analytics
-description: See how changing shot locations could affect a player's estimated points across five NBA seasons.
-question: How many more points could an NBA player score by shifting shots toward their strongest areas?
+description: See how changing shot locations could affect a player's estimated points per game across five NBA seasons.
+question: How many more points per game could an NBA player score by shifting shots toward their strongest areas?
 dataset: Recorded NBA field-goal attempts in five separate regular seasons
 method: Estimate shooting chances by location, then test a limited change in shot mix
 seasons: 2021-22 through 2025-26
@@ -77,9 +77,9 @@ A shot's made-or-missed result does not decide whether it moves.
 Your slider setting is the most the model may move: 25% means up to 25 of every 100 attempts, with less movement if source shots or receiving space run out.
 The moved count can include part of a shot because the calculation uses attempt shares.
 
-<h3 id="definition-season-gain" tabIndex={-1} data-reference-target>Extra Points in the Selected Season</h3>
+<h3 id="definition-season-gain" tabIndex={-1} data-reference-target>Extra Points per Game</h3>
 
-The estimated difference in points over the selected season's included attempts: LeBron's 2025–26 example at 25% shows +157 points across 919 shots.
+LeBron’s 2025–26 example at 25% adds an estimated 2.61 points per game across 919 shots in 60 games.
 This compares modeled shot mixes without adding points to his official total or forecasting next season.
 
 <h3 id="definition-per-100" tabIndex={-1} data-reference-target>Extra Points per 100 Shots</h3>
@@ -94,7 +94,7 @@ It reports the median of the model's scores and does not rank players or rate th
 
 <h3 id="definition-range" tabIndex={-1} data-reference-target>Estimated Range (90%)</h3>
 
-The middle 90% of the model's estimates, such as 129 to 183 points around LeBron's +157-point example; a wider range means more uncertainty within the model.
+The middle 90% of the model's estimates, such as 2.16 to 3.04 points per game around LeBron’s +2.61 estimate; a wider range means more uncertainty within the model.
 It does not cover all real-game uncertainty or promise that future results will fall inside it.
 
 <h3 id="definition-one-area" tabIndex={-1} data-reference-target>Estimate from One Area</h3>
@@ -186,7 +186,7 @@ The same slider setting gives the same markers. Higher settings retain the shots
 
 The calculation freezes the movement plan before testing it across 4,000 possible shooting-ability estimates from the fitted model.
 It uses the same possible abilities for both the past and changed shot mixes in each comparison.
-This gives estimated differences in points over the season's included shots and per 100 attempts.
+This gives estimated differences in points per game and per 100 attempts.
 
 The extra-points numbers are averages across those 4,000 comparisons.
 The score uses the middle of the 4,000 scores, after limiting each score to 0–100.
@@ -229,7 +229,7 @@ The calculation uses the same make probabilities for the historical and relocate
 <div class="nba-variable-row"><dt><span class="nba-variable-symbol">w<sub>c</sub>, w′<sub>c</sub>(s)</span><span class="nba-variable-leader" aria-hidden="true"></span></dt><dd>Historical and relocated shares of all included shots in cell c; the prime (′) marks the changed distribution at request s.</dd></div>
 <div class="nba-variable-row"><dt><span class="nba-variable-symbol">E<sub>c</sub>, EPPS</span><span class="nba-variable-leader" aria-hidden="true"></span></dt><dd>Expected points per shot in a cell, and the abbreviation for expected points per shot.</dd></div>
 <div class="nba-variable-row"><dt><span class="nba-variable-symbol">current, relocated</span><span class="nba-variable-leader" aria-hidden="true"></span></dt><dd>Subscript labels for the historical and feasible changed shot mixes.</dd></div>
-<div class="nba-variable-row"><dt><span class="nba-variable-symbol">Season gain, Gain per 100</span><span class="nba-variable-leader" aria-hidden="true"></span></dt><dd>Extra points over A season attempts or over 100 attempts at request s.</dd></div>
+<div class="nba-variable-row"><dt><span class="nba-variable-symbol">Gain per game, Gain per 100</span><span class="nba-variable-leader" aria-hidden="true"></span></dt><dd>A counts included shots. G counts regular-season games played, including games without a shot.</dd></div>
 <div class="nba-variable-row"><dt><span class="nba-variable-symbol">Score</span><span class="nba-variable-leader" aria-hidden="true"></span></dt><dd>One simulation's comparison of current and feasible 25% expected points per shot, before the 0–100 limit.</dd></div>
 <div class="nba-variable-row"><dt><span class="nba-variable-symbol">Σ<sub>c</sub></span><span class="nba-variable-leader" aria-hidden="true"></span></dt><dd>Add across court cells; a subscript c identifies the cell.</dd></div>
 <div class="nba-variable-row"><dt><span class="nba-variable-symbol">Q<sub>0.05</sub>, Q<sub>0.95</sub></span><span class="nba-variable-leader" aria-hidden="true"></span></dt><dd>The fifth and ninety-fifth percentiles of the 4,000 calculated gains or limited scores.</dd></div>
@@ -259,9 +259,9 @@ The calculation uses the same make probabilities for the historical and relocate
 </div>
 
 <div class="nba-formula-block">
-<h3 id="formula-season-gain" tabIndex={-1} data-reference-target>4. Extra points in the selected season</h3>
-<p class="nba-equation" role="math" aria-label="Season gain at s equals included season attempts times the difference between relocated and current expected points per shot."><span aria-hidden="true">Season gain(s) = A × [<span class="nba-term">EPPS<sub>relocated</sub>(s)</span> − <span class="nba-term">EPPS<sub>current</sub></span>]</span></p>
-<p>Apply the difference per shot to the player's included season attempts.</p>
+<h3 id="formula-season-gain" tabIndex={-1} data-reference-target>4. Extra points per game</h3>
+<p class="nba-equation" role="math" aria-label="Gain per game at s equals included attempts divided by games played times the difference between relocated and current expected points per shot."><span aria-hidden="true">Gain per game(s) = (A / G) × [<span class="nba-term">EPPS<sub>relocated</sub>(s)</span> − <span class="nba-term">EPPS<sub>current</sub></span>]</span></p>
+<p>Multiply the gain per shot by included attempts per game.</p>
 </div>
 
 <div class="nba-formula-block">

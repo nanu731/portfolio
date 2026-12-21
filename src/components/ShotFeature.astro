@@ -1,4 +1,5 @@
 ---
+import { gamesPlayed } from '../lib/shot-games';
 import { readFileSync } from 'node:fs';
 
 const file = 'public/data/spatial-shot-selection/v4/seasons/2025-26/players/2544.json';
@@ -31,10 +32,13 @@ type Scenario = {
   actual_relocated_share: number;
   season_gain: {mean: number; lower_90: number; upper_90: number};
 };
+const games = gamesPlayed(player);
+const perGame = (points: number) => (points / games).toFixed(2);
 const gains = (player.sliders as Scenario[]).map(({actual_relocated_share,season_gain}) => ({
-  share:Math.round(actual_relocated_share*100), mean:Math.round(season_gain.mean),
-  low:Math.round(season_gain.lower_90), high:Math.round(season_gain.upper_90)
+  share:Math.round(actual_relocated_share*100), mean:perGame(season_gain.mean),
+  low:perGame(season_gain.lower_90), high:perGame(season_gain.upper_90)
 }));
+const plotY = (value: string) => 238 - Number(value) * 180 / Number(gains.at(-1)!.high);
 const initial = gains.find(g => g.share === 25)!;
 ---
 <section class="spread experiment" id="model" tabindex="-1">
@@ -49,24 +53,24 @@ const initial = gains.find(g => g.share === 25)!;
     </fieldset>
   </div>
   <div class="plot">
-    <div role="status" id="gain"><strong>{initial.mean}</strong> estimated extra points
-      <p>At 25% shifted · Middle 90%: <span class="year">{initial.low}–{initial.high} points</span></p>
+    <div role="status" id="gain"><strong>{initial.mean}</strong> estimated extra points per game
+      <p>At 25% shifted · Middle 90%: <span class="year">{initial.low}–{initial.high} PPG</span></p>
     </div>
-    <div class="plot-label">Estimated season points gained</div>
+    <div class="plot-label">Estimated gain in points per game</div>
     <svg viewBox="0 0 424 286" aria-hidden="true">
       <path d="M42 238H382" opacity=".3" stroke="currentColor"/>
       {gains.map(({share,mean,low,high},i)=>{
         const x=42+i*68;
         return <g data-dot={share} class={share===25?'on':''}>
-          <path d={`M${x} ${238-low}V${238-high}m-6 0h12M${x-6} ${238-low}h12`}/>
-          <circle cx={x} cy={238-mean} r="4"/>
-          <text x={x} y={223-high}>{mean}</text><text x={x} y="268">{share}%</text>
+          <path d={`M${x} ${plotY(low)}V${plotY(high)}m-6 0h12M${x-6} ${plotY(low)}h12`}/>
+          <circle cx={x} cy={plotY(mean)} r="4"/>
+          <text x={x} y={plotY(high)-15}>{mean}</text><text x={x} y="268">{share}%</text>
         </g>
       })}
     </svg>
-    <p>Dots show the mean gain in season points. Bars span the middle 90% of estimates. The bottom scale shows the share shifted.</p>
+    <p>Dots show the average gain across {games} regular-season games. Bars span the middle 90% of estimates. The bottom scale shows the share shifted.</p>
     <details><summary>All six estimates</summary>
-      <table><thead><tr><th>Shift</th><th>Points</th><th>Middle 90%</th></tr></thead>
+      <table><thead><tr><th>Shift</th><th>PPG</th><th>Middle 90%</th></tr></thead>
       <tbody>{gains.map(({share,mean,low,high})=><tr><th scope="row">{share}%</th><td>{mean}</td><td>{low}–{high}</td></tr>)}</tbody></table>
     </details>
   </div>

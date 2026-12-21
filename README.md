@@ -2,7 +2,7 @@
 
 [NSL Analytics](https://www.nslanalytics.com/) is Narayan Lekhi’s sports analytics portfolio.
 
-How many more points could LeBron James have scored with a different shot mix?
+How many more points per game could LeBron James have scored with a different shot mix?
 On the homepage, try shifting 5% of his shots, then 25%. Compare the estimated
 gain and the range around it. Scroll to **LeBron’s recorded shots** to see where he
 shot in 2025–26 and which attempts went in.
@@ -159,7 +159,7 @@ enough if it has room for more attempts.
 
 The score compares a player's historical shot mix with feasible movement at a
 fixed 25% request. A higher score means less modeled room to improve that mix.
-Results show estimated extra season points, extra points per 100 attempts, the
+Results show estimated extra points per game (season gain divided by regular-season games played), extra points per 100 attempts, the
 score and 90% model ranges. The comparison uses each player's own shot mix; it
 provides no overall talent ranking or head-to-head win probability. Missing
 estimates remain unavailable.

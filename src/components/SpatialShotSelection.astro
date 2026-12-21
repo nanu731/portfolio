@@ -89,7 +89,7 @@ const { comparisonSlot } = Astro.props as { comparisonSlot?: 'A' | 'B' };
 							<DefinitionHelp id="shots-to-move" detailTarget="definition-shots-to-move" detailLabel="See all definitions" label="Shots to Move" compact>Your 0% setting allows up to 0 of every 100 shots to move. The amount moved can be lower because suitable shots or room in receiving areas can run out.</DefinitionHelp>
 							<output class="numeric" for="relocation-share" data-slider-output>Up to 0%</output>
 						</div>
-						<p class="measure-note" id="slider-help">Move the slider to see how the shot mix and estimated points change.</p>
+						<p class="measure-note" id="slider-help">Move the slider to see how the shot mix and estimated points per game change.</p>
 						<input type="range" id="relocation-share" min="0" max="25" step="5" value="0" disabled data-slider aria-describedby="slider-help" />
 						<div class="slider-ends label numeric" aria-hidden="true"><span>0%</span><span>25%</span></div>
 						<p class="actual-share numeric" data-actual-share></p>
@@ -228,10 +228,10 @@ const { comparisonSlot } = Astro.props as { comparisonSlot?: 'A' | 'B' };
 
 
 			<div class="result-panel metrics-panel" hidden data-metrics-result>
-					{!comparisonSlot && <p class="shot-baseline-result">No shots moved. Estimated change: 0 points.</p>}
+					{!comparisonSlot && <p class="shot-baseline-result">No shots moved. Estimated change: 0 points per game.</p>}
 					<div class="gain-grid">
 						<div>
-							<div class="label"><DefinitionHelp id="season-gain" detailTarget="formula-season-gain" detailLabel="See the formula" label="Extra Points in 2025–26">The model estimates 0 extra points over the same recorded shots. This compares possible shot mixes, not a future season forecast.</DefinitionHelp></div>
+							<div class="label"><DefinitionHelp id="season-gain" detailTarget="formula-season-gain" detailLabel="See the formula" label="Extra Points per Game">The model estimates 0 extra points per game at the original shot mix. This compares possible shot mixes, not a future season forecast.</DefinitionHelp></div>
 							<div class="shot-gain-line"><p class="gain-value numeric" data-season-gain></p>
 							<div class="shot-gain-range"><div class="interval"><DefinitionHelp id="range" detailTarget="formula-range" detailLabel="See the formula" label="Estimated Range (90%)">This range covers the middle 90% of the model’s estimates. It does not include every uncertainty in a real game.</DefinitionHelp></div>
 							<p class="interval numeric" data-season-interval></p></div></div>
@@ -261,7 +261,7 @@ const { comparisonSlot } = Astro.props as { comparisonSlot?: 'A' | 'B' };
 					The model leaves out defense, fatigue, passing, shot creation, shot-clock pressure, and game situation.</p>
 		</div>
 
-		{comparisonSlot && <section class="comparison-metrics" aria-label={`Player ${comparisonSlot} estimates`} data-comparison-metrics hidden><h3>Points per 100 attempts</h3><dl data-comparison-values></dl><p>Ranges cover the middle 90% of this model’s estimates. They do not cover all real-game uncertainty or measure a head-to-head advantage.</p><a href="/projects/nba-shot-selection-analytics/#definitions">Definitions and uncertainty</a></section>}
+		{comparisonSlot && <section class="comparison-metrics" aria-label={`Player ${comparisonSlot} estimates`} data-comparison-metrics hidden><h3>Estimated scoring change</h3><dl data-comparison-values></dl><p>Ranges cover the middle 90% of this model’s estimates. They do not cover all real-game uncertainty or measure a head-to-head advantage.</p><a href="/projects/nba-shot-selection-analytics/#definitions">Definitions and uncertainty</a></section>}
 		<noscript>
 			<p class="noscript">Turn on JavaScript to use the player search and shot charts. The explanations below remain available.</p>
 		</noscript>
@@ -275,6 +275,7 @@ const { comparisonSlot } = Astro.props as { comparisonSlot?: 'A' | 'B' };
 </spatial-shot-explorer>
 
 <script>
+	import { gamesPlayed } from '../lib/shot-games';
 	import { relocationFlow, type FlowSlider } from '../lib/relocation-flow';
 	import { displaySummary, createComparisonLoader } from '../lib/player-comparison';
 	const comparisonFetch = createComparisonLoader();
@@ -432,7 +433,7 @@ const { comparisonSlot } = Astro.props as { comparisonSlot?: 'A' | 'B' };
 	const oneDecimal = (value: number) => value.toFixed(1);
 	const whole = (value: number) => Math.round(value).toLocaleString('en-US');
 	const signed = (value: number, digits: number) => {
-		const rounded = digits === 0 ? whole(value) : oneDecimal(value);
+		const rounded = value.toFixed(digits);
 		return value > 0 ? `+${rounded}` : rounded;
 	};
 	const probabilityPercent = (value: number) => `${oneDecimal(value * 100)}%`;
@@ -556,17 +557,18 @@ const { comparisonSlot } = Astro.props as { comparisonSlot?: 'A' | 'B' };
 			if (!this.dataset.comparisonSlot || !player) return;
 			const slider = player.sliders.find(row => row.requested_share === Number(this.slider.value) / 100)!;
 			const rows = [
-				['Current expected points', displaySummary(player.baseline_expected_points_per_attempt, 100)],
-				['Expected points after relocation', displaySummary(slider.relocated_expected_points_per_attempt, 100)],
-				['Improvement per 100', displaySummary(slider.gain_per_100)],
+				['Extra points per game', displaySummary(slider.season_gain, 1 / gamesPlayed(player)), 2],
+				['Current points per 100 shots', displaySummary(player.baseline_expected_points_per_attempt, 100)],
+				['After shift per 100 shots', displaySummary(slider.relocated_expected_points_per_attempt, 100)],
+				['Improvement per 100 shots', displaySummary(slider.gain_per_100)],
 				['Shot-selection score (0–100)', displaySummary({ mean: player.score.point, lower_90: player.score.lower_90, upper_90: player.score.upper_90 })],
 			] as const;
 			const list = requireElement<HTMLElement>(this, '[data-comparison-values]');
 			list.replaceChildren();
-			for (const [label, summary] of rows) {
+			for (const [label, summary, digits = 1] of rows) {
 				const term = document.createElement('dt'); term.textContent = label;
 				const value = document.createElement('dd');
-				value.textContent = summary.mean === null ? 'Unavailable; 90% range unavailable' : `${oneDecimal(summary.mean)} · 90% range ${oneDecimal(summary.lower_90!)} to ${oneDecimal(summary.upper_90!)}`;
+				value.textContent = summary.mean === null ? 'Unavailable; 90% range unavailable' : `${summary.mean.toFixed(digits)} · 90% range ${summary.lower_90!.toFixed(digits)} to ${summary.upper_90!.toFixed(digits)}`;
 				list.append(term, value);
 			}
 			for (const [label, value] of [
@@ -1619,15 +1621,18 @@ const { comparisonSlot } = Astro.props as { comparisonSlot?: 'A' | 'B' };
 			];
 			if (!values.every(isFiniteNumber)) throw new Error('Selected slider result is unavailable');
 
-			const [season, seasonLow, seasonHigh, per100, per100Low, per100High] = values as number[];
+			const games = gamesPlayed(this.currentPlayer);
+			const [total, lower, upper, per100, per100Low, per100High] = values as number[];
+			const gain = total / games;
+			const range = (lower / games).toFixed(2) + ' to ' + (upper / games).toFixed(2);
 			requireElement<HTMLOutputElement>(this, '[data-slider-output]').textContent = `Up to ${percent}%`;
 			this.slider.setAttribute('aria-valuetext', `Up to ${percent} percent requested; ${oneDecimal(result.actual_relocated_share * 100)} percent moved`);
 			requireElement<HTMLElement>(this, '[data-actual-share]').textContent =
 				`${oneDecimal(result.actual_relocated_share * 100)}% moved in this estimate`;
 			requireElement<HTMLElement>(this, '[data-season-gain]').textContent =
-				`${signed(season, 0)} points`;
+				`${signed(gain, 2)} PPG`;
 			requireElement<HTMLElement>(this, '[data-season-interval]').textContent =
-				`${whole(seasonLow)} to ${whole(seasonHigh)} points`;
+				`${range} PPG`;
 			requireElement<HTMLElement>(this, '[data-per-100-gain]').textContent =
 				`${signed(per100, 1)} points`;
 			requireElement<HTMLElement>(this, '[data-per-100-interval]').textContent =
@@ -1641,14 +1646,14 @@ const { comparisonSlot } = Astro.props as { comparisonSlot?: 'A' | 'B' };
 			capNote.hidden = result.actual_relocated_share + 1e-9 >= share;
 			capNote.textContent = `You asked for ${percent}%. The model can move ${oneDecimal(result.actual_relocated_share * 100)}% before suitable source shots or receiving-area space runs out.`;
 			requireElement<HTMLElement>(this, '[data-season-note]').textContent =
-				`Over the same ${whole(this.currentPlayer.observed_attempts)} recorded shots. This is not a forecast of a future season.`;
+				`Based on ${whole(this.currentPlayer.observed_attempts)} shots across ${games} regular-season games in ${seasonName}. This is not a forecast of a future season.`;
 			this.updateHelp('shots-to-move', 'Shots to Move',
 				`Your ${percent}% setting allows up to ${percent} of every 100 shots to move. The amount moved can be lower because suitable shots or room in receiving areas can run out.`);
-			this.updateHelp('season-gain', `Extra Points in ${seasonName}`,
-				`The model estimates ${signed(season, 0)} extra points over the same ${whole(this.currentPlayer.observed_attempts)} recorded shots in ${seasonName}. This compares possible shot mixes, not a future season forecast.`);
+			this.updateHelp('season-gain', `Extra Points per Game`,
+				`The model estimates ${signed(gain, 2)} extra points per game across ${whole(this.currentPlayer.observed_attempts)} recorded shots in ${seasonName}. This compares possible shot mixes, not a future season forecast.`);
 			this.updateHelp('range', 'Estimated Range (90%)',
-				`The middle 90% of the model’s estimates run from ${whole(seasonLow)} to ${whole(seasonHigh)} extra points. This range describes uncertainty within the model, not a guarantee about real games.`);
-			requireElement<HTMLButtonElement>(this, '[data-term="range"] button').setAttribute('aria-label', `Explain Estimated Range (90%) for Extra Points in ${seasonName}`);
+				`The middle 90% of the model’s estimates run from ${range} extra points per game. This range describes uncertainty within the model, not a guarantee about real games.`);
+			requireElement<HTMLButtonElement>(this, '[data-term="range"] button').setAttribute('aria-label', `Explain Estimated Range (90%) for Extra Points per Game`);
 			this.updateHelp('per-100', 'Extra Points per 100 Shots',
 				`The model estimates ${signed(per100, 1)} extra points for every 100 attempts at this slider setting. This puts players with different shot counts on the same scale.`);
 			if (this.courtView === 'combined') {

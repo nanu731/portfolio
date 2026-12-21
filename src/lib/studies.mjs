@@ -26,7 +26,7 @@ const studies = {
     'Page data',
   ],
   'nba-shot-selection-analytics': [
-    'Where might a different shot mix earn more points?',
+    'Where might a different shot mix earn more points per game?',
     'Start at 0% and look at LeBron’s recorded shots.',
     'In Shot movement, try 10% and 25%. Compare the share requested with the share moved.',
     'How does the estimated gain change? The score stays fixed because it always tests a shift of up to 25%.',
@@ -37,7 +37,7 @@ const studies = {
     'Each player sets their own baseline. A larger estimated gain doesn’t mean a better shooter.',
     'Choose LeBron James and Stephen Curry in 2025–26. Compare the courts at 0%.',
     'Choose Shot movement and try 10%. Where does each player gain or lose attempts?',
-    'Once both players load, compare Improvement per 100 and the 90% ranges. Check each player’s evidence label.',
+    'Once both players load, compare extra points per game and the 90% ranges. Check each player’s evidence label.',
     shotRepo + '#two-player-comparison',
     'Study notes',
   ],
@@ -114,7 +114,7 @@ const edits = [
   ],
   [
     'Move the slider to see how the shot mix and estimated points change.',
-    'Move the slider to shift shots and estimate the change in points.',
+    'Move the slider to shift shots and estimate the change in points per game.',
   ],
   [
     'Both players use the same court geometry and make-chance colors. Shot movement uses one bubble-area scale across both players for the selected setting.',
