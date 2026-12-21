@@ -148,3 +148,7 @@ body[data-project="rally"] .intro.wrap {
   .portfolio-mobile-toggle + nav { flex-basis: 100%; }
   .portfolio-mobile-toggle:not([hidden])[aria-expanded="false"] + nav { display: none; }
 }
+
+/* Keep both ends of project navigation consistent. Chrome can abort the
+   transition before the destination stylesheet loads. */
+@view-transition { navigation: none; }

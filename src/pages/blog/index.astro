@@ -16,22 +16,23 @@ const posts = (await getCollection('blog')).sort(
 	<head>
 		<BaseHead title={`Blog — ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
 	</head>
-	<body>
-		<Header />
+	<body class="website">
+		<Header compact />
 		<main id="main-content" tabindex="-1">
 			<div class="band heading-band">
-				<div class="band-inner band-inner--wide at-edge">
+				<div class="spread">
 					<h1>Blog</h1>
 				</div>
 			</div>
 
 			<div class="band list-band">
-				<div class="band-inner band-inner--wide at-edge">
+				<div class="spread">
 					{
 						posts.length === 0 ? (
-							/* Deliberate empty state. No "coming soon" cards, no filler entries, and no
-							   empty list container sitting under a heading. */
-							<p class="label">Nothing here yet.</p>
+							<Fragment>
+								<p>Nothing here yet.</p>
+								<a href="/projects/">All projects</a>
+							</Fragment>
 						) : (
 							<ul class="rows">
 								{posts.map((post) => (
@@ -55,13 +56,14 @@ const posts = (await getCollection('blog')).sort(
 </html>
 <style>
 	.heading-band {
-		padding-block: var(--space-2xl) var(--space-m);
+		padding-block: var(--space-l) var(--space-m);
 	}
 	h1 {
 		margin-bottom: 0;
 	}
+	.list-band .spread { border-top: var(--rule) solid var(--green); padding-top: var(--space-s); }
 	.list-band {
-		padding-block: var(--space-m) var(--space-xl);
+		padding-block: 0 var(--space-xl);
 	}
 
 	/* Rows, not cards. All rows share one inset; alternating offsets per row would

@@ -13,7 +13,7 @@ const links = [['/blog/', 'Blog'], ['/about/', 'About'], ['/contact/', 'Contact'
   <a class="portfolio-skip" href="#main-content">Skip to main content</a>
   <div class="portfolio-mast">
     <a class="portfolio-brand" href="/"><img src="/nsl-logo.svg" width="344" height="156" alt="" />{SITE_TITLE}</a>
-    {path === '/projects/tennis-shots-and-errors' &&
+    {(Astro.props.compact || path === '/projects/tennis-shots-and-errors') &&
       <button class="portfolio-mobile-toggle" type="button" aria-expanded="false" aria-controls="portfolio-primary" hidden>Menu</button>}
     <nav id="portfolio-primary" aria-label="Primary navigation">
       <a href="/" aria-current={current('/')}>Home</a>

@@ -2,14 +2,14 @@
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import GamePredictorLink from '../components/GamePredictorLink.astro';
+import ProjectDirectory from '../components/ProjectDirectory.astro';
+import ShotFeature from '../components/ShotFeature.astro';
 import { isPublished, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { getCollection } from 'astro:content';
 
-// Reserved for recent projects. While nothing is published the band renders
-// nothing at all: no container, and no heading with nothing beneath it.
 const projects = await getCollection('projects', isPublished);
-projects.sort((a, b) => Number(b.id === 'nba-statistical-twins') - Number(a.id === 'nba-statistical-twins') || Number(a.id === 'nba-draft-success') - Number(b.id === 'nba-draft-success'));
+const featured = projects.find(project => project.id === 'nba-shot-selection-analytics');
+const IntroHeading = featured ? 'h2' : 'h1';
 ---
 
 <!doctype html>
@@ -17,102 +17,40 @@ projects.sort((a, b) => Number(b.id === 'nba-statistical-twins') - Number(a.id =
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 	</head>
-	<body>
-		<Header />
+	<body class="website">
+		<Header compact />
 		<main id="main-content" tabindex="-1">
-			<div class="band headline-band">
-				<div class="band-inner band-inner--wide at-edge">
-					<h1 class="display">Signal Through Noise</h1>
-				</div>
-			</div>
-
-			<div class="band band--green">
-				<div class="band-inner at-deep">
-					<p class="subhead">
-						Attempting to answer questions about sports that we think about but never act
-						upon.
-					</p>
-					{projects.length > 0 && <a class="projects-jump" href="#home-projects">Projects</a>}
-				</div>
-			</div>
-
-			{
-				projects.length > 0 && (
-					<div class="band">
-						<div class="band-inner band-inner--wide at-edge">
-							<h2 id="home-projects" tabindex="-1">Projects</h2>
-							<ul class="rows">
-								{projects.map((project) => (
-									<li>
-										<a href={`/projects/${project.id}/`}>
-											<span class="row-title">{project.data.title}</span>
-											<span class="label row-meta">{project.data.seasons}</span>
-										</a>
-									</li>
-								))}
-							</ul>
-							<div class="predictor-links">
-								<GamePredictorLink />
-								<GamePredictorLink label="MLB Game Predictor" href="https://mlbpredictions.happybuddha1008.workers.dev/" />
-							</div>
-						</div>
+			{featured && <div class="spread" data-opening><ShotFeature project={featured} /></div>}
+			<section class="band--green introduction">
+				<div class="spread">
+					<div>
+						<IntroHeading>Signal Through Noise</IntroHeading>
+						<p>Attempting to answer questions about sports that we think about but never act upon.</p>
 					</div>
-				)
-			}
+					<div>
+						<p>I'm a high school student working in sports analytics. Right now I'm bringing basic analytics to my school's basketball team.</p>
+						<a href="/about/">About Narayan Lekhi</a>
+					</div>
+				</div>
+			</section>
+			{projects.length > 0 && (
+				<section class="spread directory" aria-labelledby="home-projects">
+					<ProjectDirectory projects={projects} home />
+				</section>
+			)}
 		</main>
 		<Footer />
 	</body>
 </html>
 <style>
-	/* Hard left, close enough to the viewport edge to read as deliberate rather
-	   than as padding. */
-	.headline-band {
-		padding-block: var(--space-2xl) var(--space-xl);
-	}
-	.display {
-		margin-bottom: 0;
-	}
-	.projects-jump {
-		display: inline-block;
-		margin-block: var(--space-s);
-		font-weight: 600;
-		text-decoration: underline;
-	}
-	.subhead {
-		margin: 0;
-		font-size: var(--type-h3);
-		font-family: var(--font-display);
-		font-variation-settings: 'opsz' 36, 'SOFT' 0, 'WONK' 0;
-	}
-	/* Rows, not cards. All rows share one inset; alternating offsets per row would
-	   read as noise rather than rhythm. */
-	.rows {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		border-top: var(--rule) solid var(--green);
-	}
-	.rows li {
-		border-bottom: var(--rule-thin) solid rgb(20 83 45 / 22%);
-	}
-	.rows a {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-3xs);
-		padding-block: var(--space-m);
-		text-decoration: none;
-	}
-	.rows a:hover {
-		background: none;
-	}
-	.rows a:hover .row-title {
-		color: var(--accent);
-	}
-	.row-title {
-		max-width: 40rem;
-		font-family: var(--font-display);
-		font-size: var(--type-h3);
-		font-variation-settings: 'opsz' 36, 'SOFT' 0, 'WONK' 0;
-		line-height: 1.15;
+	.directory { padding-block: var(--space-m) var(--space-xl); }
+	.spread { container-type: inline-size; }
+	.introduction { padding-block: var(--space-l); }
+	.introduction :is(h1, h2) { color: var(--cream); margin-bottom: var(--space-s); }
+	.introduction p { margin: 0 0 var(--space-s); max-width: 45ch; }
+	.introduction a:focus-visible { outline: 3px solid var(--cream); outline-offset: var(--space-3xs); }
+	.introduction .spread { display: grid; gap: var(--space-m); }
+	@media (min-width: 48.01rem) {
+		.introduction .spread { grid-template-columns: 1fr 1fr; padding-left: calc(var(--inset) + var(--space-xl)); }
 	}
 </style>

@@ -1,0 +1,186 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { readFileSync } from 'node:fs';
+
+interface Props { project: CollectionEntry<'projects'> }
+const { project } = Astro.props;
+
+// Render only the two paths at build time. Home never requests the explorer's data.
+const file = 'public/data/spatial-shot-selection/v4/seasons/2025-26/players/2544.json';
+const player = JSON.parse(readFileSync(file, 'utf8'));
+const made: string[] = [];
+const missed: string[] = [];
+let closeMakes = 0;
+let closeMisses = 0;
+for (const shot of player.shots) {
+	if (Math.hypot(shot.x_ft, shot.y_ft) <= 5) {
+		if (shot.made) closeMakes++;
+		else closeMisses++;
+	}
+	// Match the explorer's court, with the basket at (250, 397.5).
+	const x = Math.round(250 + shot.x_ft * 10);
+	const y = 397.5 - Math.round(shot.y_ft * 10);
+	if (shot.made) made.push(`M${x} ${y}h0`);
+	else missed.push(`M${x - 2} ${y - 2}l4 4m0-4l-4 4`);
+}
+const scenario = player.sliders.find((s: {requested_share: number}) => s.requested_share === 0.25);
+if (player.player_id !== '2544' || player.season !== '2025-26' ||
+	made.length !== player.makes || missed.length !== player.misses ||
+	made.length + missed.length !== player.observed_attempts || scenario?.actual_relocated_share !== 0.25 || !scenario.season_gain) {
+	throw new Error('Check the featured player, shot counts and 25% example against the reviewed export.');
+}
+const gain = scenario.season_gain;
+const season = player.season.replace('-', '–');
+const shotDescription = [
+	'The basket is at the bottom.',
+	`Green circles indicate ${made.length} makes and rust crosses indicate ${missed.length} misses.`,
+	`Within five feet of the basket, ${player.player_name} made ${closeMakes} of ${closeMakes + closeMisses} attempts and missed ${closeMisses}.`,
+	'Marks can overlap. This chart shows no modeled moves.',
+].join(' ');
+---
+<section class="feature" aria-labelledby="featured-question">
+	<div class="story">
+		<h1 id="featured-question">{project.data.question}</h1>
+		<p>
+			The model estimates <strong>{Math.round(gain.mean)} extra points</strong> in {season} if {player.player_name} shifts 25% of his {player.observed_attempts} shots.
+			The middle 90% of estimates span {Math.round(gain.lower_90)}–{Math.round(gain.upper_90)} points.
+		</p>
+		<div class="actions">
+			<a class="study" href={`/projects/${project.id}/`}>
+				Explore shots
+				<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19m-7-7 7 7-7 7"/></svg>
+			</a>
+			<a href="#home-projects">All projects
+				<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v19m-7-7 7 7 7-7"/></svg>
+			</a>
+		</div>
+		<details>
+			<summary>How to check the estimate</summary>
+			<p>Open Explore shots. Keep {player.player_name} and {season}, then move the slider from 0% to 25%.</p>
+			<p>The model holds shooting ability fixed and leaves out defensive reactions. The court here shows the original shots.</p>
+		</details>
+	</div>
+	<figure>
+		<figcaption>
+			<strong>{player.player_name}</strong>
+			<span>{season} · Recorded shots</span>
+		</figcaption>
+		<svg class="court" viewBox="0 0 500 450" role="img" aria-labelledby="shot-title shot-detail">
+			<title id="shot-title">{player.player_name}, {season} historical shot locations</title>
+			<desc id="shot-detail">{shotDescription}</desc>
+			<g fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55">
+				<rect x="1" y="1" width="498" height="448" />
+				<path d="M30 450V308A237.5 237.5 0 0 1 470 308V450M170 450V260H330V450" />
+				<circle cx="250" cy="260" r="60" />
+				<path d="M210 397.5A40 40 0 0 0 290 397.5M220 410H280" />
+				<circle cx="250" cy="397.5" r="7.5" />
+			</g>
+			<g fill="none" stroke-linecap="round">
+				<path class="misses" d={missed.join('')} stroke="var(--accent)" stroke-width="1.8" />
+				<path class="makes" d={made.join('')} stroke="var(--green)" stroke-width="6.4" />
+			</g>
+		</svg>
+		<fieldset>
+			<legend>Show recorded shots</legend>
+			<label><input type="radio" name="outcome" value="all" checked />All {player.observed_attempts}</label>
+			<label><input type="radio" name="outcome" value="made" />
+				<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="var(--green)"/></svg>
+				{made.length} makes
+			</label>
+			<label><input type="radio" name="outcome" value="missed" />
+				<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1 1l10 10M1 11L11 1" stroke="var(--accent)" stroke-width="2.5"/></svg>
+				{missed.length} misses
+			</label>
+		</fieldset>
+	</figure>
+</section>
+
+<style>
+	.feature {
+		display: grid;
+		gap: var(--space-m);
+		align-items: center;
+		padding-block: var(--space-l);
+	}
+	.story, figure { min-width: 0; }
+	#featured-question {
+		font-size: clamp(2rem, 5.4vw, 3.25rem);
+		font-optical-sizing: auto;
+		font-variation-settings: 'SOFT' 95, 'WONK' 1;
+		text-wrap: balance;
+		margin-bottom: var(--space-s);
+	}
+	p { max-width: 46ch; margin: 0; line-height: 1.45; text-wrap: pretty; }
+	details { font-size: 1rem; margin-top: var(--space-xs); }
+	summary { cursor: pointer; min-height: 44px; padding-block: var(--space-2xs); }
+	details p { margin-bottom: var(--space-2xs); }
+	.actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2xs) var(--space-m); margin-top: var(--space-m); }
+	.actions a { display: inline-flex; align-items: center; min-height: 44px; gap: var(--space-2xs); font-weight: 600; font-size: 1.0625rem; }
+	.actions svg { fill: none; stroke: currentColor; stroke-width: 1.8; flex: none; }
+	.study {
+		padding: var(--space-xs) var(--space-s);
+		background: var(--green);
+		color: var(--cream);
+		text-decoration: none;
+	}
+	.study:hover { background: var(--accent); }
+	figure { margin: 0; max-width: 36rem; }
+	figcaption {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: var(--space-3xs) var(--space-xs);
+		align-items: baseline;
+		padding-bottom: var(--space-xs);
+		line-height: 1.25;
+	}
+	figcaption strong { font: 600 var(--type-h3)/1.1 var(--font-display); letter-spacing: -.025em; }
+	figcaption span, fieldset {
+		font: 500 clamp(.75rem, 1vw, .875rem)/1.35 var(--font-numeric);
+		font-variant-numeric: tabular-nums;
+	}
+	.court { display: block; width: 100%; height: auto; }
+	fieldset {
+		display: flex;
+		padding: 0;
+		margin: 0;
+		border: 0;
+		min-width: 0;
+		flex-wrap: wrap;
+	}
+	legend, input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+	label {
+		flex: auto;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: var(--space-2xs);
+		padding: var(--space-2xs) var(--space-3xs);
+		min-height: 44px;
+		cursor: pointer;
+		border-bottom: var(--rule-thin) solid var(--sand);
+	}
+	label:hover { text-decoration: underline; }
+	label:has(:checked) { border-bottom: var(--rule-thick) solid var(--green); font-weight: 600; }
+	label:focus-within { outline: 3px solid var(--accent); outline-offset: -3px; }
+	figure:has([value="made"]:checked) .misses,
+	figure:has([value="missed"]:checked) .makes { display: none; }
+	@container (min-width: 45rem) {
+		.feature { grid-template-columns: 42fr 50fr; gap: var(--space-xl); }
+		figure { grid-row: 1; grid-column: 1; }
+		#featured-question { font-size: clamp(2.25rem, 4.1vw, 4.125rem); margin-bottom: var(--space-m); }
+		.actions { margin-top: var(--space-m); }
+	}
+	@media (max-width: 30rem) {
+		.feature { padding-block: var(--space-m); }
+		.actions { gap: var(--space-2xs) var(--space-s); margin-top: var(--space-s); }
+		.actions a { font-size: 1rem; }
+		.study { padding: var(--space-2xs) var(--space-xs); }
+		figcaption strong { font-size: 1.25rem; }
+		p { font-size: 1.0625rem; }
+		details { margin-top: var(--space-3xs); }
+		fieldset { order: -1; margin-bottom: var(--space-2xs); }
+		figure { display: flex; flex-direction: column; }
+		figcaption { order: -2; padding-bottom: var(--space-3xs); }
+	}
+</style>
