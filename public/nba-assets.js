@@ -90,7 +90,7 @@ export function setupAssets({pool,teams,select,find}){
       select('assetTab','View',[['picks','Draft picks'],['contracts','Contracts']],tab)+
       (picks?select('assetYear','Draft',[[0,'All drafts'],...Object.keys(ledger).map(Number)],year)+
       select('assetRound','Round',[[0,'Both rounds'],[1,'First'],[2,'Second']],round):'')+'</div>'+
-      '<h2 class="sp" role="status">'+escape(teams[team])+' · '+rows.length+(picks?' pick records':' contracts')+'</h2>'+
+      '<h2 class="sp" role="status">'+escape(teams[team])+' · '+rows.length+(picks?' pick record':' contract')+(rows.length===1?'':'s')+'</h2>'+
       '<p class="assetNote">'+(picks?'Each original pick appears once. Multiple team codes show possible recipients. Earlier means a lower pick number. Finder defaults to 17 reviewed firsts. Select a trade partner to test additional rights. Ownership alone does not establish trade eligibility.':
       '2026–27 salary bands or minimum charges, rounded to $100,000. Listed years include options. Finder excludes uncertain terms. Held players stay visible for research.')+
       '</p>'+rows.join('')+'</section>'
