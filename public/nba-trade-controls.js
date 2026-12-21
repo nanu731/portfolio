@@ -13,7 +13,8 @@ const $=id=>document.getElementById(id),pool=finderPool(catalog(data)),teams=dat
 let state=sample(pool),pinned=null,history=[],editing
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const fmt=(n,k=2)=>n==null?'—':Number(n.toFixed(k)).toString()
-const sign=n=>n==null?'—':n!==0&&Math.abs(n)<.005?(n>0?'+':'−')+'<0.01':(n>=.005?'+':'')+fmt(n)
+const precise=n=>n!=null&&n!==0&&Math.abs(n)<.005?(n>0?'+':'−')+'<0.01':fmt(n)
+const sign=n=>(n>=.005?'+':'')+precise(n)
 const labelGoal=(r,s)=>r.status==='Unknown'?'Control unknown':r.status==='Open'?'No goals set':(s.plan==='Explore'?'Custom':s.plan)+' goal '+r.status.toLowerCase()
 const badge=(r,s)=>`<span class="tag ${r.status}">${labelGoal(r,s)}</span>`
 const button=(id,label,cl='',who='')=>`<button ${who?'aria-label="'+label+' '+esc(who)+'"':''} id="${id}" class="${cl}">${label}</button>`
@@ -46,8 +47,8 @@ function playerCard(m,i,j){
 function term(t,i){
   const unit=t.name==='Margin'?' pts':t.name==='Young minutes'?' min':t.name==='Net firsts'?(t.short===1?' first':' firsts'):t.name==='Swap budget'?' slots':t.name==='Outside signing'?' signing':' yr'
   const fix=t.short===null?'Set control in the other team’s player row':t.short>1e-9?'Needs '+(t.short<.005?'&lt;0.01':fmt(t.short))+unit+' more':'Met'
-  return `<div class="term"><div class="row"><b>${t.name==='Swap budget'?'Swap slots left':t.name} · ${fmt(t.value)} / ${fmt(t.goal)}</b>${t.short===null?button('control'+(1-i)+'-'+state.sides[1-i].out.findIndex(m=>t.name===pool[m.key].name+' control'),'Set seasons','flat','for '+t.name.replace(/ control$/,'')):t.name==='Net firsts'&&t.short>0?`<a href="#draftRights">${fix}</a>`:`<span class="${t.selected}">${fix}</span>`}</div>
-  ${t.status==='Conditional'?`<small>Conditional · ${fmt(t.low)} to ${fmt(t.high)} across ${['Net firsts','Swap budget'].includes(t.name)?'draft branches':'rotations or model assumptions'}</small>`:''}
+  return `<div class="term"><div class="row"><b>${t.name==='Swap budget'?'Swap slots left':t.name} · ${precise(t.value)} / ${fmt(t.goal)}</b>${t.short===null?button('control'+(1-i)+'-'+state.sides[1-i].out.findIndex(m=>t.name===pool[m.key].name+' control'),'Set seasons','flat','for '+t.name.replace(/ control$/,'')):t.name==='Net firsts'&&t.short>0?`<a href="#draftRights">${fix}</a>`:`<span class="${t.selected}">${fix}</span>`}</div>
+  ${t.status==='Conditional'?`<small>Conditional · ${precise(t.low)} to ${precise(t.high)} across ${['Net firsts','Swap budget'].includes(t.name)?'draft branches':'rotations or model assumptions'}</small>`:''}
   ${t.flips?'<small>Result flips without the early team update.</small>':''}</div>`
 }
 function analysis(r,i){
@@ -102,10 +103,11 @@ function draftCard(p,j,result){
   ${result?`<div class="metric"><b>${result.text}</b>${swap?`<small>${short(state.sides[1-p.from])} #${p.other} → #${Math.min(p.slot,p.other)} · ${short(state.sides[p.from])} #${p.slot} → #${Math.max(p.slot,p.other)}</small>`:''}<small>${result.alt}</small></div>`:''}</div>`
 }
 function scenarioDetail(r){
-  return r.terms.filter(t=>t.status!=='Met').map(t=>`<small>${t.name} minimum ${fmt(t.goal)} · <span class="range">${t.value==null?'Unknown':t.low===t.high?fmt(t.value):fmt(t.low)+' to '+fmt(t.high)}</span></small>`).join('')
+  return r.terms.filter(t=>t.status!=='Met').map(t=>`<small>${t.name} minimum ${fmt(t.goal)} · <span class="range">${t.value==null?'Unknown':t.low===t.high?precise(t.value):precise(t.low)+' to '+precise(t.high)}</span></small>`).join('')
 }
-function evidence(st,out){
+function evidence(out){
   if(!out.reports)return ''
+  const st=out.active
   const holds=packageHolds(pool,st)
   const thin=st.sides.flatMap(s=>s.out.map(m=>pool[m.key])).filter(p=>p.min<100)
   const sensitive=out.reports.flatMap((r,i)=>Math.min(r.low,...r.baseSpan)<-1e-9&&Math.max(r.high,...r.baseSpan)>1e-9?[codes[st.sides[i].team]]:[])
@@ -131,8 +133,8 @@ function render(message='',target){
   $('app').innerHTML=`${out.reason?'<section class="notice" role="alert">'+esc(out.reason)+'</section>':''}
   <a class="skip" href="#${state.sides[0].out.length?'replace0-0':'add0'}">Skip to player choices</a>
   <nav class="strip" aria-label="Jump to offer details">${state.sides.map((s,i)=>{const r=out.reports?.[i];return `<a href="#side${i}"><span>${short(s)} ${r?sign(r.delta):'—'}</span> ${r?badge(r,s):''}</a>`}).join('')}${pinned?'<a href="#comparison">Pin ↑</a>':''}<a href="#draftRights">Draft rights ↓</a></nav>
-  ${evidence(state,out)}
-  ${pinned?`<section id="comparison"><div class="row"><h3>Pinned offer</h3><div class="actions">${button('restore','Restore')}${button('unpin','Unpin')}</div></div>${evidence(pinned,saved)}<div class="grid">${summaryRow(pinned,saved,out)}</div></section>`:''}
+  ${evidence(out)}
+  ${pinned?`<section id="comparison"><div class="row"><h3>Pinned offer</h3><div class="actions">${button('restore','Restore')}${button('unpin','Unpin')}</div></div>${evidence(saved)}<div class="grid">${summaryRow(pinned,saved,out)}</div></section>`:''}
   ${out.reports&&state.sides.every(s=>s.margin!=null)&&!['net','base'].some(k=>out.reports.every((r,i)=>(k==='net'?r.joint??r.high:r.jointBase??Math.max(...r.baseSpan))>=state.sides[i].margin-1e-9))?'<p class="notice">Neither version of the model clears both teams’ margin minimums together. Try different workloads or terms.</p>':''}
   <div class="grid">${state.sides.map((s,i)=>panel(s,i,out.reports?.[i],out)).join('')}</div>
   <section class="sp" id="draftRights"><div class="row"><h2>Draft rights</h2>${button('pick','+ Add pick or swap')}</div>
@@ -147,11 +149,11 @@ function render(message='',target){
   <p>Mark dependent players or picks above. If the follow-up fails, those pieces drop out together. For a required signing, test the condition only. No player value is assumed.</p>
   <label class="actions"><input type="checkbox" id="prerequisite" ${state.prerequisite?'checked':''}>Block the entire offer if the prerequisite fails</label>
   ${state.sides.map((s,i)=>`<label class="actions"><input type="checkbox" id="s${i}-signing" ${s.signing?'checked':''}>${short(s)} require an outside signing</label>`).join('')}
-  ${extended?`<h3 class="sp">If all linked conditions fail</h3>${fail.reason?esc(fail.reason):`<div class="grid">${summaryRow({...state,sides:state.sides.map(s=>({...s,out:s.out.filter(m=>!m.linked)})),picks:state.picks.filter(p=>!p.linked)},fail)}</div>`}`:''}
+  ${extended?`<h3 class="sp">If all linked conditions fail</h3>${fail.reason?esc(fail.reason):`${evidence(fail)}<div class="grid">${summaryRow(fail.active,fail)}</div>`}`:''}
   ${extended?['linked','signing0','signing1'].map((mode,n)=>{
     if(n?!state.sides[n-1].signing:!state.picks.some(p=>p.linked)&&!state.sides.some(s=>s.out.some(m=>m.linked)))return ''
     const scenario=evaluate(pool,state,mode)
-    return `<div class="item"><h3>${n?short(state.sides[n-1])+' signing fails alone':'Only linked pieces fall away'}</h3><div class="grid tight">${scenario.reason||scenario.reports.map((r,i)=>`<div><b>${short(state.sides[i])} ${sign(r.delta)}</b> · ${labelGoal(r,state.sides[i])}${scenarioDetail(r)}</div>`).join('')}</div></div>`
+    return `<div class="item"><h3>${n?short(state.sides[n-1])+' signing fails alone':'Only linked pieces fall away'}</h3>${evidence(scenario)}<div class="grid tight">${scenario.reason||scenario.reports.map((r,i)=>`<div><b>${short(state.sides[i])} ${sign(r.delta)}</b> · ${labelGoal(r,state.sides[i])}${scenarioDetail(r)}</div>`).join('')}</div></div>`
   }).join(''):''}
   </details></section>
   <p>Scenario only · “Met” applies to entered minimums. Ownership, salary matching, health, fit and acceptance are unverified.</p>`
@@ -405,7 +407,7 @@ function start(){
     })
     $('outcome').innerHTML=issue?`<div class="held"><b>Swap on hold</b><p>${issue}</p></div>`:
       `<div class="score">${result.reports.map((r,i)=>`<div>${codes[pair[i].team]} <b>${sign(r.delta)}</b></div>`).join('')}</div>
-      <p>Modeled margin change · pts/game</p><p>Salary check passed · Approval unknown</p>${evidence(scenario(),result)}`
+      <p>Modeled margin change · pts/game</p><p>Salary check passed · Approval unknown</p>${evidence(result)}`
     $('extend').disabled=!!issue
     $('rewind').disabled=!undo.length
   }

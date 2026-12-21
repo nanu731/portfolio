@@ -234,3 +234,19 @@ assert.match(plot(points,points[0]),/1 of 3 improve both margins/)
 find(pool.Isaac_Okoro,'Contend')
 ui.onchange({target:{id:'partner',value:'8'}})
 assert.match(nodes.get('offers').innerHTML,/<0.01 pts\/game short/)
+
+for(const trade of [pair(pool.RayJ_Dennis,fox),pair(fox,pool.RayJ_Dennis)]){
+  assert.match(holds(trade),/Two-way/)
+  assert.match(holds(trade),/ATL would have 16/)
+  assert.match(holds(trade),/SAS would have 13/)
+}
+assert.doesNotMatch(holds(pair(pool.RayJ_Dennis,pool.Maliq_Brown)),/would have/)
+assert.match(holds(pair(pool.Kobe_Brown,fox)),/IND would have 16/)
+const linked=structuredClone(pin)
+linked.sides[0].out[0].linked=true
+for(const failed of [true,'linked']){
+  const fallback=evaluate(pool,linked,failed)
+  assert.match(holds(fallback.active),/BOS needs a separate salary exception/)
+  assert.match(holds(fallback.active),/SAS would have 13/)
+}
+assert.equal(holds(evaluate(pool,linked).active),'')
