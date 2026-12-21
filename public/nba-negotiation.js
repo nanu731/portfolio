@@ -29,6 +29,7 @@ export function sample(pool){
 }
 const total=arr=>arr.reduce((a,b)=>a+b,0)
 export const inRange=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b
+export const validStep=(x,a,b,step=1)=>inRange(x,a,b)&&Math.abs(x/step-Math.round(x/step))<=1e-7
 const whole=(x,a,b)=>Number.isInteger(x)&&inRange(x,a,b)
 function check(ok,reason){if(!ok)throw Error(reason)}
 export function draft(sides,picks){
@@ -181,14 +182,14 @@ export function evaluate(pool,state,failed=false){
     const seen=new Set()
     for(const s of sides){
       check(whole(s.team,0,29)&&whole(s.cap,18,40)&&
-        (s.margin===null||inRange(s.margin,-50,50))&&(s.youth===null||inRange(s.youth,-240,240))&&
+        (s.margin===null||validStep(s.margin,-50,50,.1))&&(s.youth===null||validStep(s.youth,-240,240,.5))&&
         (s.maxLoss==null||whole(s.maxLoss,0,203))&&(s.firsts===null||whole(s.firsts,-20,20))&&(s.years===null||whole(s.years,1,6)),'Check goal limits or clear an optional floor.')
       for(const m of s.out){
         const p=pool[m.key]
         check(p&&p.team===s.team&&!seen.has(p.id),'Check duplicate or wrong-team players.')
         check(p.net!==null,p.name+' has no supported forecast. Remove the player to compare margins.')
         seen.add(p.id)
-        check([m.keep,m.get].every(n=>inRange(n,0,48)&&Number.isInteger(2*n))&&inRange(m.available,0,100)&&
+        check([m.keep,m.get].every(n=>validStep(n,0,48,.5))&&validStep(m.available,0,100)&&
           (m.years===null||whole(m.years,1,6)),'Check '+p.name+' minutes (0–48 in halves), availability (0–100%) and control (1–6 seasons).')
       }
     }

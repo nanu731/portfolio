@@ -150,3 +150,13 @@ for(let i=0;i<30;i++){
 console.log({teams:n,withheldPairs:missing,worst})
 assert.equal(n,1660)
 assert.equal(missing,40)
+
+// Builder validity and score eligibility must agree before a pin can be saved.
+for(const [key,value,valid] of [['available',50.5,50],['margin',.05,.1],['youth',10.25,10.5]]){
+  const state=structuredClone(start)
+  const field=key==='available'?state.sides[0].out[0]:state.sides[0]
+  field[key]=value
+  assert.ok(test(state).reason,key)
+  field[key]=valid
+  assert.ok(test(state).reports,key)
+}
