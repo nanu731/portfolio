@@ -1,4 +1,6 @@
 ---
+import {studyPage,tennisCopy} from '../lib/studies.mjs';
+import '../styles/studies.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import type { PreparedProject } from '../lib/prepared-projects';
@@ -12,6 +14,8 @@ const [, beforeHeader, content, afterFooter] = parts;
 const study = page.kind === 'twins'
   ? content.replace(/<table class="stats-table">[\s\S]*?<\/table>/, '<div class="stats-scroll" role="region" aria-label="Player statistics" tabindex="0">$&</div>')
   : content;
+const guided = studyPage(study,page.slug);
+const rendered = page.kind === 'tennis' ? tennisCopy(guided) : guided;
 for (const hash of page.scriptHashes) Astro.csp?.insertScriptHash(hash);
 for (const hash of page.styleHashes) Astro.csp?.insertStyleHash(hash);
 ---
@@ -25,8 +29,8 @@ for (const hash of page.styleHashes) Astro.csp?.insertStyleHash(hash);
   <body class={page.bodyClass} data-project={page.kind}>
     <Fragment set:html={beforeHeader} />
     <Header compact />
-    <Fragment set:html={study.replace('<main>', '<main id="main-content" tabindex="-1">')} />
+    <Fragment set:html={rendered.replace('<main>', '<main id="main-content" tabindex="-1">')} />
     <Footer project={page.title} credit={page.kind === 'rally'} showProjectTitle={page.kind !== 'nfl'} />
-    <Fragment set:html={afterFooter} />
+    <Fragment set:html={afterFooter.replace("nfl-radar-first.947a9dfc13bc.js","nfl-radar-first.d72b6e26b6fe.js").replace("TennisPointPhases.astro_astro_type_script_index_0_lang.DXSy1315.js","TennisPointPhases.astro_astro_type_script_index_0_lang.72c16a33f40c.js")} />
   </body>
 </html>
