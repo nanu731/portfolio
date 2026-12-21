@@ -380,7 +380,8 @@ body[data-project="trade"]{
 [data-project="trade"] .duel>div+div{border-left:var(--rule);padding-left:1rem}
 [data-project="trade"] .duel .amount{display:block;font:550 clamp(1.8rem,4vw,4rem)/1.25 var(--display);letter-spacing:-.04em}
 [data-project="trade"] .spot{color:var(--paper);background:var(--ink);padding:0 var(--pad)}
-[data-project="trade"] .trade-app .desk .exchange{
+[data-project="trade"] .trade-app .desk .exchange :is(.amount,.tag.Missed){color:var(--paper)}
+[data-project="trade"] .exchange{
  & :is(.amount,.tag,.negative,label,.mono,p,small), & .tag.Missed{color:var(--paper)}
  & .amount{font-size:clamp(2.8rem,7vw,7rem)}
  & .duel>div+div{border-color:currentColor;padding-left:var(--pad)}
