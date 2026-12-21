@@ -52,7 +52,7 @@ export function assetRows({pool,team,tab,year,round}){
         if(note.startsWith('Minimum'))urls.push('https://cbaguide.com/masterguide/')
         return '<div class="assetLine"><div><b>'+escape(p.name)+'</b><small>'+p.pos+' · '+code+'</small></div>'+
           '<div><b>≈$'+(band/1e6).toFixed(1)+'M</b><small>Listed through '+(end-1)+'–'+String(end).slice(-2)+'</small></div>'+
-          '<div>'+(conditions?'<p>'+conditions+'</p>':'')+(note&&!reason.includes(note)?'<p>'+note+'</p>':'')+
+          '<div>'+(conditions?'<p>'+conditions+'</p>':'')+(note&&!reason.includes(note)?'<p>'+escape(note)+'</p>':'')+
           (reason?'<p class="held">Held · '+escape(reason)+'</p>':'<p>'+term+' screened '+(term===1?'year':'years')+'</p>'+
           '<button class="flat" data-player="'+escape(p.key)+'" aria-label="Find offers for '+escape(p.name)+'">Find offers</button>')+
           '</div>'+sources(urls)+'</div>'

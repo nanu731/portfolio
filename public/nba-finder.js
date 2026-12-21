@@ -62,6 +62,8 @@ export function blocked(p,count=1){
     if(terms.startsWith('26–27'))return 'Conditional current pay. Confirm the guarantee before matching.'
     return 'Listed contract. Salary and term need independent confirmation.'
   }
+  if(contracts[p.key][4].startsWith('Minimum'))return 'Minimum charge. Matching amount or consent needs verification.'
+  if(p.key==='Jalen_Green')return 'Base and matching amounts differ.'
   if(p.net===null)return 'No eligible PF1 forecast.'
   if(!p.min||p.mpg<=0)return 'No current workload. Try a manual rotation.'
   return ''
@@ -79,7 +81,7 @@ const role=p=>p.pos.split('/')
 const positions=['G','F','C']
 const depth=(group,pos)=>group.filter(p=>!outForSeason.includes(p.key)&&p.mpg>=15&&p.min>0&&!p.tag.includes('TW')&&role(p).includes(pos)).length
 const lead=p=>p.mpg>=30&&contracts[p.key][0]>=35000000
-const draftFirst=(from,pick)=>({...pick,from,kind:'First',slot:15,protect:0,fall:'Expire',
+const draftFirst=(from,pick)=>({...pick,from,kind:'First',slot:15,other:20,protect:0,fall:'Expire',
   secondA:pick.year,secondB:Math.min(2033,pick.year+1)})
 const assignment=p=>({...move(p),years:contracts[p.key][1]})
 // Stress, not a payroll calculation. No waiver assumed. Allow 20% for a reported kicker.
@@ -97,6 +99,7 @@ function packages(group,pairs){
 export function searchOffers(pool,id,opt={}){
   const target=pool[id],reason=blocked(target)
   const clubs=[],offers=[]
+  if(opt.right!=null&&typeof opt.right!=='string')return {reason:'Invalid pick selection.',clubs,offers,tested:0}
   if(reason)return {reason,clubs,offers,tested:0}
   if(!opt.thin&&target.min<100)return {reason:'Under 100 current minutes. Enable thin samples in More Filters to explore.',clubs,offers,tested:0}
   const groups=market.map(()=>[])

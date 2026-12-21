@@ -83,7 +83,7 @@ assert.equal(blocked(pool.Cooper_Flagg),'')
 assert.deepEqual(contracts.Cooper_Flagg.slice(0,3),[14500000,2,3])
 assert.deepEqual(contracts.Daniel_Gafford.slice(0,3),[17300000,3,3])
 assert.deepEqual(contracts['Trayce_Jackson-Davis'].slice(0,3),[2400000,1,1])
-assert.equal(Object.values(contracts).filter(c=>c[1]>0).length,344)
+assert.equal(Object.values(contracts).filter(c=>c[1]>0).length,400)
 for(const p of all){
   const c=contracts[p.key]
   assert.equal(Boolean(c),!p.tag.includes('TW'),p.name)
@@ -184,3 +184,8 @@ for(const right of ['1-2029-10-Second-0','1-2029-13-First-0','1-2031-6-Swap-0','
 for(const right of ['1-2032-16-First-0','1-2029-17-First-0','1-2032-6-First-14']){
   assert.equal(searchOffers(pool,'Derrick_White',{partner:6,plan:'Contend',right}).offers.length,0)
 }
+
+assert.equal(searchOffers(pool,'Derrick_White',{right:1}).offers.length,0)
+assert.equal(contracts.Victor_Wembanyama[2],6)
+assert.equal(contracts.Jaylon_Tyson[1],2)
+assert.ok(blocked(pool.Jevon_Carter)&&blocked(pool.Jordan_McLaughlin))
