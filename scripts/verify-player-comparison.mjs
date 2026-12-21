@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {displaySummary,createComparisonLoader} from '../src/lib/player-comparison.ts';
+const appearances=JSON.parse(readFileSync('src/lib/location-games.json'));
+assert.equal(appearances['2025-26']['2544'],60);
 const root='public/data/spatial-shot-selection/v4';
 const digest=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
 assert.equal(digest(`${root}/manifest.json`),'685aa02b5003cb292fbe0926b242a351200f0cd785a169c31942f8518ac03242');
@@ -15,6 +17,8 @@ const check=(source,scale=1)=>{
 for(const season of manifest.seasons){
   for(const file of readdirSync(`${root}/seasons/${season.season}/players`)){
     const p=JSON.parse(readFileSync(`${root}/seasons/${season.season}/players/${file}`));
+    const games=appearances[p.season][p.player_id];
+    assert.ok(Number.isInteger(games) && games>0);
     const before=JSON.stringify(p);players++;
     check(p.baseline_expected_points_per_attempt,100);
     check({mean:p.score.point,lower_90:p.score.lower_90,upper_90:p.score.upper_90});
@@ -22,6 +26,11 @@ for(const season of manifest.seasons){
     assert.equal(typeof p.availability_reason,'string');
     assert.deepEqual(p.sliders.map(s=>s.requested_share),[0,.05,.1,.15,.2,.25]);
     for(const s of p.sliders){
+      const ppg=displaySummary(s.season_gain,1/games);
+      for(const key of ['mean','lower_90','upper_90']){
+        if (!p.relocation_available) assert.equal(ppg[key],null);
+        else assert.ok(Math.abs(ppg[key]-s.gain_per_100[key]*p.observed_attempts/100/games)<1e-6);
+      }
       sliders++;check(s.relocated_expected_points_per_attempt,100);check(s.gain_per_100);
       assert.ok(Number.isFinite(s.actual_relocated_share)&&s.actual_relocated_share<=s.requested_share+1e-12);
       if(!p.relocation_available){unavailable++;assert.equal(p.score.point,null);assert.equal(s.gain_per_100.mean,null);assert.equal(s.relocated_expected_points_per_attempt.mean,null);}

@@ -150,7 +150,7 @@ if (shares) {
     document.querySelector('#gain p').firstChild.textContent =
       'At ' + selected + '% shifted · Middle 90%: ';
     document.querySelector('#gain span').textContent =
-      row.cells[2].textContent + ' points';
+      row.cells[2].textContent + ' PPG';
     for (const dot of document.querySelectorAll('[data-dot]'))
       dot.classList.toggle('on', dot.dataset.dot === selected);
   }
