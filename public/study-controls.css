@@ -230,11 +230,21 @@ body #main-content .sport-actions button:focus-visible {
   outline-offset: 3px;
 }
 body #main-content .rally-nav {
+  --link-gap: clamp(0.5rem, 4vw, 1.5rem);
   margin-block: 0.75rem;
+  column-gap: var(--link-gap);
+  container-type: inline-size;
 }
 body #main-content .rally-nav button {
   flex: 0 1 auto;
+  padding-inline: 0;
   border-width: 0 0 2px;
+  text-align: start;
+}
+@container (max-width: 18rem) {
+  body #main-content .rally-nav button {
+    flex-basis: 100%;
+  }
 }
 body #main-content .tennis-controls:has(.sport-actions) {
   grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));

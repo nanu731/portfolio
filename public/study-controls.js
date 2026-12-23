@@ -124,7 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const root = $("#results");
     if (root && location.pathname.includes("tennis-shots-and-errors")) {
       const nav = group("Match sections", "nav");
-      nav.classList.add("rally-nav");
+      nav.classList.add("wrap", "rally-nav");
       const links = [
         ["Rally court", ".rally-court"],
         ["Rally averages", "#timing-comparison"],
