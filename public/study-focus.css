@@ -7,7 +7,7 @@ body main#main-content{
  & .study-lead{order:3;flex:1 0 100%;min-width:0;font-size:1.1rem;line-height:1.32;margin:0;text-wrap:pretty}
  & .season-scope{order:2;margin:0}
  & .std-intro-actions:empty{display:none}
- & .study-resources{min-width:0;width:90%;max-width:74rem;margin:1rem auto;font:1rem/1.4 Georgia,serif;color:#14532d}
+ & .study-resources{min-width:0;width:min(1160px,calc(100% - 2 * var(--std-gutter, 5%)));margin:1rem auto;font:1rem/1.4 Georgia,serif;color:#14532d}
  & .study-resources :is(summary,a){color:inherit}
  & .study-resources .study-route{display:flex}
  & .study-resources .std-section-menu{position:relative}
@@ -64,13 +64,16 @@ body main#main-content{
    & .shared-controls button{background:transparent;color:#14532d;text-decoration:underline;border:none;min-height:44px}
  }
  & :is(#first-reason,#first-difference,.ranking .intro-small){display:none}
- & .twins-results{grid-template-columns:1fr}
+ & .twins-results{grid-template-columns:1fr;margin-inline:0}
+ & .player-actions #surprise{min-width:min(100%,7rem)}
  & .twins-map{margin-block:var(--m)}
  & .twins-answer{padding-block:var(--s)}
  & .mb-filters .mb-salary-controls{grid-column:1/-1;margin-block:var(--s)}
  & .mb-filter-actions{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s)}
  & .mb-filters{flex:1 1 12rem}
- & .mb-controls>label:has([data-mb-team]){grid-column:1/-1}
+ & :is(#mb-controls,.controls:has(>.pick-field)) select{height:max(48px,2.75rem)}
+ @media(max-width:44rem){ & .mb-controls label:has([data-mb-team]){grid-column:1/-1} }
+ @media(width > 44rem){ & .mb-controls{grid-template-columns:repeat(3,minmax(0,1fr))} }
  & .mb-filters .mb-secondary{grid-template-columns:1fr}
  & .mb-filter-actions:has(details[open]) details{flex-basis:100%}
  & draft-explorer{
@@ -79,6 +82,7 @@ body main#main-content{
    & .expected-reference h2{font-size:1.45rem}
    & .reference-comparison{display:block}
    & .pick-field{min-width:0}
+   & .target dl>div{display:flex;flex-direction:column;justify-content:space-between}
    & .controls:has(>.pick-field){grid-template-columns: minmax(0,3fr) minmax(0,2fr)}
    & .controls:has(>.pick-field) select{min-width:0}
    & .controls:has(>.pick-field) .pick-navigation{grid-template-columns:44px minmax(0,1fr) 44px}
@@ -89,9 +93,10 @@ body main#main-content{
  & .rally-play{margin-block:var(--s)}
  & .match-detail .ta-section{border:0;padding-block:var(--s)}
  & .tennis-explorer{
+   --tennis-bar-label:calc(5 * var(--type-small));
    & .tennis-controls{gap:var(--s);margin:0;padding-block:var(--s)}
    & .tennis-controls>div:not([hidden],.tennis-player-combobox){min-width:0}
-   & .tennis-controls select{min-width:0}
+   & .tennis-controls select{min-width:0;height:max(48px,2.9rem)}
    & .coverage{padding-block:var(--s);margin:0}
    & .coverage .stats{margin-block:var(--s)}
    & .section{margin-top:var(--s);padding-block:var(--s)}
@@ -175,6 +180,7 @@ body main#main-content.rally-study{
  & :is(.wrap,.study-resources){width:min(90%,72.5rem);max-width:72.5rem;margin-inline:auto;padding-inline:0}
  & .rally-play{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--l);padding-block:var(--m)}
  & .rally-court{max-width:none}
+ & .ta-filters :is(label,select){min-width:0;max-width:100%}
  & .ta-timing,& .ta-finding{max-width:none;width:100%}
  & .ta-section h2{font-size:clamp(1.5rem,2.6vw,2.3rem)}
  & .ta-finding{font-size:clamp(1.1rem,1.6vw,1.4rem);line-height:1.42}
@@ -190,4 +196,14 @@ body main#main-content.rally-study{
 }
 @media(max-width:34rem){
  body main#main-content.rally-study .point-sample p{grid-template-columns:minmax(0,1fr);gap:.15rem;overflow-wrap:anywhere}
+}
+
+/* Match the width of the quarterback comparison. */
+body[data-project="nfl"] #main-content :is(.std-intro, .nfl-methods) {
+  width: min(calc(100% - 2 * var(--std-gutter)), 50rem);
+  margin-inline: auto;
+}
+body[data-project="nfl"] #main-content .nfl-methods summary {
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
