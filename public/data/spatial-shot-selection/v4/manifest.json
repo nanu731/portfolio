@@ -85,8 +85,8 @@
   "payload_files": [
     {
       "path": "players.json",
-      "bytes": 1613142,
-      "sha256": "e78e4c68ba22e74e45b95bb5b26d6b4a7a01494a271e96016cbd9318e923732e"
+      "bytes": 1052721,
+      "sha256": "8e4a4e932461757edce2b1a0aa15cacec3b24d6e8fa1d79abe561f39bedee7c0"
     },
     {
       "path": "seasons/2021-22/players.json",
