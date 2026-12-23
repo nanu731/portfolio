@@ -23,7 +23,9 @@ for (const hash of page.styleHashes) Astro.csp?.insertStyleHash(hash);
 <html lang="en">
   <head>
     <Fragment set:html={page.head} />
-    <link rel="stylesheet" href="/portfolio-shell.css" />
+    <link rel="stylesheet" href="/study-controls.css" />
+<script is:inline defer src="/study-controls.js"></script>
+<link rel="stylesheet" href="/portfolio-shell.css" />
     {['shots', 'comparison'].includes(page.kind) && <link rel="stylesheet" href="/shot-court-viewport.css" />}
     {page.slug !== 'nba-trade-lab' && <link rel="stylesheet" href="/study-focus.css" />}
   </head>

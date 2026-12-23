@@ -1,0 +1,364 @@
+body .desk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 1rem 0;
+  font: inherit;
+}
+body .desk a,
+body .desk input {
+  font: inherit;
+  background: #f2e9ce;
+  color: #14532d;
+  border: 1px solid;
+  padding: 0.6em 0.85em;
+  min-height: 44px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+body .desk a:hover {
+  background: #14532d;
+  color: #f2e9ce;
+}
+body .desk input {
+  flex: 1;
+  min-width: 9rem;
+}
+body.home main .cover nav > span {
+  display: none;
+}
+body.home main .cover nav {
+  gap: 0;
+  padding: 0;
+  border: 0;
+}
+body.home main .cover nav a[data-cover] {
+  flex: 1;
+  justify-content: center;
+  border-width: 0 0 2px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  max-width: 12rem;
+  padding-inline: 0.5rem;
+}
+body.home main .cover nav a[data-cover][aria-current] {
+  text-decoration: none;
+  font-weight: 700;
+}
+body.home main .cover .poster h1 {
+  line-height: 1.11;
+  letter-spacing: -0.018em;
+  font-size: clamp(1.95rem, 4.2vw, 4.25rem);
+}
+body.home main .cover .poster .stamp {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  letter-spacing: 0.035em;
+  margin-bottom: 1rem;
+}
+body.home main .cover .poster p {
+  line-height: 1.45;
+}
+body.home main .cover .paths .way:last-child {
+  display: none;
+}
+body.home main .cover .paths .go {
+  min-height: 48px;
+}
+
+body .desk span {
+  font-size: 1rem;
+}
+@media (max-width: 35rem) {
+  body.home main .cover .poster .paths {
+    display: grid;
+    gap: 0.3rem;
+  }
+  body.home main .cover .poster .paths .go {
+    justify-content: center;
+  }
+}
+body .cover .paths .go {
+  font-weight: bold;
+}
+body .cover .paths {
+  gap: 1rem;
+}
+body .directory li[hidden] {
+  display: none !important;
+}
+body .portfolio-menu a,
+body .entry {
+  text-underline-offset: 0.22em;
+}
+body .entry:focus-visible,
+body .desk :focus-visible {
+  outline: 3px solid #9c3d1e;
+  outline-offset: 3px;
+}
+body .desk a:active {
+  transform: translateY(1px);
+}
+body main textarea:focus,
+body main input:focus {
+  outline: 3px solid #9c3d1e;
+  outline-offset: 2px;
+}
+
+body main#main-content .twins-answer {
+  border-inline-start: 4px solid #9c3d1e;
+  padding-inline-start: 1rem;
+  text-align: start;
+}
+body
+  main#main-content
+  .twins-answer
+  :is(#first-reason, #first-difference):not(:empty) {
+  display: block;
+  margin: 0.45rem 0 0;
+  font-size: 1.08rem;
+  line-height: 1.35;
+  text-align: start;
+}
+body main#main-content .twins-answer #first-reason:not(:empty)::before {
+  content: "Closest stat  ·  ";
+  font-weight: 700;
+}
+body main#main-content .twins-answer #first-difference:not(:empty)::before {
+  content: "Contrast  ·  ";
+  font-weight: 700;
+}
+body main#main-content .ranking .match[aria-pressed="true"] {
+  box-shadow: inset 0.28rem 0 currentColor;
+}
+body main#main-content .p-choices {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, max(44px, 2.9em)), 1fr)
+  );
+  gap: 3px;
+  max-width: 100%;
+  width: 100%;
+  margin-block: 0.4rem;
+  font-size: 1rem;
+}
+body main#main-content .p-choices button {
+  min-height: 44px;
+  min-width: 0;
+  border: 1px solid #14532d;
+  padding: 0.25rem 0;
+  background: #f2e9ce;
+  color: #14532d;
+  font: 600 1rem/1.2 var(--font-mono, monospace);
+  cursor: pointer;
+  text-decoration: none;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+body main#main-content .p-choices button[aria-pressed="true"] {
+  background: #14532d;
+  color: #f2e9ce;
+  text-decoration: underline;
+  text-underline-offset: 0.22rem;
+}
+body main#main-content .p-choices button:focus-visible {
+  outline: 3px solid #9c3d1e;
+  outline-offset: 2px;
+}
+body main#main-content .p-choices button:enabled:hover {
+  box-shadow: inset 0 -4px currentColor;
+}
+body main#main-content .p-choices button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+body main#main-content .shared-controls fieldset label:has(input:checked) {
+  font-weight: bold;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+body main#main-content .shared-controls fieldset label {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+body main#main-content .p-shared {
+  grid-column: 1/-1;
+  width: 100%;
+  max-width: 32rem;
+}
+body main#main-content .p-shared label {
+  display: block;
+}
+body main#main-content input.p-slider,
+body main#main-content .slider-block:has(.p-slider) .slider-ends {
+  display: none !important;
+}
+
+body #main-content .sport-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+}
+body #main-content .sport-actions button {
+  border: 1px solid currentColor;
+  color: #14532d;
+  background: #f2e9ce;
+  cursor: pointer;
+  font: 600 1rem/1.2 var(--body, Georgia, serif);
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  overflow-wrap: anywhere;
+  flex: 1 1 auto;
+}
+body
+  #main-content
+  .sport-actions
+  button:is(:hover, [aria-pressed="true"], :active) {
+  background: #14532d;
+  color: #f2e9ce;
+}
+body #main-content .sport-actions button:focus-visible {
+  outline: 3px solid #9c3d1e;
+  outline-offset: 3px;
+}
+body #main-content .rally-nav {
+  margin-block: 0.75rem;
+}
+body #main-content .rally-nav button {
+  flex: 0 1 auto;
+  border-width: 0 0 2px;
+}
+body #main-content .tennis-controls:has(.sport-actions) {
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  align-items: end;
+}
+body #main-content .tennis-controls:has(.sport-actions) > div {
+  grid-column: auto;
+}
+body #main-content .sport-actions button[hidden] {
+  display: none;
+}
+body #main-content #nfl-profile-panel .profile-readout > table {
+  table-layout: fixed;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+body #main-content #nfl-profile-panel .profile-readout > table :is(th, td) {
+  padding: 0.55rem 0.35rem;
+}
+body #main-content #nfl-profile-panel .profile-readout > table tbody tr:hover {
+  background: #d0be9e;
+}
+@media (min-width: 64rem) {
+  body #main-content #nfl-profile-panel:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: 1.5rem;
+    align-items: start;
+  }
+  #nfl-profile-panel > * {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+  #nfl-profile-panel > .radar-layout {
+    grid-area: 1/1;
+  }
+  #nfl-profile-panel > .nfl-radar-tools {
+    grid-area: 1/2;
+    margin: 0;
+  }
+}
+
+#mb-controls .mb-filters > summary {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+  min-height: 44px;
+}
+#mb-controls .mb-filters[open] {
+  padding-bottom: 1rem;
+}
+#mb-controls .mb-visible-context {
+  align-items: end;
+}
+#mb-explorer .mb-comparison dd {
+  font-variant-numeric: tabular-nums;
+}
+#mb-explorer .mb-ranked-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.pick-benchmark {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 0.7rem 0;
+  border-block: 1px solid currentColor;
+}
+.pick-benchmark button {
+  min-height: 44px;
+  min-width: 8rem;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0.4rem 0.8rem;
+}
+.pick-benchmark button:hover,
+.pick-benchmark button:active {
+  color: #f2e9ce;
+  background: #14532d;
+}
+.pick-benchmark output {
+  font: 500 0.9rem/1.5 var(--mono, monospace);
+  font-variant-numeric: tabular-nums;
+  white-space: pre-wrap;
+}
+
+#pairBoard .court .kit {
+  width: clamp(4rem, 10vw, 7rem);
+  margin: 0.55rem auto 0.35rem;
+}
+#pairBoard .court strong {
+  overflow-wrap: anywhere;
+}
+#pairBoard .court .replace {
+  min-height: 44px;
+  display: grid;
+  align-items: center;
+}
+#pairBoard #outcome .score {
+  font-variant-numeric: tabular-nums;
+}
+#pairBoard #choices [data-player] small {
+  font-variant-numeric: tabular-nums;
+}
+#pairBoard #choices [data-player]:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+#pairBoard #pickContext {
+  line-height: 1.3;
+  margin: 0.25rem 0 0.7rem;
+  overflow-wrap: anywhere;
+}
+#pairBoard #clearPicker[hidden] {
+  display: none;
+}
+#pairBoard #clearPicker {
+  min-height: 44px;
+  width: 100%;
+}
