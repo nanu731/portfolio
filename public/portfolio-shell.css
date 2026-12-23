@@ -25,7 +25,7 @@ header.portfolio-header {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: .25rem 1.5rem;
+  gap: .25rem clamp(.5rem, 2vw, 1.5rem);
   padding: .5rem var(--shell-inset);
 }
 .portfolio-header nav { display: flex; align-items: center; flex-wrap: wrap; }
@@ -131,8 +131,12 @@ body[data-project="rally"] .intro.wrap {
   .project-guide > details > summary { min-height: 76px; padding-block: 22px; }
 }
 
+@media (max-width: 22rem) {
+  .portfolio-header .portfolio-brand { gap: .375rem; }
+  .portfolio-brand img { width: 2.75rem; }
+}
 .portfolio-mobile-toggle { display: none; }
-@media (max-width: 48rem) {
+@media (max-width: 54rem) {
   .portfolio-mast:has(.portfolio-mobile-toggle) { display: flex; }
   .portfolio-mobile-toggle:not([hidden]) {
     display: inline-flex;
