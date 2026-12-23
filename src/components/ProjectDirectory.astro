@@ -34,7 +34,10 @@ const sports = [
 				{name} {ordered.filter(project => project.id.startsWith(prefix)).length}
 			</button>
 		))}
-		<span role="status" class="filter-count"></span>
+	</div>
+	<div class="desk" hidden data-study-search>
+		<input type="search" aria-label="Search visible studies" placeholder="Find a study or question" />
+		<span role="status"></span>
 	</div>
 	<ul>
 		{ordered.map(({ id, data }, index) => (
@@ -74,19 +77,23 @@ const sports = [
 		const buttons = filters.querySelectorAll<HTMLButtonElement>('button');
 		const rows = document.querySelectorAll<HTMLElement>('[data-study]');
 		const isIndex = !!filters.closest('.index-list');
-		const status = filters.querySelector('[role="status"]')!;
+		const search = document.querySelector<HTMLElement>('[data-study-search]')!;
+		const input = search.querySelector('input')!;
+		search.hidden = false;
+		input.addEventListener('input', applySport);
+		const status = search.querySelector('[role="status"]')!;
 		function applySport() {
 			const prefix = new URL(location.href).searchParams.get('sport') || '';
 			const match = Array.from(buttons).find(b => b.dataset.prefix === prefix) ?? buttons[0];
 			for (const b of buttons) b.setAttribute('aria-pressed', String(b === match));
 			let count = 0;
 			const sport = match.dataset.prefix;
+			const query = input.value.trim().toLowerCase();
 			for (const row of rows) {
-				row.hidden = !!sport && !row.dataset.study!.startsWith(sport + '-');
+				row.hidden = (!!sport && !row.dataset.study!.startsWith(sport + '-')) || !row.textContent.toLowerCase().includes(query);
 				if (!row.hidden) count++;
 			}
-			status.classList.toggle('unfiltered', count === rows.length);
-			status.textContent = isIndex
+			status.textContent = !count ? "No matches. Try another word." : isIndex
 				? count + ' of ' + rows.length + ' questions'
 				: count + (count === 1 ? ' project shown' : ' projects shown');
 		}
@@ -106,6 +113,7 @@ const sports = [
 				const target = document.getElementById(url.hash.slice(1));
 				if (!target) return;
 				event.preventDefault();
+				input.value = "";
 				history.pushState(null, '', url);
 				applySport();
 				target.focus({ preventScroll: true });
@@ -126,7 +134,7 @@ const sports = [
 	[data-filters] button[aria-pressed="true"] { background: var(--green); color: var(--cream); font-weight: 600; text-decoration: underline; text-underline-offset: var(--space-3xs); }
 	[data-filters] button:hover { text-decoration: underline; }
 	[data-filters] button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-	.filter-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+	.desk[hidden] { display: none !important; }
 	.related { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: var(--space-xs); font-weight: 600; }
 	.entry:has(+ .related) { padding-bottom: 0; }
 
