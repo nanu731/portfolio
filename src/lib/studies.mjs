@@ -1,6 +1,14 @@
 const shotRepo = 'nba-shot-analytics';
 const portfolio = 'portfolio/blob/main/';
 const studies = {
+  'nfl-run-the-ball': [
+    'Should Seattle have handed the ball to Marshawn Lynch?',
+    'Compare the two plans that include a pass. How much does the order matter?',
+    'Set pass turnover risk to 2%. Which plan leads now?',
+    'Give Seattle a fourth-down snap after every pair of inbounds stops. Where do three runs finish?',
+    'run-the-ball',
+    'Analysis',
+  ],
   'nba-statistical-twins': [
     '',
     'Compare Curry and Quickley on assists per 36 minutes and the share of shots from three.',

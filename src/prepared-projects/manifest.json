@@ -46,6 +46,11 @@
       "slug": "tennis-point-phases",
       "sourceSha256": "145e372ae61cd7251f2366997723c0f170d2d09df103e9c80078b292f9dfae8a",
       "pageSha256": "5cb209a42b842a6042f9d9ce35cb950c6631eb215ede66251801dddc0c637659"
+    },
+    {
+      "slug": "nfl-run-the-ball",
+      "sourceSha256": "290586e5e150ea9b09b94e5952f8475381c07efcf33aaed01686b1cfee340066",
+      "pageSha256": "5e14b806b6978726592b1c4b04c302fff00f3b73267b56e5fba79d3fc7a092ef"
     }
   ],
   "assets": {
