@@ -31,6 +31,8 @@ function tick(time) {
 
 async function loadScene() {
   const id = ++request;
+  seek.value = '0';
+  seek.removeAttribute('aria-valuetext');
   pause();
   seek.disabled = toggle.disabled = true;
   feedback.textContent = 'Loading replay…';
