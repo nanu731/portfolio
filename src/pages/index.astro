@@ -17,9 +17,9 @@ const covers = [
     drawing: '<circle r="144"/><path d="M-144 0H144M0-144V144M-100-103C-34-50-34 50-100 103M100-103C34-50 34 50 100 103"/>',
   },
   {
-    key: 'nfl', name: 'NFL', link: 'NFL in the index', slug: 'nfl-qbs-re-evaluated',
+    key: 'nfl', name: 'NFL', link: 'Both NFL studies', slug: 'nfl-qbs-re-evaluated',
     first: 'nfl-qbs-re-evaluated',
-    description: 'Compare 560 qualifying player-seasons using nflverse play-by-play. The estimates cannot isolate every team effect.',
+    description: 'Compare 560 qualifying quarterback seasons or revisit Seattle’s goal-line call in Super Bowl XLIX.',
     drawing: '<path d="M-195 0Q0-215 195 0Q0 215-195 0Z"/><path d="M-124-64Q-90 0-124 64M124-64Q90 0 124 64M-194 0H194M-64-20V20M-43-20V20M-22-20V20M0-20V20M22-20V20M43-20V20M64-20V20"/>',
   },
   {
@@ -53,6 +53,7 @@ const covers = [
             <p>{description}</p>
             <div class="paths">
               {key==='nba' ? <a class="go" href="#model">Try the model ↓</a> : <a class="go" href={'/projects/'+slug+'/'}>Open study →</a>}
+              {key==='nfl' && <a class="way" href="/projects/nfl-run-the-ball/">Run the Ball →</a>}
               <a class="way" href={'/?cover='+key+'&sport='+key+'#'+first}>{link} ↓</a>
               <a class="way" href={'/?cover='+key+'#home-projects'}>All projects ↓</a>
             </div>
