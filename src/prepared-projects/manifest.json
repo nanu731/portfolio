@@ -50,7 +50,7 @@
     {
       "slug": "nfl-run-the-ball",
       "sourceSha256": "4cf7b3fb656e46ac3b610afe79dba29e4a996fba5b2b9bada7d1f03a62d8172a",
-      "pageSha256": "c4fc36805b65db02831970c1f94a9147e267202a158e676815a88b6db205e066"
+      "pageSha256": "d8245ace7a43cf5a767eaf4e62f07de70ed5452a3cfccb65140b9256420fe241"
     }
   ],
   "assets": {
@@ -14475,8 +14475,8 @@
     "goal-line-3.webp": "d8bea747ee49edb4c4e31b6e03bd6be9311e2792e00818332c9399363ac4ded4",
     "goal-line-4.webp": "aa16fbd44706c18604091ee0a8062620268250d61af10be6eebc44faed1cd22c",
     "goal-line-5.webp": "41387b5c7c97adab2e6308144c3a462efbf7d873ff4fbc378f7fe86235eec38b",
-    "goal-line.css": "ac4123014e0554959099e79b0f0d6a70ca5576ea8a51eb9df7dd391f8ba6071f",
-    "goal-line.js": "aa2b941b0fd948d9af857d0e797c8115d3dc2c5a5240932bfb8d540f63acc148"
+    "goal-line.css": "f63edfff113aded270e5e19622abc41413a736ac2d56dcd622db668392e7653d",
+    "goal-line.js": "27b4d5f15ee5149bad3f20761f3e9b2ecf41f00f021e251d3f57501110033de3"
   },
   "integrationChanges": [
     {

@@ -1,74 +1,74 @@
 const reel = document.querySelector('#play-reel');
-const canvas = reel.querySelector('canvas');
-const ctx = canvas.getContext('2d');
-const select = reel.querySelector('select');
-const toggle = reel.querySelector('button');
-const seek = reel.querySelector('input');
-const feedback = reel.querySelector('[role=status]');
-const last = 159;
-let sheet, animation, started, request = 0;
+const sheet = new Image();
+const lastFrame = 159;
+const frameMs = 50;
 
-function draw(frame) {
-  seek.value = frame;
-  ctx.drawImage(sheet, frame % 10 * 360, Math.floor(frame / 10) * 200, 360, 200, 0, 0, 360, 200);
-  const phase = select.value === '5' ? 'Run and pass' : frame < 80 ? 'Run scenario' : 'Intercepted pass';
-  if (feedback.textContent !== phase) feedback.textContent = phase;
-  seek.setAttribute('aria-valuetext', phase + ', ' + (frame / 20).toFixed(1) + ' seconds');
-}
+function setupPlay(panel) {
+  const canvas = panel.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const button = panel.querySelector('button');
+  const offset = Number(panel.dataset.offset);
+  let frame = 0;
+  let animation = null;
+  let started;
 
-function pause() {
-  cancelAnimationFrame(animation);
-  animation = null;
-  toggle.textContent = Number(seek.value) === last ? 'Replay' : 'Play';
-}
-
-function tick(time) {
-  const frame = Math.max(0, Math.floor((time - started) / 50));
-  if (frame !== Number(seek.value)) draw(Math.min(frame, last));
-  if (frame >= last) pause();
-  else animation = requestAnimationFrame(tick);
-}
-
-async function loadScene() {
-  const id = ++request;
-  seek.value = '0';
-  seek.removeAttribute('aria-valuetext');
-  pause();
-  seek.disabled = toggle.disabled = true;
-  feedback.textContent = 'Loading replay…';
-  ctx.clearRect(0, 0, 360, 200);
-  sheet = null;
-  const image = new Image();
-  image.src = '/goal-line-' + select.value + '.webp';
-  try {
-    await image.decode();
-    if (id !== request) return;
-    sheet = image;
-    draw(0);
-    seek.disabled = false;
-    toggle.textContent = 'Play';
-  } catch {
-    if (id !== request) return;
-    feedback.textContent = 'Replay unavailable. Retry or choose another style.';
-    toggle.textContent = 'Retry';
+  function label(action) {
+    button.textContent = action;
+    button.setAttribute('aria-label', action + ' ' + panel.dataset.play);
   }
-  toggle.disabled = false;
+
+  // Each 360 × 200 frame contains two 98-pixel fields separated by four pixels.
+  function draw(index) {
+    frame = index;
+    const x = (frame % 10) * 360;
+    const y = Math.floor(frame / 10) * 200 + offset;
+    ctx.drawImage(sheet, x, y, 360, 98, 0, 0, 360, 98);
+  }
+
+  function pause() {
+    cancelAnimationFrame(animation);
+    animation = null;
+    label(frame === lastFrame ? 'Replay' : 'Play');
+  }
+
+  function tick(time) {
+    const next = Math.min(lastFrame, Math.floor((time - started) / frameMs));
+    if (next > frame) draw(next);
+    if (frame === lastFrame) pause();
+    else animation = requestAnimationFrame(tick);
+  }
+
+  button.addEventListener('click', () => {
+    if (!sheet.naturalWidth) return loadSheet();
+    if (animation !== null) return pause();
+    if (frame === lastFrame) draw(0);
+    started = performance.now() - frame * frameMs;
+    label('Pause');
+    animation = requestAnimationFrame(tick);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && animation !== null) pause();
+  });
+
+  return { button, draw, label };
 }
 
-toggle.addEventListener('click', () => {
-  if (!sheet) return loadScene();
-  if (animation != null) return pause();
-  if (Number(seek.value) === last) draw(0);
-  started = performance.now() - Number(seek.value) * 50;
-  toggle.textContent = 'Pause';
-  animation = requestAnimationFrame(tick);
-});
-seek.addEventListener('input', () => { pause(); draw(Number(seek.value)); });
-select.addEventListener('change', loadScene);
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden && animation != null) pause();
-});
-if (ctx) {
-  reel.hidden = false;
-  loadScene();
+const plays = Array.from(reel.querySelectorAll('[data-play]'), setupPlay);
+
+async function loadSheet() {
+  for (const { button } of plays) button.disabled = true;
+  sheet.src = '/goal-line-5.webp';
+  try {
+    await sheet.decode();
+    for (const { draw, label } of plays) {
+      draw(0);
+      label('Play');
+    }
+  } catch {
+    for (const { label } of plays) label('Retry');
+  }
+  for (const { button } of plays) button.disabled = false;
 }
+
+reel.hidden = false;
+loadSheet();
