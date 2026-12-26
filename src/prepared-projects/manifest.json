@@ -50,7 +50,7 @@
     {
       "slug": "nfl-run-the-ball",
       "sourceSha256": "290586e5e150ea9b09b94e5952f8475381c07efcf33aaed01686b1cfee340066",
-      "pageSha256": "5e14b806b6978726592b1c4b04c302fff00f3b73267b56e5fba79d3fc7a092ef"
+      "pageSha256": "7d0487704cc9b515d41a69f0c072c1a9cb941e98582927e5ad033858b43fa4b4"
     }
   ],
   "assets": {
@@ -14469,7 +14469,14 @@
     "nba-finder.js": "c214c76a70a379790247286ac1cd45c6877ebc17dd14a9199df98acf569bd13e",
     "nba-finder-ui.js": "01fa96faffb790d5035dda00d4de7d3cfdfa2c681091af81fcfd06bcc05b0a1b",
     "nba-draft-ledger.js": "351656ee5eee3d0b4465c80d5a3088e313c177f4cb6c93772a7c512e87f3db13",
-    "nba-assets.js": "004bdadb46c72f18baa56f34df35901a420050155086f3c82ca4491932044499"
+    "nba-assets.js": "004bdadb46c72f18baa56f34df35901a420050155086f3c82ca4491932044499",
+    "goal-line-1.webp": "4c7791335fc7ae50e7bc31edfc5a08b1b6a5c9499c50d04a9f1d72422348bcf1",
+    "goal-line-2.webp": "8e2ee94b2d0a6a881ae50f6f02a5d5ae779d2eef9fb2d7b120e3ce888b9fcc08",
+    "goal-line-3.webp": "d8bea747ee49edb4c4e31b6e03bd6be9311e2792e00818332c9399363ac4ded4",
+    "goal-line-4.webp": "aa16fbd44706c18604091ee0a8062620268250d61af10be6eebc44faed1cd22c",
+    "goal-line-5.webp": "41387b5c7c97adab2e6308144c3a462efbf7d873ff4fbc378f7fe86235eec38b",
+    "goal-line.css": "ac4123014e0554959099e79b0f0d6a70ca5576ea8a51eb9df7dd391f8ba6071f",
+    "goal-line.js": "85122e5d13a8165b71199cbaf5c2b0da4185b48416d425a783b5cbc81429763c"
   },
   "integrationChanges": [
     {
