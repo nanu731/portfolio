@@ -1,3 +1,7 @@
+import { attachBreakdown } from './goal-line-compare.js';
+
+attachBreakdown(document.querySelector('#goal-line'));
+
 const reel = document.querySelector('#play-reel');
 const sheet = new Image();
 const lastFrame = 159;
@@ -72,10 +76,3 @@ async function loadSheet() {
 
 reel.hidden = false;
 loadSheet();
-
-import { attachBreakdown } from './goal-line-compare.js';
-
-// The article initializes its controls in a separate module.
-document.addEventListener('DOMContentLoaded', () => {
-  attachBreakdown(document.querySelector('#goal-line'));
-}, { once: true });
