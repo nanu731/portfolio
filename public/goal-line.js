@@ -72,3 +72,10 @@ async function loadSheet() {
 
 reel.hidden = false;
 loadSheet();
+
+import { attachBreakdown } from './goal-line-compare.js';
+
+// The article initializes its controls in a separate module.
+document.addEventListener('DOMContentLoaded', () => {
+  attachBreakdown(document.querySelector('#goal-line'));
+}, { once: true });

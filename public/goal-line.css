@@ -27,3 +27,103 @@
 #play-reel button:disabled { opacity: .65; cursor: wait; }
 #play-reel button:enabled:hover { background: var(--accent); border-color: var(--accent); }
 #play-reel button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+#goal-line .line { align-items:center; flex-wrap:wrap }
+#goal-line .math-hint { margin:.25rem 0 1rem; font-size:1rem }
+#goal-line .math-toggle,.math-panel button,.math-panel summary {
+  color:inherit; background:transparent; cursor:pointer; font:inherit; min-height:44px;
+  border:0; padding:0; text-align:left;
+}
+#goal-line .math-toggle {
+  padding:0 .4rem; margin-left:auto; white-space:nowrap; font-weight:700;
+  text-decoration:underline; text-underline-offset:.24em; text-decoration-thickness:2px;
+}
+.math-toggle::after { content:'＋'; margin-left:.45rem; display:inline-block }
+.math-toggle[aria-expanded=true]::after { content:'−' }
+#goal-line .math-toggle:is(:hover,[aria-expanded=true]),.math-panel .total {
+  background:var(--green); color:var(--cream);
+}
+#goal-line :is(.math-toggle,.math-panel button,.math-panel summary):focus-visible {
+  outline:3px solid var(--accent); outline-offset:3px;
+}
+#goal-line .math-panel {
+  box-sizing:border-box; font:1.08rem/1.45 Source,Georgia,serif; color:var(--green);
+  background:var(--cream); border:1px solid; padding:0 clamp(.8rem,3vw,1.6rem) 1rem;
+  overflow-wrap:anywhere; margin:1rem 0; text-align:left;
+}
+#goal-line dialog.math-panel {
+  margin:auto; width:min(44rem,95vw); max-height:88dvh; overscroll-behavior:contain;
+}
+.math-panel::backdrop { background:rgb(0 32 20 / .65) }
+#goal-line .math-panel header,
+.math-panel dl div {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.25rem .8rem;
+}
+#goal-line .math-panel header {
+  background:var(--cream); padding:.45rem 0; border-bottom:2px solid; position:static;
+}
+#goal-line .math-panel h3 { font:bold 1.24rem/1.25 Source,Georgia,serif; margin:0 }
+.math-panel button,.math-panel summary {text-decoration:underline;text-underline-offset:.2rem}
+#goal-line .math-panel p {font:inherit; margin:.8rem 0;max-width:65ch}
+.math-panel .work {margin-top:.45rem}
+.math-panel .work b {font-weight:400}
+.math-panel .work span,.math-panel dd,.math-panel .total {
+  display:block; font: .94rem/1.6 Plex,monospace; margin:0;
+}
+.math-panel .total {padding:.75rem;text-align:center}
+.math-panel .total strong {font-size:1.2em}
+.math-panel .rates summary {padding:.6rem 0;box-sizing:border-box}
+.math-panel dl div {padding:.35rem 0;border-bottom:1px solid}
+#goal-line .math-panel .symbols {font-size:.95rem;border-left:3px solid;padding-left:.7rem}
+#goal-line .math-panel .symbols {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));
+  column-gap:1.2rem; margin:.7rem 0 1rem; max-width:none;
+}
+#goal-line .math-panel .symbols :is(dt,dd) {margin:0;font-size:.95rem}
+#goal-line .math-panel .symbols div {padding:.2rem 0}
+
+/* Focused probability views */
+#goal-line dialog.compare header {
+  position:sticky;top:0;z-index:1;
+}
+#goal-line dialog.compare {width:min(39rem,96vw);scroll-padding-top:6rem}
+.math-panel .viz-hero {margin-top:1rem;line-height:1.1;font-size:1.3rem}
+.math-panel .viz-hero strong {font:600 clamp(2.1rem,6vw,3rem)/1 Plex,monospace}
+.math-panel .viz-caption {
+  border-top:1px solid; padding:.8rem 0; font:600 .87rem/1.4 Plex,monospace;
+  text-transform:uppercase; letter-spacing:.04em
+}
+.math-panel .branch {border-top:1px solid var(--sand)}
+#goal-line .branch summary,.math-panel .split,.math-panel .compare-plan>div {
+  display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .55rem;
+  justify-content:space-between;padding:.35rem 0;
+}
+#goal-line .branch summary {text-decoration:none;list-style:none}
+.math-panel .branch summary::-webkit-details-marker {display:none}
+.math-panel .branch summary span {text-decoration:underline;text-underline-offset:.2rem;flex:1 1 7rem}
+.math-panel .branch summary::before {
+  content:'';width:.8rem;height:.8rem;border-radius:50%;background:var(--paint);
+}
+.math-panel .shade-0 {--paint:#105638}
+.math-panel .shade-1 {--paint:#237d86}
+.math-panel .shade-2 {--paint:#b96716}
+.math-panel .branch summary::after {content:'+';font-size:1.3rem}
+.math-panel .branch[open] summary::after {content:'−'}
+.math-panel .branch-body {padding:.4rem .7rem .9rem;border-left:3px solid var(--paint);margin-bottom:.65rem}
+.math-panel .branch b,.math-panel .compare-plan b {font:600 .96rem/1.45 Plex,monospace}
+.math-panel .compare-plan {padding:.35rem .75rem;margin:.3rem 0}
+.math-panel .chosen {outline:2px solid}
+.math-panel .band-count {display:block;background:#c6b799}
+.math-panel .compare-plan small,#goal-line .math-panel .fine {font-size:.93rem}
+@media(max-width:30rem) {
+  #goal-line .branch summary {display:grid;grid-template-columns:auto 1fr auto}
+  .math-panel .branch summary b {grid-column:2}
+  .math-panel .branch summary::after {grid-column:3;grid-row:1/3}
+}
+
+#goal-line dialog.compare header button {min-width:44px;text-align:center}
+#goal-line dialog.compare header h3 {flex:1;min-width:0}
+@media(max-height:28rem) {
+  #goal-line dialog.compare header {position:static}
+}
+html:has(dialog.compare[open]) {overflow:hidden}
