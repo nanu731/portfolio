@@ -1,4 +1,4 @@
-import { paths, factors, contributions, probability } from './goal-line-paths.js';
+import { paths, factors, contributions, probability, ranking } from './goal-line-paths.js';
 
 const downs = ['2nd', '3rd', '4th'];
 const pct = (value, digits = 2) => (100 * value).toFixed(digits) + '%';
@@ -28,15 +28,24 @@ function equation(path, rates) {
     <span>${keys.join(' × ')} ≈ ${keys.map(k => rates[k].toFixed(4)).join(' × ')} ≈ ${pct(probability(path, rates))}</span></div>`;
 }
 
-function render(plan, clock, risk) {
-  const rates = factors(clock, risk);
+function explainLeader({ scores, best, next, gap }, clock, risk) {
+  const reasons = [
+    'At zero assumed pass turnover risk, throwing first avoids losing the ball on a run before the pass. An incompletion saves the timeout for two runs.',
+    `With ${pct(risk, 0)} turnover risk per pass, running first limits the throw to the 41% of drives where the run is stopped and Seattle keeps possession. An incompletion still leaves a final carry.`,
+    `With a ${pct(clock, 0)} chance of getting the last snap after two stops, Seattle can usually try a third carry. That extra chance outweighs the clock benefit of throwing at ${pct(risk, 0)} pass turnover risk.`,
+  ];
+  const margin = gap.toFixed(gap < 0.01 ? 3 : 2);
+  return `${plans[best]} leads at ${pct(scores[best], gap < 0.1 ? 3 : 1)}, ${margin} percentage ${Number(margin) === 1 ? 'point' : 'points'} ahead of ${plans[next]}. ${reasons[best]}`;
+}
+
+function render(plan, rates, risk, best) {
   const values = {
     R: '122 / 210', S: '86 / 210', P: '61 / 106', B: '4 / 106',
     I: '41 / 106 − T', T: pct(risk, 0), C: pct(clock, 0),
   };
   const symbols = `<dl class="symbols">${[...(plan === 2 ? 'RSC' : 'RSPBITC')].map(key =>
       `<div><dt><b>${key}</b> · ${names[key]}</dt><dd>${values[key]}</dd></div>`).join('')}</dl>`;
-  return visual(plan, rates) + symbols + inputs(plan, risk);
+  return visual(plan, rates, best) + symbols + inputs(plan, risk);
 }
 
 export function attachBreakdown(chart) {
@@ -44,7 +53,7 @@ export function attachBreakdown(chart) {
   panel.className = 'math-panel compare';
   panel.id = 'math-panel';
   panel.setAttribute('aria-labelledby', 'math-title');
-  panel.innerHTML = '<header><h3 id="math-title"></h3><button type="button">Close</button></header><div class="math-body"></div>';
+  panel.innerHTML = '<header><h3 id="math-title"></h3><button type="button">Close</button></header><p class="leader-note" role="status"></p><div class="math-body"></div>';
   chart.append(panel);
   const body = panel.querySelector('.math-body');
   body.addEventListener('toggle', event => {
@@ -84,11 +93,19 @@ export function attachBreakdown(chart) {
     const clock = chart.querySelector('#clock').valueAsNumber / 100;
     const risk = chart.querySelector('#risk').valueAsNumber / 100;
     const rates = factors(clock, risk);
+    const rank = ranking(rates);
+    const explanation = explainLeader(rank, clock, risk);
+    chart.querySelector('.result').textContent = explanation;
+    const note = panel.querySelector('.leader-note');
+    if (note.textContent !== explanation) note.textContent = explanation;
     rows.forEach((row, i) => {
+      const leading = i === rank.best;
+      row.classList.toggle('leading', leading);
+      row.querySelector('.best-tag').hidden = !leading;
       const name = row.querySelector('strong').textContent;
-      const value = pct(sum(contributions(i, rates)), 1);
+      const value = pct(rank.scores[i], 1);
       const button = row.querySelector('.math-toggle');
-      button.setAttribute('aria-label', value + ' · ' + name);
+      button.setAttribute('aria-label', value + ' · ' + name + (leading ? ' · Highest touchdown chance' : ''));
       button.setAttribute('aria-expanded', String(active >= 0 && button === opener));
       if (i === active) panel.querySelector('h3').textContent = name + ' · ' + value;
     });
@@ -96,7 +113,7 @@ export function attachBreakdown(chart) {
     // Keep the reader's place while the calculations change underneath.
     const expanded = [...body.querySelectorAll('details')].map(item => item.open);
     const top = panel.scrollTop;
-    body.innerHTML = render(active, clock, risk);
+    body.innerHTML = render(active, rates, risk, rank.best);
     body.querySelectorAll('details').forEach((item, i) => {
       item.open = expanded[i] ?? false;
     });
@@ -124,6 +141,7 @@ export function attachBreakdown(chart) {
     button.setAttribute('aria-haspopup', 'dialog');
     value.replaceWith(button);
     button.append(value);
+    button.insertAdjacentHTML('beforeend', '<span hidden class="best-tag">Best</span>');
     button.addEventListener('click', () => {
       if (active === i) return close();
       opener = button;
@@ -160,7 +178,7 @@ function strip(parts) {
   return `<svg class="band-count" aria-hidden="true" width="100%" height="18">${bars.join('')}</svg>`;
 }
 
-function visual(plan, rates) {
+function visual(plan, rates, best) {
   const parts = contributions(plan, rates);
   const total = sum(parts);
   const count = perThousand(total);
@@ -171,8 +189,8 @@ function visual(plan, rates) {
       ${plans.map((name,i) => {
         const other = contributions(i,rates);
         const diff = 1000 * (sum(other)-total);
-        return `<button type="button" data-plan="${i}" aria-pressed="${plan === i}" class="compare-plan ${plan===i?'chosen':''}"><span><strong>${name}</strong><b>${pct(sum(other), 1)} · ${perThousand(sum(other))} TD</b></span>
-          ${strip(other)}<small>${i===plan?'Selected plan':Math.abs(diff)<.05?'Within 0.05 TD of selected plan':Math.abs(diff).toFixed(1)+(diff>0?' more':' fewer')+' than selected'}</small></button>`;
+        return `<button type="button" data-plan="${i}" aria-pressed="${plan === i}" class="compare-plan ${best===i?'leading':''} ${plan===i?'chosen':''}"><span><strong>${name}</strong><b>${pct(sum(other), 1)} · ${perThousand(sum(other))} TD</b></span>
+          ${strip(other)}<small>${best===i?'<span class="best-tag">Best</span> ':''}${i===plan?'Selected plan':Math.abs(diff)<.05?'Within 0.05 TD of selected plan':Math.abs(diff).toFixed(1)+(diff>0?' more':' fewer')+' than selected'}</small></button>`;
       }).join('')}
       <p>Sand shows drives without a touchdown. Select a down to compare how often each plan scores on that play.</p>
       ${parts.map((n,i)=>detail(`<span>${downs[i]} down</span><b>${perThousand(n)} TD</b>`,paths[plan][i],i,

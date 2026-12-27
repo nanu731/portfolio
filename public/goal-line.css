@@ -158,3 +158,19 @@ html:has(dialog.compare[open]) {overflow:hidden}
   #goal-line dialog.compare header {position:relative}
   #goal-line dialog.compare {scroll-padding-top:1rem}
 }
+
+/* The highlighted leader can differ from the outlined plan being inspected. */
+#goal-line .best-tag:not([hidden]) {
+  display:inline-block; padding:.15rem .4rem; border-radius:.2rem;
+  background:var(--green); color:var(--cream);
+  font:600 .82rem/1.25 Plex,monospace; vertical-align:middle;
+}
+#goal-line .math-toggle .best-tag {margin-left:.5rem}
+#goal-line .math-toggle:hover .best-tag {background:var(--cream);color:var(--green)}
+#goal-line .compare-plan.leading {background:#dce8cc;border-color:var(--green)}
+#goal-line .math-panel .leader-note {
+  border-left:4px solid var(--green); background:#dce8cc;
+  padding:.6rem .85rem; font-size:1rem;
+}
+#goal-line .plan.leading .score {fill:var(--green)}
+#goal-line .plan:not(.leading) .score {fill:#47756a}

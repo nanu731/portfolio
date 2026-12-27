@@ -14475,10 +14475,10 @@
     "goal-line-3.webp": "d8bea747ee49edb4c4e31b6e03bd6be9311e2792e00818332c9399363ac4ded4",
     "goal-line-4.webp": "aa16fbd44706c18604091ee0a8062620268250d61af10be6eebc44faed1cd22c",
     "goal-line-5.webp": "41387b5c7c97adab2e6308144c3a462efbf7d873ff4fbc378f7fe86235eec38b",
-    "goal-line.css": "0c44fe55c0bdb27d651685f35f966fe5769f19a170b50df9ba283326f7e13c27",
+    "goal-line.css": "5b9127a7cd67d1b856cf92477c6711d4301655fd64bc7123c0ad8d6815015153",
     "goal-line.js": "fb0ceff19c0ba97d597d5f7f880f4e35929fab58df848f0d048566a010d28509",
-    "goal-line-paths.js": "a157a74a4d02edb0bb6145bae9956e5eff042a6a4e4cdbe63c113999cf373349",
-    "goal-line-compare.js": "c8b7da65e4301ddd5004d3b9fa52e5b18d8979a28400962c356a28722eb67021"
+    "goal-line-paths.js": "a5ac4125fd6d6e4ec6fa373dbda7bf75bfd1c8d80aad573ef2afaa0a86a0c789",
+    "goal-line-compare.js": "5c49032cde999796e7b0080dd2364280a4132c5d76ecbf651fc980084e5a1dbb"
   },
   "integrationChanges": [
     {
