@@ -87,12 +87,8 @@
   position:sticky;top:0;z-index:1;
 }
 #goal-line dialog.compare {width:min(39rem,96vw);scroll-padding-top:6rem}
-.math-panel .viz-hero {margin-top:1rem;line-height:1.1;font-size:1.3rem}
+.math-panel .viz-hero {margin:1rem 0;line-height:1.1;font-size:1.3rem}
 .math-panel .viz-hero strong {font:600 clamp(2.1rem,6vw,3rem)/1 Plex,monospace}
-.math-panel .viz-caption {
-  border-top:1px solid; padding:.8rem 0; font:600 .87rem/1.4 Plex,monospace;
-  text-transform:uppercase; letter-spacing:.04em
-}
 .math-panel .branch {border-top:1px solid var(--sand)}
 #goal-line .branch summary,.math-panel .split,.math-panel .compare-plan>div {
   display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .55rem;
@@ -127,3 +123,32 @@
   #goal-line dialog.compare header {position:static}
 }
 html:has(dialog.compare[open]) {overflow:hidden}
+
+/* Keep both assumptions in reach while reading the selected down. */
+#goal-line dialog.compare .controls {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr)) auto;
+  align-items:end;
+  gap:.8rem;
+  width:100%;
+  margin:0;
+  font:600 1rem/1.25 Source,Georgia,serif;
+}
+#goal-line dialog.compare .line {gap:.25rem; align-items:baseline; flex-wrap:nowrap}
+#goal-line dialog.compare output {font-weight:bold; min-width:4ch; text-align:right}
+#goal-line dialog.compare input {display:block; width:100%; min-width:0; height:44px}
+#goal-line dialog.compare .controls button {padding:.2rem .4rem; margin:0}
+#goal-line dialog.compare {scroll-padding-top:12rem}
+#goal-line dialog.compare .compare-plan b {white-space:normal}
+@media(max-width:38rem) {
+  #goal-line dialog.compare .controls {grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem}
+  #goal-line dialog.compare .controls button {position:absolute; right:3.8rem; top:.45rem}
+  #goal-line dialog.compare header {position:sticky}
+  #goal-line dialog.compare header h3 {margin-right:3.8rem; font-size:1rem}
+  #goal-line dialog.compare .line {display:grid; gap:.2rem}
+  #goal-line dialog.compare output {text-align:left}
+}
+@media(max-height:32rem) {
+  #goal-line dialog.compare header {position:relative}
+  #goal-line dialog.compare {scroll-padding-top:1rem}
+}
