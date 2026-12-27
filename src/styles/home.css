@@ -544,3 +544,32 @@
 .home .directory {
   padding-block: var(--space-m) var(--space-xl);
 }
+
+/* The fourth destination opens a library, outside the rotating sport covers. */
+body.home main .cover nav a.knicks-link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  max-width: 12rem;
+  min-height: 48px;
+  padding-inline: .5rem;
+  border-width: 0 0 2px;
+}
+@media (max-width: 26rem) {
+  body.home main .cover nav a:is([data-cover],.knicks-link) {
+    padding-inline: .125rem;
+    font-size: .9375rem;
+  }
+}
+.home .cover .spread { container-type: inline-size; }
+@container (max-width: 17rem) {
+  body.home main .cover nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body.home main .cover nav a:is([data-cover],.knicks-link) {
+    min-width: 0;
+    padding-inline: 0;
+  }
+}

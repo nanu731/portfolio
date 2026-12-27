@@ -1,0 +1,13 @@
+---
+import type { Study } from '../lib/knicks';
+interface Props { study: Study }
+const { study } = Astro.props;
+---
+<figure class="k-comparison">
+  <figcaption>{study.measure}</figcaption>
+  <dl>
+    {study.comparison.map(([label, value]) => (
+      <div><dt>{label}</dt><dd>{value}</dd></div>
+    ))}
+  </dl>
+</figure>

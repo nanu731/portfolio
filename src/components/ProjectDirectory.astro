@@ -9,11 +9,23 @@ const comparison = getPreparedProject('nba-player-comparison');
 const Heading = home ? 'h2' : 'h1';
 // Keep Rally Tracker first among the two tennis studies, just before Draft Success.
 const priority = (id: string) => id === 'nba-statistical-twins' ? -1 : id === 'nba-draft-success' ? 2 : id === 'tennis-point-phases' ? 1 : 0;
-const ordered = projects.slice().sort((a, b) => priority(a.id) - priority(b.id));
+const ordered = [
+  ...projects.slice().sort((a, b) => priority(a.id) - priority(b.id)),
+  {
+    id: 'knicks-research',
+    data: {
+      title: 'Knicks research', question: 'Which habits should the Knicks change?',
+      seasons: '30 studies · 2026–27', draft: false,
+      dataset: '29 Knicks games and 409 games between other teams through December 23, 2026.',
+      method: 'Compare player development and team strategy decisions against similar situations and test where the conclusions break down.',
+    },
+  },
+];
 const sports = [
 	{ prefix: 'nba-', name: 'NBA' },
 	{ prefix: 'nfl-', name: 'NFL' },
 	{ prefix: 'tennis-', name: 'Tennis' },
+	{ prefix: 'knicks-', name: 'Knicks' },
 ].filter(sport => ordered.some(project => project.id.startsWith(sport.prefix)));
 ---
 <div class="heading">
@@ -42,7 +54,7 @@ const sports = [
 	<ul>
 		{ordered.map(({ id, data }, index) => (
 			<li data-study={id}>
-				<a id={id} class="entry" href={`/projects/${id}/`}>
+				<a id={id} class="entry" href={id === 'knicks-research' ? '/knicks/' : `/projects/${id}/`}>
 					{home && <span class="serial" aria-hidden="true">{String(index+1).padStart(2, '0')}</span>}
 					<span class="name">{data.title}{data.draft && ' · draft'}</span>
 					<span class="question">{data.question}</span>

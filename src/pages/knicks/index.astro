@@ -1,0 +1,109 @@
+---
+import Knicks from '../../layouts/Knicks.astro';
+import Comparison from '../../components/KnicksComparison.astro';
+import { sections, methods, href } from '../../lib/knicks';
+---
+<Knicks title="New York Knicks research" description="Explore 30 coaching questions about Knicks player development and team strategy, with evidence and a practical next check for each.">
+  <div class="band--green">
+    <div class="spread k-intro">
+      <nav class="k-sports" aria-label="Featured sport">
+        <a href="/?cover=nba#featured">NBA</a>
+        <a href="/?cover=nfl#featured">NFL</a>
+        <a href="/?cover=tennis#featured">Tennis</a>
+        <a href="/knicks/" aria-current="page">Knicks</a>
+      </nav>
+      <div class="k-opening">
+        <div>
+          <p class="k-label">New York · 2026–27</p>
+          <h1>Knicks research</h1>
+          <p>What should the Knicks change? Across 29 games, a few habits deserve a closer look. None yet makes a clear case for a new play or rotation.</p>
+          <nav class="k-jumps" aria-label="Study categories">
+            {sections.map(section => <a href={'#'+section.id}>{section.title} ↓</a>)}
+          </nav>
+        </div>
+        <svg aria-hidden="true" class="k-court" viewBox="0 0 460 288" fill="none" stroke="currentColor" stroke-width="2.5">
+          <g opacity=".65">
+            <path d="M10 12H450V276H10Z M89 276V202A141 141 0 0 1 371 202V276" />
+            <path d="M168 276V136H292V276 M208 253H252 M230 253V246 M193 12a37 37 0 0 0 74 0"/>
+            <circle cx="230" cy="136" r="43"/><circle cx="230" cy="239" r="7"/>
+          </g>
+          <g stroke-width="4">
+            <circle cx="48" cy="233" r="10"/><circle cx="389" cy="111" r="10"/>
+            <circle cx="124" cy="81" r="10"/><circle cx="282" cy="59" r="10"/>
+            <circle cx="331" cy="215" r="10" fill="currentColor"/>
+            <path d="M94 200l15 15m0-15-15 15 M151 110l15 15m0-15-15 15 M253 87l15 15m0-15-15 15 M349 140l15 15m0-15-15 15 M302 224l15 15m0-15-15 15"/>
+            <path d="M313 208Q220 175 67 229" stroke-dasharray="8 7"/>
+            <path d="m80 214-14 15 21 4M140 77Q194 76 219 209m-15-16 15 17 8-20"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="spread k-library">
+    <div class="k-tools">
+      <div class="k-find" hidden>
+        <label for="question">Find a study</label>
+        <input id="question" type="search" placeholder="Player, topic or study ID" autocomplete="off"/>
+        <button type="button" hidden>Clear</button>
+        <span role="status"></span>
+      </div>
+      <a href={href(methods)} class="k-methods" data-entry="000" data-topic={methods.title}>Study 000 · Data checks →</a>
+    </div>
+    <div class="k-groups">
+      {sections.map(({id,title,entries}) => (
+        <section aria-labelledby={id}>
+          <h2 id={id} tabindex="-1">{title}</h2>
+          <ul>
+            {entries.map((study, i) => (
+              <li data-entry={study.id} data-topic={study.title}>
+                <a class:list={['k-row', { 'k-lead': i === 0 }]} href={href(study)} aria-labelledby={'code-' + study.id + ' ' + study.id}>
+                  <span class="k-code" id={'code-'+study.id}>{study.id}</span>
+                  <span class="k-question" id={study.id}>{study.question}</span>
+                  <span aria-hidden="true" class="k-arrow">→</span>
+                  {i === 0 && <><Comparison study={study}/><span class="k-call">{study.action}</span></>}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="k-empty" hidden>No matches in {title.toLowerCase()}.</p>
+        </section>
+      ))}
+    </div>
+    <p class="k-end">Exploratory studies · Games through December 23, 2026 · <a href="#main-content">Back to top ↑</a></p>
+  </div>
+</Knicks>
+<script>
+  const tools = document.querySelector<HTMLElement>('.k-find')!;
+  const input = tools.querySelector('input')!;
+  const clear = tools.querySelector('button')!;
+  const status = tools.querySelector('[role="status"]')!;
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-entry]')];
+  function filter() {
+    const query = input.value.trim().toLowerCase().replace(/[-’']/g, ' ');
+    let count = 0;
+    for (const row of rows) {
+      const text = [row.dataset.entry, row.dataset.topic, row.textContent].join(' ').toLowerCase().replace(/[-’']/g, ' ');
+      row.hidden = !text.includes(query);
+      if (!row.hidden) count++;
+    }
+    for (const message of document.querySelectorAll<HTMLElement>('.k-empty')) {
+      message.hidden = !!message.parentElement!.querySelector('li:not([hidden])');
+    }
+    clear.hidden = !input.value;
+    status.textContent = query ? count + ' of ' + rows.length + ' results' : '30 studies + methods';
+  }
+  function update() {
+    history.replaceState({ ...history.state, knicksQuery: input.value }, '');
+    filter();
+  }
+  function restore() {
+    input.value = history.state?.knicksQuery || '';
+    filter();
+  }
+  input.addEventListener('input', update);
+  clear.addEventListener('click', () => { input.value = ''; update(); input.focus(); });
+  window.addEventListener('pageshow', restore);
+  window.addEventListener('popstate', restore);
+  tools.hidden = false;
+  restore();
+</script>

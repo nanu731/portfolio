@@ -1,0 +1,684 @@
+[
+  {
+    "id": "PD03",
+    "title": "Anunoby at the rim",
+    "question": "Should Anunoby change his finish at the rim?",
+    "action": "Review Anunoby’s gather before changing his finish.",
+    "measure": "Shots blocked within five feet",
+    "comparison": [
+      [
+        "Drives",
+        "17 / 45"
+      ],
+      [
+        "Other shots",
+        "9 / 55"
+      ]
+    ],
+    "finding": "Defenders blocked 17/45 drives versus 9/55 other shots within five feet. The raw gap was 21.4 percentage points.",
+    "challenge": "Comparing attempts from similar distances cuts the gap to 12.6 percentage points. Within one foot, the direction reverses. Two of 65 players with shots at all the same distances had a larger adjusted gap.",
+    "next": "Compare blocked and clean finishes from the same distance. Pause before the release to check how Anunoby gathers the ball, where help arrives and whether a pass is open.",
+    "uncertainty": "New York +21.414 vs comparison +3.595 percentage points. 23 contributing games and 105 comparison records. The 99.5% interval for the gap runs from -6.604 to +40.439.",
+    "method": "Compare blocked shots on drives and other attempts inside five feet. Then give both groups the same mix of distances. Plays ending in a pass do not enter either group."
+  },
+  {
+    "id": "PD01",
+    "title": "Bridges after a three",
+    "question": "Does Bridges shoot fewer threes after a miss?",
+    "action": "Keep the same shooting cue for Bridges.",
+    "measure": "Change in next-shot three rate after a miss vs. a make · percentage points",
+    "comparison": [
+      [
+        "Bridges",
+        "−6.0 pp"
+      ],
+      [
+        "Comparable players",
+        "−11.1 pp"
+      ]
+    ],
+    "finding": "After a missed three his next-shot three rate fell 6.0 percentage points relative to a make. Peers fell 11.1.",
+    "challenge": "Only 14 games offered both triggers. Pooling changes the drop to 4.6 or 7.6 points.",
+    "next": "Count open catches and passes against like closeouts.",
+    "uncertainty": "One comparison per game in 14 games. The 99.5% interval for the difference against peers runs from −31.1 to +43.1 percentage points.",
+    "method": "Within each period, pair a Bridges three with his next shot before he leaves the floor. Give equal weight to games with both made and missed starting shots. Exclude end-of-period heaves."
+  },
+  {
+    "id": "PD02",
+    "title": "Towns on the offensive glass",
+    "question": "Should Towns shoot immediately after an offensive rebound?",
+    "action": "Let Towns read the traffic on a rebound.",
+    "measure": "Second shots made",
+    "comparison": [
+      [
+        "Within 2 seconds",
+        "10 / 16"
+      ],
+      [
+        "Later",
+        "24 / 36"
+      ]
+    ],
+    "finding": "He finished 10/16 retries inside two seconds and 24/36 later.",
+    "challenge": "The gap changes from +18.1 points at one second to −4.2 at two and +5.0 at three.",
+    "next": "Include resets and turnovers before setting a time target.",
+    "uncertainty": "New York -4.167 vs comparison -5.284 percentage points. 23 contributing games and 34 comparison records. The 99.5% interval for the gap runs from -41.657 to +40.293.",
+    "method": "Start with a Towns offensive rebound and compare his quick retries with his later retries. A pass or a reset can remove a difficult shot from the sample."
+  },
+  {
+    "id": "PD04",
+    "title": "Hart away from the ball",
+    "question": "Does Hart help teammates rebound?",
+    "action": "Keep Hart’s rebounding assignment.",
+    "measure": "Rebounds by other Knicks",
+    "comparison": [
+      [
+        "Hart on",
+        "103 / 596"
+      ],
+      [
+        "Hart off",
+        "107 / 420"
+      ]
+    ],
+    "finding": "Teammates collected 103/596 chances with him and 107/420 without him.",
+    "challenge": "Counting Hart’s 15 boards narrows the drop from 8.2 to 5.7 points. Different lineups may explain the rest.",
+    "next": "Grade team control and seals on comparable misses.",
+    "uncertainty": "New York -8.194 vs comparison -5.061 percentage points. 23 contributing games and 244 comparison records. The 99.5% interval for the gap runs from -11.378 to +4.919.",
+    "method": "Compare the share of missed shots recovered by other Knicks with Hart on and off the floor. Add his own rebounds back as a check on total team recovery."
+  },
+  {
+    "id": "PD05",
+    "title": "Brunson after pressure",
+    "question": "How well does Brunson escape a trap?",
+    "action": "Keep Brunson’s passing options open. The log can’t identify a trap.",
+    "measure": "Assists as a share of assists and turnovers",
+    "comparison": [
+      [
+        "Brunson",
+        "73.8%"
+      ],
+      [
+        "Comparison group",
+        "67.4%"
+      ]
+    ],
+    "finding": "Assists were 169/229 of his assists plus turnovers, versus 67.4% for the broad comparison.",
+    "challenge": "Against team assist leaders the 99.5% interval runs from −1.7 to +9.9 percentage points. A high assist share can reflect teammates making shots.",
+    "next": "Sample every trap, including plays with no assist, and record the available return pass.",
+    "uncertainty": "New York +73.799 vs comparison +67.396 percent. 28 contributing games and 95 comparison records. The 99.5% interval for the gap runs from +0.725 to +12.136.",
+    "method": "Divide assists by assists plus turnovers. Repeat the comparison against each team’s assist leader. Neither denominator counts how often the defense trapped the ball handler."
+  },
+  {
+    "id": "PD06",
+    "title": "Towns at the line",
+    "question": "Should Towns reset after missing a free throw?",
+    "action": "Keep Towns’ free-throw routine.",
+    "measure": "Second free throws made",
+    "comparison": [
+      [
+        "After a miss",
+        "11 / 13"
+      ],
+      [
+        "After a make",
+        "32 / 43"
+      ]
+    ],
+    "finding": "He made 11/13 second shots after a miss versus 32/43 after a make.",
+    "challenge": "Requiring adjacent rows erases all 13 first misses because each has a rebound entry.",
+    "next": "Pair by trip and measure actual interruptions separately.",
+    "uncertainty": "New York +10.197 vs comparison -4.223 percentage points. 21 contributing games and 146 comparison records. The 99.5% interval for the gap runs from -14.682 to +47.965.",
+    "method": "Match the first and second attempts of ordinary two-shot free-throw trips. Keep rebound entries between attempts so both makes and misses remain eligible."
+  },
+  {
+    "id": "PD07",
+    "title": "Brunson’s floater",
+    "question": "Should Brunson take fewer floaters?",
+    "action": "Compare Brunson’s floaters at the same distance.",
+    "measure": "Two-pointers made from 5 to 14 feet",
+    "comparison": [
+      [
+        "Floaters",
+        "26 / 72"
+      ],
+      [
+        "Other twos",
+        "55 / 121"
+      ]
+    ],
+    "finding": "He made 26/72 floaters and 55/121 other twos from five to fourteen feet.",
+    "challenge": "Matching distance shrinks the gap relative to peers from −10.7 to −5.6 percentage points.",
+    "next": "Separate transition and half-court attempts. Compare defender depth before changing shot choice.",
+    "uncertainty": "New York -9.343 vs comparison +1.349 percentage points. 28 contributing games and 233 comparison records. The 99.5% interval for the gap runs from -28.706 to +6.319.",
+    "method": "Compare floaters with other two-point attempts from five through fourteen feet. Check the same comparison after giving the shots an identical distance mix."
+  },
+  {
+    "id": "PD08",
+    "title": "Finding Bridges again",
+    "question": "Should the Knicks call a play to get Bridges a touch?",
+    "action": "Keep Bridges’ touches unscripted.",
+    "measure": "Threes as a share of his next attempts",
+    "comparison": [
+      [
+        "After 4+ teammate shots",
+        "3 / 5"
+      ],
+      [
+        "After 1–3",
+        "18 / 40"
+      ]
+    ],
+    "finding": "He took a three on 3/5 attempts after at least four teammate shots, versus 18/40 after shorter gaps.",
+    "challenge": "Only four games supplied both conditions. Shot gaps can contain touches.",
+    "next": "Track open catches through a full stint.",
+    "uncertainty": "New York +15.000 vs comparison +0.943 percentage points. 23 contributing games and 140 comparison records. The 99.5% interval for the gap runs from -59.396 to +79.446.",
+    "method": "Count teammate attempts between Bridges’ shots. Compare the share of his next shots that were threes after four or more teammate attempts versus one to three."
+  },
+  {
+    "id": "PD09",
+    "title": "Anunoby on the break",
+    "question": "Should Anunoby attack after a steal?",
+    "action": "Give Anunoby both outlet options.",
+    "measure": "Anunoby shooting first within eight seconds",
+    "comparison": [
+      [
+        "His steal",
+        "3 / 26"
+      ],
+      [
+        "Teammate’s steal",
+        "6 / 80"
+      ]
+    ],
+    "finding": "He took the first shot within eight seconds on 3/26 of his steals versus 6/80 teammate steals with him on court.",
+    "challenge": "Thirteen steals failed the rotation check. The difference was larger across peers.",
+    "next": "Match steal location and numbers ahead.",
+    "uncertainty": "New York +4.038 vs comparison +7.959 percentage points. 21 contributing games and 343 comparison records. The 99.5% interval for the gap runs from -23.721 to +14.650.",
+    "method": "After a steal with Anunoby on court, check whether he took the first shot within eight seconds. Exclude uncertain lineups."
+  },
+  {
+    "id": "PD10",
+    "title": "Who finds Hart again?",
+    "question": "Should Hart look for a return pass?",
+    "action": "Keep Hart’s return pass as an option.",
+    "measure": "Passer and scorer reversing roles",
+    "comparison": [
+      [
+        "Observed",
+        "6.9%"
+      ],
+      [
+        "Shuffled baseline",
+        "2.7%"
+      ]
+    ],
+    "finding": "Hart assisted the first basket in 87 pairs of consecutive assisted Knicks baskets. The scorer assisted Hart next in six cases, involving three different teammates.",
+    "challenge": "One player accounted for four. Only three reversals survived splitting at substitutions.",
+    "next": "Count same-trip passing windows before drawing up a play.",
+    "uncertainty": "New York +4.177 vs comparison +1.618 percentage points. 24 contributing games and 390 comparison records. The 99.5% interval for the gap runs from -2.689 to +9.770.",
+    "method": "Pair consecutive assisted baskets by the Knicks in a period. Count how often the scorer and passer switch jobs. Compare with randomly reordered assisted baskets."
+  },
+  {
+    "id": "PD11",
+    "title": "Brunson’s turnover practice budget",
+    "question": "Should Brunson spend more time on passing or ball control?",
+    "action": "Keep both drills in Brunson’s workout.",
+    "measure": "Live turnovers",
+    "comparison": [
+      [
+        "Bad passes",
+        "23"
+      ],
+      [
+        "Lost handles",
+        "15"
+      ]
+    ],
+    "finding": "In 923 minutes Brunson committed 23 live-ball turnovers on passes and lost the handle 15 times. Each category cost 11 immediate field-goal points, or 0.48 and 0.73 per error. Another 19 turnovers were dead balls.",
+    "challenge": "In the first 19 games, passing errors cost two points and lost handles cost nine. In the final ten the totals switched. The higher passing count was also common among 95 guards selected by assist rate.",
+    "next": "Track possessions with a pass or dribble. The eight-second window ends at an interruption and excludes later scoring.",
+    "uncertainty": "Estimate +0.8668 for live-ball turnovers from bad passes minus those from lost handles per 100 minutes. The 99.5% interval runs from -0.9409 to +2.7169. 26 contributing games. Removing one opponent gives +0.4725 to +1.2978.",
+    "method": "Compare live-ball bad passes and lost handles per 100 minutes. Count points on the first opposing shot within eight seconds before a stoppage or turnover."
+  },
+  {
+    "id": "PD12",
+    "title": "The double cost of a Towns whistle",
+    "question": "Where can Towns cut down on offensive fouls?",
+    "action": "Audit Towns’ contact calls first. Keep practice time unchanged.",
+    "measure": "Offensive fouls paired with turnovers per 36 minutes",
+    "comparison": [
+      [
+        "Towns",
+        "0.914"
+      ],
+      [
+        "Rebounding peers",
+        "0.417"
+      ]
+    ],
+    "finding": "Towns lost 21 trips to offensive fouls in 826.9 minutes. One was labeled a charge. Three brought him to his third foul before halftime or his fifth later on.",
+    "challenge": "The excess of 0.4976 falls just below 0.5. Removing an opponent gives 0.444 to 0.603. Rebounding volume cannot equalize offensive role.",
+    "next": "Separate the 20 other calls by contact type before teaching footwork. Test against similar offensive workloads.",
+    "uncertainty": "Estimate +0.4976 for excess paired calls per 36 minutes. The 99.5% interval runs from +0.0252 to +0.9808. 25 contributing games. Removing one opponent gives +0.4444 to +0.6032. The minimum difference set before testing was 0.5 calls per 36 minutes. The comparison group consisted of 74 players with at least 400 minutes and seven rebounds per 36.",
+    "method": "Pair each offensive foul with its turnover using the period, clock, team and player. Count each pair once and divide by minutes played."
+  },
+  {
+    "id": "PD13",
+    "title": "Hart’s 100-shot workout",
+    "question": "Where should Hart take his next 100 practice threes?",
+    "action": "Keep Hart’s current workout. Retest the personalized split.",
+    "measure": "Practice mix error against the final ten games · lower is better",
+    "comparison": [
+      [
+        "Personalized mix",
+        "14.4%"
+      ],
+      [
+        "Even mix",
+        "21.7%"
+      ]
+    ],
+    "finding": "Hart’s first 72 attempts translate to a 100-shot workout with 21 in one corner, 10 in the other and 69 elsewhere. His next 40 attempts split 11, 7 and 22. A workout based on similar players missed by 19.3%.",
+    "challenge": "Dropping four valid shots because their game had unclear lineups would wrongly favor the even mix. With all shots included, removing one opponent can still reverse the result.",
+    "next": "Keep the neutral 33, 33, 34 comparison. Verify court orientation before naming left and right. Shot location measures relevance, not accuracy.",
+    "uncertainty": "Estimate +7.2222 for even minus personalized allocation error in percentage points. The 99.5% interval runs from -33.7304 to +36.1111. Removing one opponent at a time gives gains from −5.63 to +14.87 points. The training mix stays fixed.",
+    "method": "Turn the first 19 games’ corner and non-corner shares into a workout. Error is the percentage of shots that would have to move between areas to match the last ten games. Count valid locations even in games with lineup gaps."
+  },
+  {
+    "id": "PD14",
+    "title": "Anunoby’s shooting-foul bill",
+    "question": "Which shooting fouls should Anunoby review first?",
+    "action": "Review the two-shot fouls first. Keep the current closeout technique for now.",
+    "measure": "Free throws awarded per 36 minutes",
+    "comparison": [
+      [
+        "Anunoby",
+        "3.25"
+      ],
+      [
+        "Shooting peers",
+        "2.44"
+      ]
+    ],
+    "finding": "On 34 Anunoby shooting fouls, 26 two-shot trips accounted for 52 of 64 attempts. Six singles and two triples supplied six each. His total was 3.25 attempts per 36 versus 2.44 for 190 high-volume three-point shooters.",
+    "challenge": "Excluding Chicago reduces the excess to 0.464 attempts per 36. Two-shot trips dominate among peers too. A single award alone cannot identify the finish.",
+    "next": "Compare contests and assignments before changing closeouts. Keep other foul classes separate.",
+    "uncertainty": "Estimate +0.8044 for excess attempts per 36 minutes. The 99.5% interval runs from -0.2637 to +2.0026. 21 contributing games. Removing one opponent gives +0.4636 to +1.0468.",
+    "method": "Match each shooting foul to a single ordinary free-throw trip at the same game clock. Count attempts regardless of makes. The peer group attempted at least three threes per 36 minutes in at least 400 minutes."
+  },
+  {
+    "id": "PD15",
+    "title": "Bridges off the bench, still warm?",
+    "question": "Does Bridges need a warm-up before checking back in?",
+    "action": "Skip a special re-entry routine for Bridges.",
+    "measure": "First jumpers made after a bench break",
+    "comparison": [
+      [
+        "4+ game minutes",
+        "7 / 11"
+      ],
+      [
+        "Under 4",
+        "6 / 21"
+      ]
+    ],
+    "finding": "On first jumpers he made 7/11 after at least four bench minutes versus 6/21 after shorter breaks. On second jumpers he made 3/3 and 3/8.",
+    "challenge": "Half of 64 returns had no jumper that period. Matching the quarter, score and shot value left the equivalent of just six first shots and one second shot to compare.",
+    "next": "Check real elapsed rest and shot location before attributing this to warm-up.",
+    "uncertainty": "Estimate +35.0649 for long minus short first-shot make rate in percentage points. The 99.5% interval runs from -17.8571 to +80.0000. 20 contributing games. Removing one opponent gives +26.9841 to +43.6842.",
+    "method": "Use same-period bench breaks only. Compare the first two jumpers separately, accounting for quarter, two versus three points, and score margin. The clock measures game time only."
+  },
+  {
+    "id": "TS06",
+    "title": "Answering a three",
+    "question": "Should the Knicks answer a three with a three?",
+    "action": "Review the next look after conceding a three. Keep the play call.",
+    "measure": "Share of next attempts taken from three",
+    "comparison": [
+      [
+        "After giving up a three",
+        "140 / 329"
+      ],
+      [
+        "After giving up a two",
+        "279 / 559"
+      ]
+    ],
+    "finding": "After conceding a three, New York took a three on 42.6% of its next attempts, versus 49.9% after a two. That drop was 8.2 percentage points larger than the league comparison.",
+    "challenge": "The Knicks scored more field-goal points per try after a three, 1.08 versus 1.00. In 34 of 888 sequences, possession labels skipped ahead. Excluding interruptions makes the difference in three-point frequency less certain.",
+    "next": "Compare the first viable look after makes of each type. Include empty possessions and check whether a good three was available before judging the call.",
+    "uncertainty": "New York -7.357 vs comparison +0.851 percentage points. 29 contributing games and 29 comparison records. The 99.5% interval for the gap runs from -17.004 to -1.380.",
+    "method": "Following a made field goal, keep cases where New York took the next shot in that period. Compare the frequency of a three after a made three versus a made two. A turnover or foul can occur between shots."
+  },
+  {
+    "id": "TS01",
+    "title": "Second-chance spacing",
+    "question": "After an offensive rebound, shoot or pass?",
+    "action": "Keep the kick-out available after an offensive board.",
+    "measure": "Field-goal points per attempt",
+    "comparison": [
+      [
+        "Rebounder",
+        "1.11"
+      ],
+      [
+        "Teammate",
+        "1.13"
+      ]
+    ],
+    "finding": "Rebounders hit 87/163 next shots versus teammates’ 48/111.",
+    "challenge": "All 29 peer teams showed the same direction. Shot value reverses the comparison at 1.11 versus 1.13 points per try.",
+    "next": "Check outlet availability and rebound location.",
+    "uncertainty": "New York +10.131 vs comparison +10.513 percentage points. 29 contributing games and 29 comparison records. The 99.5% interval for the gap runs from -16.875 to +16.138.",
+    "method": "After an offensive rebound compare the next shot by the rebounder with one by a teammate. Check both the make rate and points per attempt, excluding free throws."
+  },
+  {
+    "id": "TS02",
+    "title": "After a substitution",
+    "question": "Should the first play after a substitution change?",
+    "action": "Keep the first play after a substitution.",
+    "measure": "Shots made within the same stretch",
+    "comparison": [
+      [
+        "Second attempt",
+        "164 / 364"
+      ],
+      [
+        "First attempt",
+        "155 / 364"
+      ]
+    ],
+    "finding": "Second attempts went 164/364 versus 155/364 first attempts.",
+    "challenge": "All 61 same-label pairs began with misses. The +2.5 point gap becomes −6.3 with separate labels and −7.0 with clean rotations too.",
+    "next": "Compare settled trips with equal opportunity to get a second shot.",
+    "uncertainty": "New York +2.473 vs comparison +3.158 percentage points. 29 contributing games and 29 comparison records. The 99.5% interval for the gap runs from -11.416 to +10.506.",
+    "method": "Compare the first two shots in a stretch after a substitution. Repeat after separating possessions and removing uncertain lineups."
+  },
+  {
+    "id": "TS03",
+    "title": "Retreat after a second miss",
+    "question": "Should the Knicks retreat sooner after a second miss?",
+    "action": "Keep the current retreat cue.",
+    "measure": "Opponent attempts within seven seconds",
+    "comparison": [
+      [
+        "After a second miss",
+        "9 / 50"
+      ],
+      [
+        "After a first miss",
+        "89 / 680"
+      ]
+    ],
+    "finding": "A quick opponent shot followed 9/50 second misses versus 89/680 first misses.",
+    "challenge": "On the same sequences, moving the cutoff from six to eight seconds changes the gap from −1.6 to +8.0 points.",
+    "next": "Record live control and shot quality before changing floor balance.",
+    "uncertainty": "New York +4.912 vs comparison +6.136 percentage points. 29 contributing games and 29 comparison records. The 99.5% interval for the gap runs from -15.934 to +14.134.",
+    "method": "Compare how often opponents shoot quickly after a first or second miss. Recheck the same sequences using six, seven and eight seconds."
+  },
+  {
+    "id": "TS04",
+    "title": "Repeated actions",
+    "question": "Are the Knicks repeating the same play too often?",
+    "action": "Keep the playbook intact.",
+    "measure": "Repeat shooters in 1,731 pairs",
+    "comparison": [
+      [
+        "Actual repeats",
+        "360"
+      ],
+      [
+        "Expected with stable lineups",
+        "368"
+      ]
+    ],
+    "finding": "There were 360 repeat shooters in 1,731 pairs versus about 258 expected under a period shuffle.",
+    "challenge": "Preserving substitution stretches yields 368 expected. One shooter can finish different plays.",
+    "next": "Identify actual actions inside stable lineups.",
+    "uncertainty": "New York -0.460 vs comparison -0.249 percentage points. 29 contributing games and 29 comparison records. The 99.5% interval for the gap runs from -2.061 to +1.796.",
+    "method": "Count pairs of consecutive attempts by the same shooter. Compare a shuffle within a period with a shuffle between substitutions."
+  },
+  {
+    "id": "TS05",
+    "title": "Covering a high cut",
+    "question": "Who covers the break when a cutter misses?",
+    "action": "Check who gets back on defense when a cutter leaves the perimeter.",
+    "measure": "Opponent rebounds",
+    "comparison": [
+      [
+        "After cut misses",
+        "28 / 41"
+      ],
+      [
+        "After other misses",
+        "843 / 1,374"
+      ]
+    ],
+    "finding": "Opponents rebounded 28/41 cut misses versus 843/1,374 other misses.",
+    "challenge": "Forty cut misses came inside five feet. Only two other teams covered the full distance mix.",
+    "next": "Include cuts without a catch and grade who protected the outlet.",
+    "uncertainty": "New York +6.939 vs comparison +1.019 percentage points. 29 contributing games and 29 comparison records. The 99.5% interval for the gap runs from -22.821 to +30.617.",
+    "method": "Compare opponent recoveries after missed cuts with recoveries after other misses. Check whether the groups include attempts at comparable distances."
+  },
+  {
+    "id": "TS07",
+    "title": "Where blocks land",
+    "question": "Who gets the ball after a block?",
+    "action": "Track actual recovery after a block.",
+    "measure": "Immediate Knicks recoveries near the rim",
+    "comparison": [
+      [
+        "Blocked misses",
+        "39 / 83"
+      ],
+      [
+        "Other misses",
+        "128 / 220"
+      ]
+    ],
+    "finding": "New York secured 39/83 blocked misses versus 128/220 other misses near the rim.",
+    "challenge": "Only 58 blocks had immediate player boards. Restricting both groups to player boards flips the gap to +1.9 points.",
+    "next": "Follow deflections through control, separating team rebounds.",
+    "uncertainty": "New York -11.194 vs comparison -7.223 percentage points. 29 contributing games and 29 comparison records. The 99.5% interval for the gap runs from -21.562 to +15.674.",
+    "method": "Separate blocked and unblocked opponent misses within five feet. Count an immediate Knicks player rebound, then repeat using only shots followed by a player rebound."
+  },
+  {
+    "id": "TS08",
+    "title": "Giving it back",
+    "question": "How often do the Knicks give the ball back after a steal?",
+    "action": "Rehearse safe outlets under pressure.",
+    "measure": "Opponent steals within eight seconds",
+    "comparison": [
+      [
+        "After a steal",
+        "10 / 198"
+      ],
+      [
+        "After a defensive board",
+        "22 / 940"
+      ]
+    ],
+    "finding": "The opponent stole it back within eight seconds on 10/198 steals versus 22/940 defensive rebounds.",
+    "challenge": "The gap exceeded peers by only 0.7 percentage points. One game can change its sign.",
+    "next": "Match pressure and safe passing options.",
+    "uncertainty": "New York +2.710 vs comparison +2.004 percentage points. 29 contributing games and 29 comparison records. The 99.5% interval for the gap runs from -3.057 to +4.974.",
+    "method": "Start with a Knicks steal or defensive player rebound. Count opponent steals within eight seconds. The log does not isolate the first pass."
+  },
+  {
+    "id": "TS09",
+    "title": "Buying a second shot",
+    "question": "When does a two-for-one buy another shot?",
+    "action": "Avoid a hard two-for-one clock.",
+    "measure": "Opening shots followed by another Knicks attempt · first three quarters only",
+    "comparison": [
+      [
+        "29–36 seconds left",
+        "10 / 20"
+      ],
+      [
+        "22 to under 29",
+        "5 / 11"
+      ]
+    ],
+    "finding": "New York got another attempt on 10/20 earlier sequences and 5/11 later ones.",
+    "challenge": "Removing heaves flips the peer gap from −9.0 to +11.1 points. Only 31 quarters qualified.",
+    "next": "Grade both looks and account for fouls.",
+    "uncertainty": "New York +4.545 vs comparison +13.518 percentage points. 22 contributing games and 29 comparison records. The 99.5% interval for the gap runs from -69.265 to +51.651.",
+    "method": "In quarters one through three, compare opening attempts with 29–36 seconds left to those with 22 to under 29 seconds left. Require an intervening opponent shot before counting another Knicks attempt."
+  },
+  {
+    "id": "TS10",
+    "title": "The timeout decision",
+    "question": "When should the Knicks call timeout to stop a run?",
+    "action": "Preserve timeout discretion.",
+    "measure": "Field-goal points per next attempt",
+    "comparison": [
+      [
+        "Immediate timeout",
+        "0.91"
+      ],
+      [
+        "Other sequences",
+        "1.13"
+      ]
+    ],
+    "finding": "The next shot produced 53 points on 58 attempts after immediate timeouts versus 269 on 239 controls.",
+    "challenge": "In 221/297 sequences New York attempted a shot between opponent makes. The coach chooses when to stop play.",
+    "next": "Separate unanswered runs and measure the whole next trip.",
+    "uncertainty": "New York -0.212 vs comparison -0.029 points per attempt. 29 contributing games and 29 comparison records. The 99.5% interval for the gap runs from -0.660 to +0.257.",
+    "method": "After at least two consecutive opponent makes, compare the next Knicks shot with and without an immediate timeout. New York may have attempted shots between the opposing makes."
+  },
+  {
+    "id": "TS11",
+    "title": "The free throw that stays live",
+    "question": "Do free-throw box-outs need their own drill?",
+    "action": "Keep free-throw box-outs in normal practice.",
+    "measure": "Opponent recoveries after missed final free throws",
+    "comparison": [
+      [
+        "Against New York",
+        "7 / 66"
+      ],
+      [
+        "Against other teams",
+        "237 / 1,994"
+      ]
+    ],
+    "finding": "Opponents recovered 7/66 live player rebounds after a missed final free throw versus 237/1,994 elsewhere. Five of 71 misses lacked a qualifying rebound.",
+    "challenge": "Only seven recoveries drive the result. Comparing the same free-throw shooters makes New York look better by 6.1 percentage points, but the sample is small.",
+    "next": "Trace the seven recoveries through full control. Seven points came on linked first shots. Two interrupted sequences added three free throws made outside that count.",
+    "uncertainty": "Estimate -1.2796 for opponent recovery gap in percentage points. The 99.5% interval runs from -9.9990 to +8.1143. 25 contributing games. Removing one opponent gives -2.5107 to -0.0213.",
+    "method": "Start with missed final ordinary free throws followed immediately by a live player rebound. Compare opponent recoveries against the Knicks and against other teams, then match the free-throw shooters."
+  },
+  {
+    "id": "TS12",
+    "title": "The foul that opens the bonus",
+    "question": "When should the bench flag the team foul count?",
+    "action": "Flag the fourth team foul. The sample gives little reason to move that reminder earlier.",
+    "measure": "Later bonus attempts per window before the final two minutes",
+    "comparison": [
+      [
+        "New York",
+        "0.80"
+      ],
+      [
+        "Other teams",
+        "0.91"
+      ]
+    ],
+    "finding": "After a non-shooting fourth team foul, New York gave up 16 later penalty shots in 20 qualifying stretches. Other teams gave up 584 in 645. The comparison stops with two minutes left in regulation quarters.",
+    "challenge": "Matching time and score leaves a difference of −0.09 attempts. Another 14 attempts came in the final two minutes under different conditions.",
+    "next": "Track intentional and special calls separately. Only three of eight trips came on foul five. Erasing one earlier foul would still leave five trips at or above the penalty threshold.",
+    "uncertainty": "Estimate -0.1054 for penalty attempts per window relative to peers. The 99.5% interval runs from -0.7388 to +0.7869. 16 contributing games. Removing one opponent gives -0.2738 to -0.0165.",
+    "method": "Flag an ordinary non-shooting fourth team foul before the final two minutes of a regulation quarter. Count later ordinary two-shot penalty awards before that cutoff. Exclude intentional fouls."
+  },
+  {
+    "id": "TS13",
+    "title": "Who takes the threes when Brunson sits?",
+    "question": "Who should play when Brunson sits?",
+    "action": "Keep the current stagger when Brunson sits.",
+    "measure": "Three-point share with only one of the two wings on court",
+    "comparison": [
+      [
+        "Bridges",
+        "73 / 170"
+      ],
+      [
+        "Anunoby",
+        "67 / 136"
+      ]
+    ],
+    "finding": "With Bridges alone among the wings, threes were 73/170 and rim shots 59/170. With Anunoby alone they were 67/136 and 58/136. Turnovers per minute were 0.23 and 0.26.",
+    "challenge": "Matching score and Towns’ availability left just 12 comparable shots across three games. The advantage changed direction. The turnover comparison had only 6.6 matched minutes.",
+    "next": "Track comparable opposing lineups. The unit’s attempt mix cannot tell us who created space.",
+    "uncertainty": "Estimate -6.3235 for Bridges only minus Anunoby only in three-point share, percentage points. The 99.5% interval runs from -22.4656 to +12.5325. 26 contributing games. Removing one opponent gives -9.4812 to -3.0303.",
+    "method": "In stretches without Brunson, compare shots with only Bridges or only Anunoby, then match by game, score margin and whether Towns was playing."
+  },
+  {
+    "id": "TS14",
+    "title": "The opponent’s quiet volume shooter",
+    "question": "Which shooters belong on the scouting card?",
+    "action": "Keep the simpler three-name scouting card.",
+    "measure": "Next-game threes covered by three names",
+    "comparison": [
+      [
+        "Ranked by attempts",
+        "417 / 954"
+      ],
+      [
+        "Ranked by makes",
+        "415 / 954"
+      ]
+    ],
+    "finding": "Ranking shooters by attempts in their team’s last five games covered just two more threes than ranking by makes. Both approaches picked the same trio in 13 of 24 games.",
+    "challenge": "Breaking ties in the opposite order gives 433 versus 423 of 954 attempts. That still falls short of the five percentage point target.",
+    "next": "Both lists named Mitchell, Harden and Merrill on December 21 and covered 31/54 attempts. Retain absences in future scoring.",
+    "uncertainty": "Estimate +0.2096 for attempt list minus makes list in coverage, percentage points. The 99.5% interval runs from -4.6924 to +4.5504. 24 contributing games. Removing one opponent gives -0.4525 to +1.4317.",
+    "method": "Choose three opponents using their team’s previous five games, ranking by either threes attempted or threes made. Keep absent players in the forecasts. Score the share of next-game attempts covered."
+  },
+  {
+    "id": "TS15",
+    "title": "Which outlet should receive the inbound?",
+    "question": "Who should receive the inbound when a foul is likely?",
+    "action": "Keep several inbound receivers available.",
+    "measure": "Free-throw prediction error · lower is better",
+    "comparison": [
+      [
+        "Fixed ranking",
+        "0.1817"
+      ],
+      [
+        "Updated ranking",
+        "0.1825"
+      ]
+    ],
+    "finding": "Across 187 free throws in the final ten games, updating every game barely changed the prediction error. Both rankings blended each player’s results with a starting estimate of 78% over 20 attempts.",
+    "challenge": "Only one two-shot trip in a close finish had a verified lineup in the final ten games. Both methods favored Anunoby, who made both. The data cannot tell us who could get open.",
+    "next": "For that lineup, expected points from two shots were 1.71 for Anunoby, 1.59 each for Shamet and Brunson, 1.55 for Towns and 1.38 for Hart. Small samples leave the order uncertain.",
+    "uncertainty": "Estimate -0.0009 for fixed minus rolling mean squared error. The 99.5% interval runs from -0.0024 to +0.0007. 10 contributing games. Removing one opponent gives -0.0013 to -0.0004.",
+    "method": "Use the first 19 games to set a fixed ranking. Compare it with estimates updated before each of the final ten games. Score each forecast by its average squared distance from the make or miss."
+  },
+  {
+    "id": "000",
+    "title": "Can we trust the event log?",
+    "question": "How reliable are the Knicks game logs?",
+    "action": "Use the log to compare attempts. Check possession changes separately.",
+    "measure": "Player lines matching the official scorer on 15 fields",
+    "comparison": [
+      [
+        "Chicago game",
+        "21 / 21"
+      ],
+      [
+        "Cleveland game",
+        "18 / 19"
+      ]
+    ],
+    "finding": "The two game books agreed with all quarter scores and both final scores. One Cleveland player line differed on a long shot at the horn.",
+    "challenge": "The feed credited Donovan Mitchell with a miss that the official scorer assigned to the team. In 65 of 116 matched cases, one foul and its turnover also appeared under different possession labels.",
+    "next": "Reconcile the heave, 179 unclear possession changes and two disputed lineup histories before relying on possession counts.",
+    "uncertainty": "Of 14,090 events in 29 games, 355 lacked a possession label. Preserve the original event order when several events share a game clock.",
+    "method": "Compare recorded box scores with the official game books in Chicago and Cleveland. Check the wider log for unclear changes of control and substitutions that cannot produce a consistent lineup."
+  }
+]

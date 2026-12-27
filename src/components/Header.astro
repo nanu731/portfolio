@@ -21,6 +21,7 @@ const links = [['/blog/', 'Blog'], ['/about/', 'About'], ['/contact/', 'Contact'
         <summary aria-label={path.startsWith('/projects') ? 'Projects, current section' : undefined} class:list={[{ 'current-section': path.startsWith('/projects') }]}>Projects</summary>
         <div class="portfolio-menu">
           <a href="/projects/" aria-current={current('/projects/')}>All projects</a>
+          <a href="/knicks/" aria-current={current('/knicks/')}>Knicks research</a>
           {projects.filter(project => project.kind !== 'comparison').map(project => (
             <>
               <a href={`/projects/${project.slug}/`} aria-current={current(`/projects/${project.slug}/`)}>{project.title}</a>

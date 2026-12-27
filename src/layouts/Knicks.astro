@@ -1,0 +1,19 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_TITLE } from '../consts';
+import '../styles/knicks.css';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head><BaseHead title={title + ' — ' + SITE_TITLE} description={description} /></head>
+  <body class="website">
+    <Header compact />
+    <main class="knicks" id="main-content" tabindex="-1"><slot /></main>
+    <Footer />
+  </body>
+</html>

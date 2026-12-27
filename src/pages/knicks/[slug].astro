@@ -1,0 +1,56 @@
+---
+import Knicks from '../../layouts/Knicks.astro';
+import Comparison from '../../components/KnicksComparison.astro';
+import studies from '../../data/knicks.json';
+import { sections, methods, href, type Study } from '../../lib/knicks';
+
+export function getStaticPaths() {
+  return studies.map(study => ({ params: { slug: study.id.toLowerCase() }, props: { study } }));
+}
+interface Props { study: Study }
+const { study } = Astro.props;
+const group = sections.find(section => study.id.startsWith(section.prefix));
+const other = group && group.entries[(group.entries.findIndex(entry => entry.id === study.id) + 1) % group.entries.length];
+const isMethods = study.id === '000';
+---
+<Knicks title={study.question + ' | Knicks'} description={study.action + ' ' + study.finding}>
+  <article>
+    <div class="band--green">
+      <div class="spread k-hero">
+        <nav class="k-back" aria-label="Study location">
+          <a href="/knicks/">← Knicks research</a>
+          {group && <a href={'/knicks/#' + group.id}>{group.title}</a>}
+        </nav>
+        <div class="k-summary">
+          <div>
+            <p class="k-label">Study {study.id} · Exploratory</p>
+            <h1>{study.question}</h1>
+            <p class="k-answer">{study.action}</p>
+          </div>
+          <Comparison study={study} />
+        </div>
+        <p class="k-period">29 Knicks games · 2026–27 through December 23, 2026</p>
+      </div>
+    </div>
+    <div class="spread k-body">
+      {[
+        ['What happened', study.finding],
+        ['What complicates it', study.challenge],
+        ['What to check next', study.next],
+      ].map(([heading, text]) => <section><h2>{heading}</h2><p>{text}</p></section>)}
+      <details>
+        <summary>Data and method</summary>
+        <p>{study.method}</p>
+        <p>{study.uncertainty}</p>
+        <p>ESPN play-by-play via SportsDataverse. The regular-season sample includes 29 Knicks games and 409 games without New York. Two Knicks games and 24 others failed the lineup checks used for rotation comparisons.</p>
+        {!isMethods && <p>The wide intervals resample games 20,000 times. They describe uncertainty in this sample. They cannot establish cause or predict what a coaching change would do.</p>}
+        {isMethods && <p>Two games were cross-checked against official NBA game books. Player roles in the later studies use assists, rebounds or three-point volume as rough comparisons. The final ten games were already available when these questions were chosen. Independent testing on later games and full-game film review remain open.</p>}
+        {!isMethods && <p><a href={href(methods)}>Study 000 · Data checks</a></p>}
+      </details>
+      <nav class="k-more" aria-label="More research">
+        <a href="/knicks/">← All Knicks studies</a>
+        {other && <a href={href(other)}>Next · {other.title} →</a>}
+      </nav>
+    </div>
+  </article>
+</Knicks>

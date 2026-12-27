@@ -43,6 +43,7 @@ const covers = [
         {covers.map(({key, name, first}) => (
           <a data-cover={key} href={'#'+first}>{name}</a>
         ))}
+        <a class="knicks-link" href="/knicks/">Knicks</a>
       </nav>
       <div class="cover-stage">
       {covers.map(({key,slug,first,link,description,data,drawing}) => (
