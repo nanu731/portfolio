@@ -1,4 +1,5 @@
 ---
+import CoachView from "../../components/CoachView.astro";
 import Knicks from '../../layouts/Knicks.astro';
 import Comparison from '../../components/KnicksComparison.astro';
 import studies from '../../data/knicks.json';
@@ -33,6 +34,7 @@ const isMethods = study.id === '000';
       </div>
     </div>
     <div class="spread k-body">
+      {!isMethods && <CoachView id={study.id} />}
       {[
         ['What happened', study.finding],
         ['What complicates it', study.challenge],

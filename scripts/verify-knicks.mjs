@@ -29,3 +29,12 @@ for (const id of ['', ...ids]) {
   if (id !== '000') assert.ok(html.includes('href="/knicks/#' + (id.startsWith('PD') ? 'players' : 'team') + '"'));
 }
 console.log('Verified Knicks hub, 31 unique studies, both listings, content, metadata and return links.');
+for (const id of ids.filter(id => id !== '000')) {
+  const page = read('dist/knicks/' + id.toLowerCase() + '/index.html');
+  const controls = [...page.matchAll(/aria-controls="(view-\d+)"/g)];
+  assert.ok(controls.length >= 2 && controls.length <= 3, id);
+  for (const [index, [, target]] of controls.entries()) {
+    assert.equal(target, 'view-' + index);
+    assert.ok(page.includes('id="' + target + '"'));
+  }
+}
