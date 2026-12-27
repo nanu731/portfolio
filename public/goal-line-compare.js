@@ -68,6 +68,17 @@ export function attachBreakdown(chart) {
   const resetText = reset.textContent;
   const rows = [...chart.querySelectorAll('.plan')];
   let active = -1;
+  let opener;
+
+  body.addEventListener('click', event => {
+    const choice = event.target.closest('button[data-plan]');
+    if (!choice) return;
+    const next = Number(choice.dataset.plan);
+    if (next === active) return;
+    active = next;
+    refresh();
+    body.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+  });
 
   function refresh() {
     const clock = chart.querySelector('#clock').valueAsNumber / 100;
@@ -78,7 +89,7 @@ export function attachBreakdown(chart) {
       const value = pct(sum(contributions(i, rates)), 1);
       const button = row.querySelector('.math-toggle');
       button.setAttribute('aria-label', value + ' · ' + name);
-      button.setAttribute('aria-expanded', String(i === active));
+      button.setAttribute('aria-expanded', String(active >= 0 && button === opener));
       if (i === active) panel.querySelector('h3').textContent = name + ' · ' + value;
     });
     if (active < 0) return;
@@ -94,7 +105,7 @@ export function attachBreakdown(chart) {
 
   function close() {
     if (active < 0) return;
-    const trigger = rows[active].querySelector('.math-toggle');
+    const trigger = opener;
     active = -1;
     panel.close();
     home.replaceWith(controls);
@@ -115,6 +126,7 @@ export function attachBreakdown(chart) {
     button.append(value);
     button.addEventListener('click', () => {
       if (active === i) return close();
+      opener = button;
       active = i;
       body.replaceChildren();
       controls.before(home);
@@ -159,16 +171,18 @@ function visual(plan, rates) {
       ${plans.map((name,i) => {
         const other = contributions(i,rates);
         const diff = 1000 * (sum(other)-total);
-        return `<div class="compare-plan ${plan===i?'chosen':''}"><div><strong>${name}</strong><b>${pct(sum(other), 1)} · ${perThousand(sum(other))} TD</b></div>
-          ${strip(other)}<small>${i===plan?'Selected plan':Math.abs(diff)<.05?'Within 0.05 TD of selected plan':Math.abs(diff).toFixed(1)+(diff>0?' more':' fewer')+' than selected'}</small></div>`;
+        return `<button type="button" data-plan="${i}" aria-pressed="${plan === i}" class="compare-plan ${plan===i?'chosen':''}"><span><strong>${name}</strong><b>${pct(sum(other), 1)} · ${perThousand(sum(other))} TD</b></span>
+          ${strip(other)}<small>${i===plan?'Selected plan':Math.abs(diff)<.05?'Within 0.05 TD of selected plan':Math.abs(diff).toFixed(1)+(diff>0?' more':' fewer')+' than selected'}</small></button>`;
       }).join('')}
       <p>Sand shows drives without a touchdown. Select a down to compare how often each plan scores on that play.</p>
       ${parts.map((n,i)=>detail(`<span>${downs[i]} down</span><b>${perThousand(n)} TD</b>`,paths[plan][i],i,
         plans.map((name,j)=>`<div class="split"><span>${name}</span><b>${pct(contributions(j,rates)[i])}</b></div>`).join('')+
         '<p>Selected plan</p>')).join('')}`;
   return `<div class="viz-hero"><strong>≈ ${count}</strong> touchdowns in 1,000 drives</div>
+    <p class="fine">Touchdown chances on second, third and fourth down</p>
+    <div class="total">${parts.map(n=>pct(n)).join(' + ')} ≈ <strong>${pct(total,1)}</strong></div>
+    <p class="fine">Select a plan to see its math.</p>
     ${graphic}<p>${why[plan]}</p>
     <p class="fine">Expected counts and differences use unrounded rates. Displayed counts may differ by one after rounding.</p>
-    <div class="total">${parts.map(n=>pct(n)).join(' + ')} ≈ <strong>${pct(total,1)}</strong></div>
-    <p>From left to right, the terms show the chances of scoring on second, third and fourth down. Multiply along a path and add the scoring paths. A touchdown counts as 1 and every other outcome as 0. The average is the chance of a touchdown.</p>`;
+    <p>Multiply along a path and add the scoring paths. A touchdown counts as 1 and every other outcome as 0. The average is the chance of a touchdown.</p>`;
 }

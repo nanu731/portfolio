@@ -90,7 +90,7 @@
 .math-panel .viz-hero {margin:1rem 0;line-height:1.1;font-size:1.3rem}
 .math-panel .viz-hero strong {font:600 clamp(2.1rem,6vw,3rem)/1 Plex,monospace}
 .math-panel .branch {border-top:1px solid var(--sand)}
-#goal-line .branch summary,.math-panel .split,.math-panel .compare-plan>div {
+#goal-line .branch summary,.math-panel .split,.math-panel .compare-plan>span {
   display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .55rem;
   justify-content:space-between;padding:.35rem 0;
 }
@@ -107,7 +107,13 @@
 .math-panel .branch[open] summary::after {content:'−'}
 .math-panel .branch-body {padding:.4rem .7rem .9rem;border-left:3px solid var(--paint);margin-bottom:.65rem}
 .math-panel .branch b,.math-panel .compare-plan b {font:600 .96rem/1.45 Plex,monospace}
-.math-panel .compare-plan {padding:.35rem .75rem;margin:.3rem 0}
+#goal-line .math-panel .compare-plan {
+  display:block; width:100%; box-sizing:border-box; padding:.35rem .75rem;
+  margin:.5rem 0; text-decoration:none; border:1px solid var(--sand);
+}
+.compare-plan strong {text-decoration:underline; text-underline-offset:.18em}
+#goal-line .compare-plan:hover {border-color:currentColor}
+#goal-line .compare-plan:focus-visible {outline-offset:2px}
 .math-panel .chosen {outline:2px solid}
 .math-panel .band-count {display:block;background:#c6b799}
 .math-panel .compare-plan small,#goal-line .math-panel .fine {font-size:.93rem}
