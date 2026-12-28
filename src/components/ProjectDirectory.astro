@@ -15,9 +15,7 @@ const ordered = [
     id: 'knicks-research',
     data: {
       title: 'Knicks research', question: 'Which habits should the Knicks change?',
-      seasons: '30 studies · 2026–27', draft: false,
-      dataset: '29 Knicks games and 409 games between other teams through December 23, 2026.',
-      method: 'Compare player development and team strategy decisions against similar situations and test where the conclusions break down.',
+      seasons: '60 exploratory studies · 2026–27', draft: false,
     },
   },
 ];
@@ -67,11 +65,6 @@ const sports = [
                 {id === 'nba-shot-selection-analytics' && comparison && (
 					<a class="related" href="/projects/nba-player-comparison/">{comparison.title} →</a>
 				)}
-			  {home && <details>
-                  <summary>Data and method<span class="sr"> for {data.title}</span></summary>
-                  <p><b>Data</b> {data.dataset}</p>
-                  <p><b>Method</b> {data.method}</p>
-                </details>}
             </li>
 		))}
 	</ul>

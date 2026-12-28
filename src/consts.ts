@@ -15,3 +15,5 @@ export const isPublished = ({ data }: { data: { draft?: boolean } }) =>
 export const SITE_TITLE = 'Narayan Lekhi';
 export const SITE_DESCRIPTION =
 	'Sports analytics projects and writing by Narayan Lekhi, a high school student.';
+
+export const hasPosts = Object.keys(import.meta.glob('./content/blog/**/*.{md,mdx}')).length > 0;

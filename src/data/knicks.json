@@ -677,8 +677,8 @@
     ],
     "finding": "The two game books agreed with all quarter scores and both final scores. One Cleveland player line differed on a long shot at the horn.",
     "challenge": "The feed credited Donovan Mitchell with a miss that the official scorer assigned to the team. In 65 of 116 matched cases, one foul and its turnover also appeared under different possession labels.",
-    "next": "Reconcile the heave, 179 unclear possession changes and two disputed lineup histories before relying on possession counts.",
-    "uncertainty": "Of 14,090 events in 29 games, 355 lacked a possession label. Preserve the original event order when several events share a game clock.",
-    "method": "Compare recorded box scores with the official game books in Chicago and Cleveland. Check the wider log for unclear changes of control and substitutions that cannot produce a consistent lineup."
+    "next": "The disputed shot, 179 unclear changes of possession and two conflicting lineup histories make possession counts less reliable.",
+    "uncertainty": "Of 14,090 events in 29 games, 355 lacked a possession label. When several events share a clock time, their sequence matters.",
+    "method": "We compared the box scores with the official game books in Chicago and Cleveland. Across the season, we checked when the ball changed hands and whether substitutions left five players on the floor."
   }
 ]

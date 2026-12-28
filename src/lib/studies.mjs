@@ -154,18 +154,12 @@ export function studyPage(input, slug) {
         ? '<a href="#std-method">How the model works</a>'
         : '';
   const guide =
-    '<div class="study-route"><details><summary>Try it in 5–10 minutes</summary><ol><li>' +
+    '<div class="study-route"><details><summary>Quick guide</summary><ol><li>' +
     [a, b, c].join('</li><li>') +
     '</li></ol>' +
     help +
-    '</details><a href="https://github.com/nanu731/' +
-    repo +
-    '">' +
-    label +
-    ' on GitHub</a>' +
-    (slug === 'nba-draft-success'
-      ? '<small>The analysis repo is private.</small>'
-      : '') +
+    '</details>' +
+    (repo.startsWith('portfolio/') ? '' : '<a href="https://github.com/nanu731/' + repo + '">' + label + ' on GitHub</a>') +
     '</div>';
   let page = input;
   const intro =

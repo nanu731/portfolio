@@ -12,7 +12,7 @@ import Knicks from '../../layouts/Knicks.astro';
 <div id="tools" hidden><label for="search">Search topics, players, status or ID</label><div><input id="search" type="search" placeholder="Player, topic or ID"><button id="clear">Clear</button></div><output id="status" aria-live="polite"></output></div>
 <details id="method"><summary>How the rankings work</summary>
 <RankingMethod />
-<nav><a href="/knicks/replays/">Tracking and film</a><a href="/knicks/000/">Study methods</a></nav></details>
+<nav><a href="/knicks/000/">Study methods</a></nav></details>
 </aside><div id="results"><p id="empty" hidden>No matches in this track. Check the other track or clear the search.</p>{['PD','TS'].map((track,i) => (
 <section id={track}><h2>{cutoffs[i].name}</h2>
 {rankings.filter(row => row.track === track).map(row => (
@@ -32,10 +32,6 @@ import Knicks from '../../layouts/Knicks.astro';
     </div>
   </details>
 ))}
-<details class="edge"><summary>At the cutoff</summary>
-  <p>These other questions tie for the last score or enter under different weights. The ordering within a tie does not establish greater benefit.</p>
-  <ul>{cutoffs[i].rows.map(row => <li>{row}</li>)}</ul>
-</details>
 </section>
 ))}
 <a id="top" href="#tabs">Back to filters</a></div></div>
@@ -49,19 +45,19 @@ header nav,nav{display:flex;flex-wrap:wrap;gap:.55rem 1.3rem;align-items:center}
 header nav{padding:.7rem 0;border-bottom:1px solid}header a{color:inherit}header nav strong{margin-right:auto;font:600 1.16rem var(--font-display),Georgia}
 .mast{display:grid;grid-template-columns:1.2fr 1fr;gap:1.7rem;align-items:center;padding:1.65rem 0}
 h1,h2,h3,b{font-family:var(--font-display),Georgia,serif;font-weight:570;line-height:1.09;margin:0;letter-spacing:-.02em}header h1{color:inherit;font-size:clamp(2.1rem,5.4vw,4.7rem)}
-h3{font-size:1.1rem}small,label,output,nav a,.edge>summary,aside summary,.tab em,button{font:500 .78rem/1.45 var(--font-numeric),monospace}small{display:block}header small{margin-top:.55rem}p{max-width:65ch;margin:0 0 .9rem}.mast p{margin:0}
+h3{font-size:1.1rem}small,label,output,nav a,aside summary,.tab em,button{font:500 .78rem/1.45 var(--font-numeric),monospace}small{display:block}header small{margin-top:.55rem}p{max-width:65ch;margin:0 0 .9rem}.mast p{margin:0}
 .rank-grid{display:grid;grid-template-columns:minmax(270px,1fr) minmax(0,2.35fr);gap:clamp(1rem,4vw,3.4rem);padding:1.7rem 0 5rem;align-items:start}
 aside,section{border-top:3px solid}aside{position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow:auto;padding-bottom:.4rem}
 .tab{display:flex;align-items:center;justify-content:space-between;color:inherit;font:550 1.25rem/1.2 var(--font-display);text-decoration:none;padding:.75rem .5rem;gap:.5rem;border-bottom:1px solid var(--green)}
 .tab[aria-current]{background:var(--green);color:var(--paper)}.tab:hover{text-decoration:underline}input,button{border:1px solid var(--green);color:inherit;background:transparent;min-height:44px;padding:.45rem}input{width:100%;font:inherit}input::placeholder{color:#41604b;opacity:1}button{cursor:pointer}
 #tools{padding:1rem .25rem .6rem}#tools div{display:flex;gap:.4rem;margin:.4rem 0}output{display:block}
-aside details{padding:0 .3rem;font-size:.9rem}aside nav{padding:.7rem .3rem}aside summary,.edge summary{cursor:pointer;min-height:46px;padding:.65rem 0;border-top:1px solid}
+aside details{padding:0 .3rem;font-size:.9rem}aside nav{padding:.7rem .3rem}aside summary{cursor:pointer;min-height:46px;padding:.65rem 0;border-top:1px solid}
 summary{cursor:pointer}section>h2{padding:.8rem 0}.ready section>h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .study{border-bottom:1px solid;scroll-margin:1.3rem}.study summary{list-style:none;display:grid;grid-template-columns:2.7rem 1fr 1.25rem;gap:.7rem;padding:1rem 0}.study summary::-webkit-details-marker{display:none}
 .pos{font:540 1.7rem/1.15 var(--font-numeric);color:var(--rust)}.body small{color:var(--rust)}.body b{display:block;font-size:clamp(1.2rem,2.2vw,1.55rem);margin:.3rem 0 .55rem}.study[open] b{font-size:clamp(1.5rem,3vw,2rem)}summary:hover b{text-decoration:underline;text-underline-offset:.15em}
 .limit{font-size:.9rem;display:block;max-width:64ch}.full{margin:0 1.6rem 1.3rem 3.4rem}.full p{margin-top:.4rem}.explain{padding:.8rem;background:var(--tint);margin-bottom:.7rem}.explain p{font-size:.9rem;margin:.3rem 0 0}
 .icon{width:1rem;height:1rem;position:relative;margin-top:.2rem}.icon:before,.icon:after{content:'';position:absolute;top:50%;width:100%;height:2px;background:var(--rust)}.icon:after{transform:rotate(90deg)}[open]>summary .icon:after{display:none}
-:focus-visible{outline:3px solid currentColor;outline-offset:3px}.tab:focus-visible{outline-color:var(--rust);outline-offset:-4px}aside summary:focus-visible{outline-offset:-2px}#empty{padding:1rem 0}.edge{padding-top:1rem}#top{display:inline-block;margin-top:1rem}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}.tab:focus-visible{outline-color:var(--rust);outline-offset:-4px}aside summary:focus-visible{outline-offset:-2px}#empty{padding:1rem 0}#top{display:inline-block;margin-top:1rem}
 @media(max-width:925px){.rank-work{font-size:17px}.rank-grid,.mast{grid-template-columns:1fr;gap:1rem}.rank-grid{padding-top:1rem}.mast{padding:1rem 0}aside{position:static;max-height:none;overflow:visible}aside nav{padding:.45rem 0}#tabs{display:grid;grid-template-columns:1fr 1fr}.tab{font-size:1.1rem;min-height:54px;padding:.35rem}#tools{padding:.6rem 0}.study summary{grid-template-columns:2rem 1fr 1rem;gap:.35rem}.full{margin:0 0 1rem}.pos{font-size:1.25rem}header nav a{font-size:.75rem}.study[open] b{font-size:1.45rem}}
 @media(max-width:365px){.tab{font-size:1rem}#tabs{grid-template-columns:1fr}header nav strong{width:100%}}
 @media print{.rank-grid{display:block}aside,nav,#top{display:none}section[hidden],details[hidden]{display:block}details{break-inside:avoid}.ready section>h2{position:static;clip-path:none;width:auto;height:auto}}
@@ -80,7 +76,7 @@ for(let r of rows){const alias=['PD19','PD07','PD16'].includes(r.id)?' shot sele
 const t=(r.id+' '+r.querySelector('summary').textContent+' '+r.querySelector('.full>p').textContent+alias).toLowerCase();r.hidden=exact?r.id!==q.value.trim().toUpperCase():!terms.every(w=>w==='verified'?false:t.includes(w));if(!r.hidden)totals[r.dataset.track]++}
 if(auto&&totals.PD&&terms.length===1&&['hart','anunoby','brunson','shamet','mcbride','bridges','towns'].includes(terms[0]))active='PD';else if(auto&&!totals[active])active=Object.keys(totals).find(k=>totals[k])||active
 tabs.forEach(a=>{let id=a.hash.slice(1);a.querySelector('em').textContent=totals[id];$('#'+id).hidden=id!==active;if(active===id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})
-$('#status').textContent=totals.PD+' player · '+totals.TS+' team · Fixed ranks';$('#empty').hidden=!!totals[active];$('#empty').textContent=terms.includes('verified')?'No verified changes yet. Search “pilot ready” to see the two practice tests.':'No matches in this track. Check the other track or clear the search.';all('.edge').forEach(d=>d.hidden=!!q.value)
+$('#status').textContent=totals.PD+' player · '+totals.TS+' team';$('#empty').hidden=!!totals[active];$('#empty').textContent=terms.includes('verified')?'No verified changes yet. Search “pilot ready” to see the two practice tests.':'No matches in this track. Check the other track or clear the search.'
 }
 function restore(){
 let el=document.getElementById(location.hash.slice(1).toUpperCase());let entry=el?.classList.contains('study')
