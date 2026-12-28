@@ -97,3 +97,10 @@ for (const [index, [, rank, target]] of chartLinks.entries()) {
   assert.ok(figure.includes('href="#comparison-' + rank + '"'), target);
 }
 console.log('Verified all 66 ranked comparison round trips.');
+
+for (const id of ['question','collection','sort','jump','article-content','results']) {
+  assert.ok(anchors.includes(id), 'Quick Find control ' + id);
+}
+for (const [group,count] of [['players',30],['team',30],['reports',5],['comparisons',66]]) {
+  assert.match(hub, new RegExp('<option value="' + group + '"[^>]*>[^<]+ · ' + count + '</option>'));
+}
