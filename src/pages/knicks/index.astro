@@ -1,4 +1,5 @@
 ---
+import OmissionMethod from '../../components/OmissionMethod.astro';
 import CourtRead from '../../components/CourtRead.astro';
 import Knicks from '../../layouts/Knicks.astro';
 import Comparison from '../../components/KnicksComparison.astro';
@@ -145,6 +146,7 @@ const collections = [
               <summary><span class="k-question">{title}</span><span class="mark" aria-hidden="true"></span></summary>
               <div class="preview">
                 {Report ? <Report/> : id === 'ranking' ? <RankingMethod/> : <>
+                  <OmissionMethod/>
                   <h3>{methods.question}</h3><p>{methods.action}</p><Comparison study={methods}/>
                   {[methods.finding, methods.challenge, methods.next, methods.method, methods.uncertainty].map(t => <p>{t}</p>)}
                   <p>ESPN play-by-play via SportsDataverse. The regular-season sample includes 29 Knicks games and 409 games without New York. Two Knicks games and 24 others failed the lineup checks used for rotation comparisons.</p>

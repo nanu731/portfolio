@@ -1,5 +1,6 @@
 ---
 import { comparisons } from '../lib/knicks-comparisons';
+import omissions from '../data/knicks-omissions.json';
 import decisions from '../data/knicks-decisions.json';
 import { charts } from '../data/coach';
 const { id, inline = false } = Astro.props;
@@ -8,6 +9,21 @@ const ranks = comparisons.filter(v => v.id === id).sort((a,b) => a.index - b.ind
 const [title, views, limit] = charts[id];
 const verdicts = decisions[id as keyof typeof decisions];
 if (verdicts.length !== views.length) throw Error('Missing comparison conclusion for '+id);
+function gameCheck(index: number) {
+  const key = id + '-' + index;
+  const n = omissions[key as keyof typeof omissions];
+  if (!Number.isInteger(n)) throw Error('Missing game check for '+key);
+  if (id === 'TS15') return 'One game supplied the entire closing lineup. Removing it leaves no comparison.';
+  if (id === 'PD13') return 'All three workout views share one test. The more accurate plan changed in '+n+' of 29 checks.';
+  if (key === 'PD06-1') return 'The ordering held after dropping each of 409 league games in turn.';
+  if (key === 'PD11-1') return 'The tie broke in '+n+' of 29 checks.';
+  if (key === 'PD12-0') return 'Towns crossed the review threshold in '+n+' of 29 checks.';
+  if (key === 'PD12-1') return 'The range across opponents still straddled the threshold in all 29 checks.';
+  if (id === 'PD14') return 'Two-shot fouls still accounted for a majority in all 29 checks.';
+  if (key === 'TS12-0') return 'A majority still came after the fifth foul in all 29 checks.';
+  if (key === 'TS11-1') return 'Matching shooters widened the advantage in all 29 checks.';
+  return n ? 'The lead disappeared or changed sides in '+n+' of 29 checks.' : 'The ordering held in all 29 checks.';
+}
 // A one-count change in either numerator can close this gap at fixed sample sizes.
 function fragile(rows: typeof views[number][3]) {
   if (rows.length !== 2) return false;
@@ -46,6 +62,7 @@ function fragile(rows: typeof views[number][3]) {
           ))}
           <p>{read}</p>
           {unit.endsWith('(%)') && fragile(rows) && <p class="caution">Changing one outcome in one group could erase this lead.</p>}
+          <p class="caution" data-game-check={omissions[(id+'-'+i) as keyof typeof omissions]}><strong>Leaving one game out</strong> · {gameCheck(i)}</p>
           <p class="decision"><strong>Conclusion</strong> {verdicts[i]}</p>
           <a href={(inline ? '' : '/knicks/')+'#comparison-'+ranks[i].rank}>Comparison #{ranks[i].rank} of 66 · See ranking</a>
         </figure>
