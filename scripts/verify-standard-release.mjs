@@ -65,3 +65,65 @@ for (const html of [home, projects]) {
 console.log(`Verified ${manifest.projects.length} prepared pages, the Bonzi case, inline CSP hashes, ${Object.keys(manifest.assets).length} built assets and both project listings.`);
 
 if (process.env.VERCEL_ENV === 'production') await import('./verify-analytics-privacy.mjs');
+
+// Independently replayed aggregate tables in the chart-only supplement.
+assert.ok(article.includes('id="chart-only"'));
+assert.deepEqual(rows.slice(3), [
+  [
+    ["Serving overall","79/117","50/81"],
+    ["Serving under pressure","15/16","4/8"],
+    ["Serving otherwise","64/101","46/73"],
+    ["Returning overall","31/105","34/97"],
+    ["Returning under pressure","4/12","3/9"],
+    ["Returning otherwise","27/93","31/88"],
+  ],
+  [
+    ["Opponent’s break point","10/11","3/7"],
+    ["Bonzi’s set point","—","1/1"],
+    ["Opponent’s set point","8/8","1/2"],
+    ["Either player’s match point","—","—"],
+    ["Break and set point","3/3","1/2"],
+    ["All tiebreak points","9/11","—"],
+    ["Tiebreak set points","5/5","—"],
+  ],
+  [
+    ["Bonzi’s break point","1/6","2/7"],
+    ["Bonzi’s set point","2/4","—"],
+    ["Opponent’s set point","2/3","1/2"],
+    ["Bonzi’s match point","1/1","—"],
+    ["Opponent’s match point","—","1/2"],
+    ["All tiebreak points","3/11","—"],
+    ["Tiebreak set points","3/5","—"],
+  ],
+  [
+    ["First serve in","67/117","49/81"],
+    ["Wide","51/117","40/81"],
+    ["Body","18/117","3/81"],
+    ["Down the T","48/117","38/81"],
+    ["Unknown direction","0/117","0/81"],
+    ["First serve in under pressure","9/16","4/8"],
+    ["Wide under pressure","8/16","5/8"],
+    ["Body under pressure","3/16","0/8"],
+    ["Down the T under pressure","5/16","3/8"],
+    ["Unknown under pressure","0/16","0/8"],
+  ],
+  [
+    ["Wide","27/51","24/40"],
+    ["Body","14/18","2/3"],
+    ["Down the T","26/48","23/38"],
+    ["Wide under pressure","3/8","1/5"],
+    ["Body under pressure","3/3","—"],
+    ["T under pressure","3/5","3/3"],
+    ["Points won after wide attempts","33/51","28/40"],
+    ["Same under pressure","8/8","2/5"],
+  ],
+  [
+    ["Segovia · Bonzi service points","117","115"],
+    ["Bonzi first serves in","67","66"],
+    ["Bonzi second-serve points won","29","28"],
+    ["Marseille · Bonzi first serves in","49","48"],
+    ["Bonzi first-serve points won","36","35"],
+    ["Bonzi second-serve points won","14","15"],
+    ["Rublev first serves in","70","69"],
+  ],
+]);
