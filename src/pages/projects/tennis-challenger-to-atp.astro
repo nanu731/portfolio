@@ -1,0 +1,10 @@
+---
+import { getEntry, render } from 'astro:content';
+import Project from '../../layouts/Project.astro';
+import { isPublished } from '../../consts';
+
+const article = await getEntry('projects', 'tennis-challenger-to-atp');
+if (!article || !isPublished(article)) throw new Error('The published Bonzi article is missing.');
+const { Content } = await render(article);
+---
+<Project {...article.data}><Content /></Project>

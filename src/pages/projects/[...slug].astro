@@ -5,7 +5,8 @@ import { getPreparedProject } from '../../lib/prepared-projects';
 import { isPublished } from '../../consts';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects', isPublished);
+  // The Bonzi article owns a native MDX route to keep its styles off the prepared exports.
+  const projects = await getCollection('projects', entry => isPublished(entry) && entry.id !== 'tennis-challenger-to-atp');
   return projects.map((project) => ({ params: { slug: project.id }, props: project }));
 }
 type Props = CollectionEntry<'projects'>;

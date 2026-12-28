@@ -1,0 +1,230 @@
+---
+// challenger-to-atp/data/inventory, player 126127. Each season counts tournaments with play.
+const starts = [
+  [2021, 19, 5], [2022, 4, 19], [2023, 8, 13], [2024, 21, 6], [2025, 2, 16],
+];
+const mostStarts = Math.max(...starts.flatMap(([, challenger, tour]) => [challenger, tour]));
+// Keep the pooled counts so rounding happens only after computing each difference.
+const measures = [
+  ['Second-serve points won', 821, 1475, 319, 611],
+  ['First serves in', 2158, 3633, 931, 1542],
+  ['First-serve points won', 1628, 2158, 694, 931],
+  ['Double faults per second-serve chance', 87, 1475, 43, 611],
+  ['Return points won', 1420, 3657, 574, 1591],
+] as const;
+const rates = measures.map(([name, a, b, c, d]) => ({
+  name, before: 100 * a / b, after: 100 * c / d, change: 100 * (c / d - a / b),
+  counts: [[a, b], [c, d]],
+}));
+---
+<article class="bonzi">
+  <section class="spread opening" aria-labelledby="schedule">
+    <div class="lead">
+      <h2 id="schedule" tabindex="-1">From 5 Tour starts to 19</h2>
+      <p>Bonzi played 19 Challenger tournaments in 2021. A year later he played 19 on the ATP Tour, one level up.</p>
+    </div>
+    <div class="follow">
+      <p>Tour starts still outnumbered Challengers in 2023. The balance swung back in 2024, then flipped again in 2025. On hard courts, Bonzi won a smaller share of points on both serves and on return in the year he moved up.</p>
+      <nav aria-label="Article sections"><a href="#rates">Five rates</a><a href="#interviews">Interviews</a><a href="#sources">Sources</a></nav>
+    </div>
+    <figure>
+      <table class="starts" aria-describedby="schedule-note">
+        <caption>Main-draw starts across all surfaces</caption>
+        <thead><tr><th scope="col">Challenger</th><th scope="col">Year</th><th scope="col">ATP Tour</th></tr></thead>
+        <tbody>
+          {starts.map(([year, challenger, tour]) => (
+            <tr>
+              <td><span><i style={{width: challenger / mostStarts * 100 + '%'}}></i></span>{String(challenger).padStart(2, '\u00a0')}</td>
+              <th scope="row">{year}</th>
+              <td>{String(tour).padEnd(2, '\u00a0')}<span><i style={{width: tour / mostStarts * 100 + '%'}}></i></span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <figcaption id="schedule-note">One start per tournament with play. Both sides use the same scale. Qualifying, Grand Slams, team events and the Olympics are excluded.</figcaption>
+    </figure>
+  </section>
+
+  <section class="spread comparison" aria-labelledby="rates">
+    <h2 id="rates" tabindex="-1">What changed on hard courts?</h2>
+    <div class="context">
+      <p>In the annual records, Bonzi won about <strong>3½ fewer points per 100 second-serve chances</strong> on Tour. Those chances include double faults.</p>
+      <p>He faced higher-ranked opponents on Tour. Median rank shifted from 222.5 in 48 completed Challenger matches to 52 in 21 Tour matches.</p>
+    </div>
+    <p id="warning"><strong>Point charts dispute seven counts in two matches.</strong> All four serving rates use disputed inputs. The effect is unknown. No opponent adjustment or uncertainty estimates. <a href="#disputes">See the discrepancies</a>.</p>
+    <p id="scale">Change in percentage points (pp), from −4 to +4. Hatching shows a decrease. Solid bars show an increase, including more double faults.</p>
+    <table class="rates" role="table" aria-describedby="warning scale">
+      <caption class="visually-hidden">Hard-court rates by season and change in percentage points</caption>
+      <thead role="rowgroup">
+        <tr role="row">
+          <th scope="col" role="columnheader" class="metric">Measure</th>
+          <th scope="col" role="columnheader">2021<br/>Challenger</th>
+          <th scope="col" role="columnheader">2022<br/>ATP Tour</th>
+          <th scope="col" role="columnheader">Change<br/>(pp)</th>
+          <th aria-hidden="true" class="axis"><span>−4</span><span>0</span><span>+4</span></th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        {rates.map(({name, before, after, change}) => (
+          <tr role="row">
+            <th role="rowheader" scope="row">{name}</th>
+            <td role="cell">{before.toFixed(2)}%</td>
+            <td role="cell">{after.toFixed(2)}%</td>
+            <td role="cell">{change < 0 ? '−' : '+'}{Math.abs(change).toFixed(2)}</td>
+            <td class="plot" aria-hidden="true"><i class:list={{decrease: change < 0}} style={{width: Math.abs(change) / 8 * 100 + '%'}}></i></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <details id="counts">
+      <summary>Exact counts and denominators</summary>
+      <p>Each rate pools points across matches. For example, Bonzi won 821 of 1,475 second-serve opportunities in 2021 and 319 of 611 in 2022. The difference uses the unrounded fractions.</p>
+      <table class="counts">
+        <thead><tr><th scope="col">Measure</th><th scope="col">2021</th><th scope="col">2022</th></tr></thead>
+        <tbody>{rates.map(({name, counts}) => (
+          <tr><th scope="row">{name}</th>{counts.map(pair => <td>{pair.join('/')}</td>)}</tr>
+        ))}</tbody>
+      </table>
+      <p>First serves in use all service points. First-serve wins use first serves in. Second-serve wins and double faults use every point after a first-serve fault. Return wins use all points on the opponent’s serve.</p>
+      <a href="#rates">Back to the five rates</a>
+    </details>
+  </section>
+
+  <section class="band band--green" aria-labelledby="interviews">
+    <div class="spread history">
+      <div>
+        <h2 id="interviews" tabindex="-1">The work started before the move</h2>
+        <p>Bonzi and his coach traced his push to play more aggressively back to 2019. By early 2023, he still saw room to come to the net more often.</p>
+        <p>His accounts span both seasons. The match totals cannot show how often he attacked or whether that helped him reach the Tour.</p>
+      </div>
+      <ol>
+        <li><strong>Late 2019</strong> Bonzi and his coach recalled a change in training, with work on service rhythm, moving forward and managing emotions. They still saw the first serve and opening shots as unfinished in 2022. <a href="https://www.tennismajors.com/fr/open-australie-actualite/comment-benjamin-bonzi-a-transforme-son-jeu-pour-sinstaller-dans-le-top-100-528558.html">Tennis Majors, January 2022 (French)</a></li>
+        <li><strong>June 2021</strong> Bonzi described feeling calmer and planned to keep his preparation routine. <a href="https://www.rolandgarros.com/fr-fr/article/benjamin-bonzi-passer-cap-premier-tour-2021">Roland-Garros (French)</a></li>
+        <li><strong>October 2022</strong> He recommended preparing early and taking the ball sooner. <a href="https://www.fft.fr/actualites/comment-jouer-plus-agressif-competition-tennis-conseils-benjamin-bonzi">French Tennis Federation (French)</a></li>
+        <li><strong>January 2023</strong> Bonzi described attacking and approaching the net as ongoing goals. <a href="https://www.tennis.com/news/articles/five-minutes-benjamin-bonzi-ready-win-atp-250-shy-guy-top-50-marseille">Tennis.com</a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="spread evidence" aria-labelledby="sources">
+    <h2 id="sources" tabindex="-1">Methods and sources</h2>
+    <p>Bonzi landed a higher share of first serves but won a lower share of points behind them. One player’s results against different opponents cannot establish what caused the move or predict who will make it next.</p>
+    <details>
+      <summary>How Bonzi and the matches were selected</summary>
+      <p>Among nine candidates, Bonzi met the schedule rule in the earliest qualifying window and had the lowest archive ID among those tied. The first season required at least ten Challenger starts and more Challenger than Tour starts. Each of the next two required at least ten Tour starts and more Tour than Challenger starts. Including Grand Slams in a separate check selected him too.</p>
+      <p>The seasons follow the source files. Exact dates and complete coverage remain unverified. The comparison uses 2021 and 2022. The 2023 schedule confirmed continued Tour participation. The last two seasons show what followed.</p>
+      <p>Hard courts offered the most shared coverage before comparing rates. Two retirements among 50 Challenger records and one among 22 Tour records left 48 matches across 14 events and 21 across 13. All completed hard-court matches passed the count checks. No missing counts were filled with zero.</p>
+    </details>
+    <details>
+      <summary>Seven disputed counts and the limits of the evidence</summary>
+      <p id="disputes" tabindex="-1">The rates above use the annual records throughout. Two point charts disagree with those records on seven fields.</p>
+      <ul>
+        <li><a href="https://www.tennisabstract.com/charting/20210801-M-Segovia_CH-F-Benjamin_Bonzi-Tim_Van_Rijthoven.html">Segovia final, 2021</a>. The chart records more service points, first serves in and second-serve points won for Bonzi.</li>
+        <li><a href="https://www.tennisabstract.com/charting/20220219-M-Marseille-SF-Benjamin_Bonzi-Andrey_Rublev.html">Marseille semifinal, 2022</a>. The chart records more first serves in for both Bonzi and Andrey Rublev. It also credits Bonzi with more first-serve points won and fewer second-serve points won.</li>
+      </ul>
+      <p>On October 24, 2026 the ATP stats for <a href="https://www.atptour.com/en/scores/match-stats/archive/2021/783/ms001">Segovia</a> and <a href="https://www.atptour.com/en/scores/stats-centre/archive/2022/496/ms003">Marseille</a> matched the annual values. That agreement leaves the discrepancies unexplained. The double-fault totals agree, but their denominators use disputed counts. The return calculation uses none of those seven fields.</p>
+      <p>These conflicts prevented comparisons of pressure points and serve placement. No complete pair of accessible match videos could be verified. The <a href="https://www.tennistv.com/videos/2492956/marseille-2022-sf-bonzi-rublev">Marseille replay</a> required a login or subscription. No film was coded.</p>
+      <a href="#rates">Back to the comparison</a>
+    </details>
+    <p class="credit">Data from <a href="https://github.com/JeffSackmann">Jeff Sackmann / Tennis Abstract</a> via the <a href="https://github.com/Aneeshers/tennis-sackmann-archive/tree/83733587353df8a41f2fd4f516147d5aa83f5a8d">annual archive</a> and <a href="https://github.com/JeffSackmann/tennis_MatchChartingProject">Match Charting Project contributors</a>. Narayan Lekhi grouped starts, pooled counts and charted differences for this noncommercial study. Adapted tables and figures are licensed under <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+    <nav aria-label="Study links"><a href="https://github.com/nanu731/portfolio/blob/main/src/components/BonziCase.astro">Chart code on GitHub</a><a href="#schedule">Back to schedule</a><a href="/projects/">All projects</a></nav>
+  </section>
+</article>
+
+<style>
+  .bonzi { line-height: 1.48; overflow-wrap: anywhere; }
+  section.spread { padding-block: var(--space-l); }
+  :is(.opening, .context, .history) { display: grid; gap: var(--space-m) var(--space-xl); }
+  .opening { row-gap: var(--space-s); }
+  .opening figure { grid-row: 2; }
+  .opening .lead p { margin: 0; }
+  .context { row-gap: 0; }
+  #scale { margin-top: 0; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  h2 { font-size: clamp(1.8rem, 3.4vw, 2.7rem); margin-bottom: var(--space-s); }
+  p { margin: 0 0 var(--space-s); max-width: 65ch; }
+  nav { display: flex; flex-wrap: wrap; gap: 0 var(--space-m); }
+  nav a, summary { display: flex; align-items: center; min-height: 44px; padding-block: var(--space-2xs); }
+  nav a { font: 500 1rem/1.4 var(--font-body); }
+  :is(a, summary):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  :is(h2, details) { scroll-margin-top: var(--space-s); }
+  figure, table, ol { margin: 0; }
+  figure { min-width: 0; }
+  table {
+    display: table; table-layout: fixed; border-block: var(--rule) solid;
+    font: 500 clamp(1rem, 1.5vw, 1.25rem)/1.35 var(--font-numeric);
+    font-variant-numeric: tabular-nums;
+  }
+  th, td { padding: var(--space-xs) 0; border: none; }
+  th { text-transform: none; letter-spacing: normal; font: 600 1rem/1.25 var(--font-body); }
+  tbody tr { border-top: 1px solid var(--sand); }
+  tbody tr:nth-child(even) { background: transparent; }
+  caption {
+    text-align: left; text-transform: none; letter-spacing: 0; color: inherit;
+    font: 600 1.25rem/1.25 var(--font-display); padding: 0 0 var(--space-xs);
+  }
+  .starts th:nth-child(2) { width: 4em; text-align: center; }
+  .starts :is(td, th):first-child { text-align: right; color: var(--accent); }
+  .starts td { white-space: nowrap; }
+  .starts tbody th { font: 600 1em/1.4 var(--font-numeric); }
+  .starts span { display: inline-block; width: calc(100% - 2ch - var(--space-2xs)); vertical-align: middle; }
+  .starts i { display: block; height: 1em; background: currentColor; }
+  .starts td:first-child span { margin-right: var(--space-2xs); }
+  .starts td:last-child span { margin-left: var(--space-2xs); }
+  .starts td:first-child i { margin-left: auto; background: transparent; border: var(--rule) solid; }
+  figcaption, #scale, .credit { font-size: 1rem; line-height: 1.45; margin-top: var(--space-s); }
+  .comparison { border-top: var(--rule) solid; }
+  #warning { padding-left: var(--space-s); border-left: var(--rule-thick) solid var(--accent); max-width: 85ch; font-size: 1.0625rem; margin-bottom: var(--space-m); }
+  .rates tr { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: var(--space-3xs) var(--space-2xs); align-items: center; padding-block: var(--space-xs); }
+  .rates :is(th, td) { padding: 0; text-align: right; }
+  .rates tbody th { grid-column: 1/-1; font: 600 1.15rem/1.25 var(--font-display); text-align: left; }
+  .rates .axis { display: none; }
+  @media (max-width: 47.999rem) {
+    .rates .metric { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+    .context p, #warning, #scale { margin-bottom: var(--space-xs); }
+    section.spread { padding-block: var(--space-m); }
+  }
+  .rates td:nth-child(4) { font-weight: 600; }
+  .rates .plot { grid-column: 1/-1; position: relative; height: .75rem; background: var(--sand); margin-block: var(--space-2xs) var(--space-3xs); }
+  .plot::after { content: ''; position: absolute; left: 50%; top: -25%; height: 150%; border-left: 1px solid; }
+  .plot i { position: absolute; left: 50%; height: 100%; background: currentColor; }
+  .plot .decrease { left: auto; right: 50%; background: repeating-linear-gradient(135deg, var(--accent) 0 4px, var(--cream) 4px 5px); }
+  #scale { max-width: 85ch; }
+  details { border-block-start: 1px solid; padding-bottom: var(--space-2xs); }
+  summary { display: list-item; font-weight: 600; cursor: pointer; color: var(--accent); padding-block: var(--space-s); }
+  summary:hover { text-decoration: underline; text-underline-offset: .18em; }
+  .counts { max-width: 44rem; margin-block: var(--space-s) var(--space-m); }
+  .counts :is(th, td) { font-size: clamp(.875rem, 2.3vw, 1rem); }
+  .counts :is(th:not(:first-child), td) { text-align: right; width: max(30%, 9.5ch); }
+  #counts { margin-top: var(--space-m); }
+  .history h2 { color: inherit; }
+  ol { list-style: none; padding: 0; font-size: 1.125rem; }
+  ol li { padding-block: var(--space-s); border-top: 1px solid var(--muted); }
+  li strong { display: block; font: 500 1rem/1.5 var(--font-numeric); color: var(--muted); margin-bottom: var(--space-3xs); }
+  .evidence > * { max-width: 46rem; }
+  .evidence li + li { margin-top: var(--space-xs); }
+  .credit { border-top: var(--rule) solid; padding-top: var(--space-m); }
+  @media (min-width: 48rem) {
+    .context { grid-template-columns: 1fr 1fr; }
+    .rates tr { grid-template-columns: 1.8fr 1fr 1fr .9fr 2fr; column-gap: var(--space-s); padding-block: var(--space-s); }
+    .rates .metric { display: block; text-align: left; }
+    .rates .axis { display: flex; justify-content: space-between; font-family: var(--font-numeric); }
+    .rates tbody th, .rates .plot { grid-column: auto; }
+    .evidence > * { margin-inline-start: var(--space-xl); }
+  }
+  @media (min-width: 62rem) {
+    .opening, .history { grid-template-columns: 5fr 6fr; }
+    .opening .lead { align-self: end; }
+    .opening figure { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+    section.spread { padding-block: var(--space-xl); }
+  }
+  @media (forced-colors: active) {
+    .plot i, .starts i { background: CanvasText; }
+    .plot .decrease { background: Canvas; border: 2px solid CanvasText; }
+  }
+  @media print {
+    nav, .plot, .axis { display: none !important; }
+    .rates tr { grid-template-columns: 2fr 1fr 1fr 1fr; }
+    tr, li { break-inside: avoid; }
+  }
+</style>

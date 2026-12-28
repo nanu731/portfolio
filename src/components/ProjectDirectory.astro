@@ -7,8 +7,8 @@ interface Props { projects: CollectionEntry<'projects'>[]; home?: boolean }
 const { projects, home } = Astro.props;
 const comparison = getPreparedProject('nba-player-comparison');
 const Heading = home ? 'h2' : 'h1';
-// Keep Rally Tracker first among the two tennis studies, just before Draft Success.
-const priority = (id: string) => id === 'nba-statistical-twins' ? -1 : id === 'nba-draft-success' ? 2 : id === 'tennis-point-phases' ? 1 : 0;
+// Keep the three tennis studies together before Draft Success.
+const priority = (id: string) => id === 'nba-statistical-twins' ? -1 : id === 'nba-draft-success' ? 3 : id === 'tennis-challenger-to-atp' ? 2 : id === 'tennis-point-phases' ? 1 : 0;
 const ordered = [
   ...projects.slice().sort((a, b) => priority(a.id) - priority(b.id)),
   {

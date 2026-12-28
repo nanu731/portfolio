@@ -9,8 +9,8 @@ shot in 2025–26 and which attempts went in.
 
 ## Pick a question
 
-Switch the featured sport to NFL or tennis, or [browse all eight studies](https://www.nslanalytics.com/#home-projects).
-Open **Data and method** before you choose. Each study has a short walkthrough
+Switch the featured sport to NFL or tennis, or [browse all studies](https://www.nslanalytics.com/#home-projects).
+Open **Data and method** before you choose. Interactive studies include a short walkthrough
 under **Try it in 5–10 minutes**. The NBA shot study also has a two-player view.
 
 | Study | What to try | Code or data |
@@ -23,6 +23,7 @@ under **Try it in 5–10 minutes**. The NBA shot study also has a two-player vie
 | [NFL quarterbacks](https://www.nslanalytics.com/projects/nfl-qbs-re-evaluated/) | Compare season statistics with expert assessments. | [QB analysis](https://github.com/nanu731/nfl-qb-eval) |
 | [Rally Tracker](https://www.nslanalytics.com/projects/tennis-shots-and-errors/) | Trace a rally and see how counting the final miss changes the averages. | [Data scripts](public/projects/tennis-shots-and-errors/scripts/) |
 | [Tennis point stages](https://www.nslanalytics.com/projects/tennis-point-phases/) | Compare how points end on serve and return. | [Chart calculations](src/lib/tennis-profile-renderer.mjs) |
+| [Challenger to ATP Tour](https://www.nslanalytics.com/projects/tennis-challenger-to-atp/) | Compare Bonzi’s five seasons and inspect the counts behind his second-serve results. | [Chart code](src/components/BonziCase.astro) |
 | [NBA draft success](https://www.nslanalytics.com/projects/nba-draft-success/) | Compare the median for a draft pick with the model’s estimate. | [Page data](src/prepared-projects/nba-draft-success.json) · Analysis repo is private. |
 
 For the NBA explorer, choose a player and season, then move the slider. It starts
@@ -172,7 +173,13 @@ forecasts. Definitions, formulas and full limitations appear on the project page
 
 ### Reading the tennis results
 
-The tennis charts show recorded point endings, overlapping stage reaches,
+The [Bonzi article](src/content/projects/tennis-challenger-to-atp.mdx) uses a native
+Astro component with reviewed aggregate counts. The private research repository
+holds the R pipeline. Seven fields disagree between annual records and point
+charts, which limits all four serving rates and blocks pressure and placement
+comparisons. See the article for exact counts and source links.
+
+The two point-based studies show recorded point endings, overlapping stage reaches,
 serving/receiving win rates and break-point subsets, with counts and denominators.
 The sampled charted points cannot establish career-wide strengths, rankings,
 causal credit or clutch ability.
@@ -200,7 +207,12 @@ remain follow-up work.
 Site content and writing are © Narayan Lekhi. This repository does not declare a
 blanket open-source license for the website or its analytical data.
 
-The tennis display adapts data from the Tennis Abstract Match Charting Project,
+The Challenger study groups starts and pools points from
+[Jeff Sackmann / Tennis Abstract](https://github.com/JeffSackmann)
+via the [annual archive](https://github.com/Aneeshers/tennis-sackmann-archive).
+Its adapted tables and figures carry [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+The point-stage display adapts data from the Tennis Abstract Match Charting Project,
 Jeff Sackmann and contributors, under
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 See the [source and transformation notice](public/tennis-mcp-notice.txt). Those

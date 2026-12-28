@@ -22,6 +22,7 @@ const links = [['/blog/', 'Blog'], ['/about/', 'About'], ['/contact/', 'Contact'
         <div class="portfolio-menu">
           <a href="/projects/" aria-current={current('/projects/')}>All projects</a>
           <a href="/knicks/" aria-current={current('/knicks/')}>Knicks research</a>
+          <a href="/projects/tennis-challenger-to-atp/" aria-current={current('/projects/tennis-challenger-to-atp/')}>Challenger to ATP Tour</a>
           {projects.filter(project => project.kind !== 'comparison').map(project => (
             <>
               <a href={`/projects/${project.slug}/`} aria-current={current(`/projects/${project.slug}/`)}>{project.title}</a>

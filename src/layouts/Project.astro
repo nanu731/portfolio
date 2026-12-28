@@ -15,8 +15,8 @@ const { title, description, question, heading, questionInBody, dataset, method, 
 		<BaseHead title={`${title} — Narayan Lekhi`} description={description} />
 		{draft && <meta name="robots" content="noindex, nofollow" />}
 	</head>
-	<body class:list={{ 'project--compact': compact }}>
-		<Header />
+	<body class:list={["website", { 'project--compact': compact }]}>
+		<Header compact />
 		<main id="main-content" tabindex="-1">
 			{
 				draft && (
@@ -32,7 +32,7 @@ const { title, description, question, heading, questionInBody, dataset, method, 
 			<!-- Existing entries use their question as h1. An explicit heading keeps
 			     a requested project title visible, with its question beneath it. -->
 			<div class:list={["band", "band--green", "question-band", {"question-in-body": questionInBody}]}>
-				<div class="band-inner at-edge">
+				<div class="spread">
 					<h1>{heading ?? question}</h1>
 					{heading && !questionInBody && <p class="project-question">{question}</p>}
 				</div>
@@ -89,17 +89,13 @@ const { title, description, question, heading, questionInBody, dataset, method, 
 	.question-band {
 		padding-block: var(--space-xl);
 	}
-	/* Deliberately narrower than the metadata band beneath it, so the question wraps
-	   into a block and the mono row visibly overruns it to the right. */
-	.question-band .band-inner {
-		max-width: 44rem;
-	}
 	.project-question {
 		margin-block: var(--space-s) 0;
 		max-width: 65ch;
 		color: var(--cream);
 	}
 	.question-band h1 {
+		max-width: 29ch;
 		margin-bottom: 0;
 		color: var(--cream);
 	}
@@ -108,9 +104,6 @@ const { title, description, question, heading, questionInBody, dataset, method, 
 	}
 	.project--compact .question-band.question-in-body {
 		padding-block: var(--space-m);
-	}
-	.project--compact .question-band .band-inner {
-		max-width: 54rem;
 	}
 	.project--compact .question-band h1 {
 		font-size: var(--type-h2);
