@@ -185,6 +185,8 @@ function route() {
     document.title=baseTitle;
     state=groups[id]?{...defaults,group:id}:history.state?.list ?? {...defaults};
     const verified=id==='verified';
+    // Returning from methods should reveal the evidence switcher even on short screens.
+    history.scrollRestoration=verified ? 'manual' : 'auto';
     el('verified').hidden=!verified;
     el('exploratory').hidden=verified;
     el('controls').hidden=verified;
@@ -264,7 +266,8 @@ document.addEventListener('click',event=>{
 window.addEventListener('popstate',()=>{
   const focus=history.state?.focus;
   route();
-  if(focus)Array.from(el('directory').querySelectorAll('a')).find(a=>a.hash===focus)?.focus({preventScroll:true});
+  if(location.hash==='#verified') document.querySelector<HTMLAnchorElement>('.evidence-nav [aria-current]')?.focus({preventScroll:true});
+  else if(focus)Array.from(results.querySelectorAll('a')).find(a=>a.hash===focus)?.focus({preventScroll:true});
 });
 source.hidden=true;
 route();
