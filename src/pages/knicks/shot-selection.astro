@@ -1,11 +1,12 @@
 ---
 import Report from '../../layouts/KnicksReport.astro';
+const inline = Astro.url.pathname === '/knicks/' || Astro.url.pathname === '/knicks';
 ---
 <Report title="The cost of taking the shot" description="Of 2,551 attempts by 17 Knicks, only 11 had enough examples of both a later shot by the shooter and a teammate finish. No player earned a change in instruction.">
 <h2>What if the shooter had waited?</h2>
 <p>Start at release and separate three decisions. Shoot now, continue until the same player shoots from another area, or find a teammate. For each alternative, require 12 comparable later releases across at least four other games. Compare estimated field-goal points. Then check the cost of continuing with trips that can also end without a shot.</p>
 <p>Against Philadelphia at 7:15 in the third quarter, Jalen Brunson’s floater rated 1.18 points. Later shots by Brunson averaged 1.06 and teammate releases 1.04. Of 189 comparable trips, 37 ended without a field goal. A defender between Brunson and the corner complicates the pass. These are examples of outcomes elsewhere. The actual alternative is unobserved.</p>
-<a href="/knicks/replays/">Inspect all 11 decisions</a>
+<a href={inline ? '#replays' : '/knicks/replays/'}>Inspect all 11 decisions</a>
 <h2>How often can we compare?</h2>
 <p>Attempts (A) and exact tracking links (Link) establish coverage. Wait counts comparable continuations. Five restricts those comparisons to the same five Knicks. Self and Mate count qualifying later releases by route, once per original attempt. Columns overlap.</p>
 <table><thead><tr><th>Player</th><th>A</th><th>Link</th><th>Wait</th><th>Five</th><th>Self</th><th>Mate</th></tr></thead><tbody><tr><th scope="row">Jalen Brunson</th><td>590</td><td>511</td><td>89</td><td>19</td><td>30</td><td>6</td></tr>
@@ -30,5 +31,5 @@ import Report from '../../layouts/KnicksReport.astro';
 <section id="limits"><h2>What the estimates can support</h2><p>2,229 of 2,551 attempts match exactly. Truncating fractional seconds for a diagnostic check recovers 191 additional matches, still below the 95% threshold. The feed misses blocked shots disproportionately. The exact-sample release model improves prediction across 144 other games. In New York’s final ten, the estimated Brier improvement of 0.0078 has a 99.9% interval from −0.0036 to +0.0191.</p>
 <p>We compare field goals with field goals at their recorded release. The waiting comparison includes turnovers, free throws and rebounds. It requires compatible clocks, identical lineup records for the anchor, and at least 12 controls in four other games. Same-shooter examples can involve different teammates. Only teammate examples require the same five. No route is a confirmed improvement.</p>
 <p>The first 19 Knicks games precede the ten-game test. A positive Brier improvement means more accurate make probabilities. The interval includes a loss of accuracy. Before changing instruction, check release timing and passing lanes blind to outcomes, then repeat the test on fresh games and count complete possessions.</p></section>
-<a href="/knicks/priorities/#PD19">Related test · PD19</a>
+<a href={inline ? '#PD19' : '/knicks/priorities/#PD19'}>Related test · PD19</a>
 </Report>

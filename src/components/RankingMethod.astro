@@ -1,0 +1,20 @@
+---
+import cutoffs from '../data/knicks-cutoffs.json';
+const { showCutoffs = false } = Astro.props;
+---
+<p>From 346 questions, 11 were archived. We screened the rest for distinct decisions with observable outcomes and scored 38 player and 34 team tests. Each list shows the first 25.</p>
+<p>Reach and stakes count three times each. Staff control and evidence count twice. Each grade runs from 0 to 3. Reach estimates how often the situation arises. Stakes reflect what a player could change. Control reflects whether staff can isolate one cue. Evidence ranges from an unsupported idea to a repeated timing pattern. A high score means a promising test. It cannot predict points or wins.</p>
+<p>Ties use evidence, then control, then study ID. With equal weights or more emphasis on evidence, 23 of 25 player and 24 of 25 team selections remain under each alternative. For the top ten, 8 player tests remain at equal weights and 7 when evidence gets more weight. All 10 team tests remain under both. Open any study for its sensitivity range.</p>
+<p>“Pilot ready” means a timing pattern repeated in earlier seasons. Even these pilots need randomized testing.</p>
+{showCutoffs && <>
+  <p>These questions tied for the final score or entered the top 25 under different weights.</p>
+  {cutoffs.map(({name,rows}) => (
+    <details><summary>{name} at the cutoff</summary>
+      <ul>{rows.map(row => <li>{row}</li>)}</ul>
+    </details>
+  ))}
+</>}
+<style>
+  summary { cursor:pointer; padding:.8rem 0; font-weight:600 }
+  li { padding:.35rem 0 }
+</style>

@@ -21,9 +21,10 @@ for (const id of ['', ...ids]) {
   assert.ok(sitemap.includes('<loc>' + site + path + '</loc>'), path);
   assert.doesNotMatch(html, /noindex|file:\/\/|\/Users\/|Local\/Reports|nanu731\/lekhi-knicks|TODO_/i);
   if (!id) continue;
-  assert.equal(hub.split('href="' + path + '"').length, 2, path);
+  assert.equal(hub.split('data-entry="' + id + '"').length, 2, path);
   const study = studies.find(s => s.id === id);
   for (const field of ['question', 'action', 'finding', 'challenge', 'next', 'method', 'uncertainty']) {
+    assert.ok(hub.includes(study[field].replaceAll('&', '&amp;').replaceAll('<', '&lt;')), 'inline ' + id + ' ' + field);
     assert.ok(study[field] && html.includes(study[field].replaceAll('&', '&amp;').replaceAll('<', '&lt;')), id + ' ' + field);
   }
   if (id !== '000') assert.ok(html.includes('href="/knicks/#' + (id.startsWith('PD') ? 'players' : 'team') + '"'));
@@ -41,7 +42,7 @@ for (const id of ids.filter(id => id !== '000')) {
 
 const reports = ['priorities', 'robinson', 'shot-selection', 'replays'].map(key => {
   const route = '/knicks/' + key + '/';
-  assert.ok(hub.includes('href="' + route + '"'));
+  assert.ok(hub.includes('id="' + (key === 'priorities' ? 'ranking' : key) + '"'));
   const html = read('dist' + route + 'index.html');
   assert.doesNotMatch(html, /private|file:\/\/|Research\/Data|\.csv|\.md"|\.json"/i);
   const anchors = [...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
@@ -65,3 +66,24 @@ assert.equal(choices.split('scope="row"').length - 1, 17);
 assert.equal(replays.split('www.courtsketch.com/tracking').length - 1, 11);
 assert.equal(replays.split('www.nba.com/watch/video/2026-finals-game-').length - 1, 5);
 console.log('Verified ranked tests, shooter coverage, replay counts and research links.');
+
+const entries = [...hub.matchAll(/data-entry="([^"]+)"/g)].map(m => m[1]);
+assert.equal(entries.length, 65);
+assert.equal(new Set(entries).size, 65);
+assert.doesNotMatch(hub, /href="\/knicks\/[^"]/);
+const anchors = [...hub.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
+assert.equal(new Set(anchors).size, anchors.length);
+for (const [, target] of hub.matchAll(/(?:aria-controls="|href="#)([^"]+)"/g)) {
+  assert.ok(anchors.includes(target), target);
+}
+for (const rank of JSON.parse(read('src/data/knicks-priorities.json'))) {
+  assert.ok(entries.includes(rank.id));
+  for (const field of ['title','trial','evidence','limit','score','sensitivity']) {
+    assert.ok(hub.includes(rank[field].replaceAll('&', '&amp;').replaceAll('<','&lt;')), rank.id + field);
+  }
+}
+assert.equal(hub.split('scope="row"').length - 1, 17);
+assert.equal(hub.split('www.courtsketch.com/tracking').length - 1, 11);
+assert.equal(hub.split('www.nba.com/watch/video/2026-finals-game-').length - 1, 5);
+assert.equal([...hub.matchAll(/aria-controls="\w+-view-\d+"/g)].length,66);
+console.log('Verified 60 unique inline studies, 5 reports and methods, 66 comparisons and all local fragments.');
