@@ -278,4 +278,12 @@ const collections = [
   :global(.knicks) .quick-find #clear{font-size:1rem}
   :global(.knicks) .quick-find button:disabled{cursor:default;opacity:.52}
 
+  #context:has(:global(.chart-score)) {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.25rem .5rem}
+  #context :global(.chart-score) {white-space:nowrap;font-weight:500}
+  #status :global(.chart-grades) {display:flex;flex-wrap:wrap;gap:.15rem 1rem;margin-top:.4rem}
+  #status :global(.chart-grades span) {white-space:nowrap}
+  @media(max-width:420px) {
+    .reading #context,.reading #status {font-size:.8125rem}
+    #status :global(.chart-grades) {column-gap:.7rem}
+  }
 </style>
