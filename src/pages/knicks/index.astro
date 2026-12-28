@@ -229,7 +229,9 @@ const collections = [
 .quick-find .season{text-align:center;color:var(--accent);margin:.8rem auto 1.4rem;text-wrap:balance}
 .evidence-nav{display:flex;justify-content:center;gap:clamp(.8rem,4vw,2rem);margin-top:1.1rem}
 .evidence-nav a{display:flex;align-items:center;gap:.4rem;min-height:44px;font:550 clamp(1rem,3vw,1.18rem) var(--font-body);color:inherit;text-decoration:none;border-bottom:3px solid transparent}
-.evidence-nav a:hover,.evidence-nav a[aria-current]{border-color:currentColor}
+.evidence-nav a:hover{color:var(--accent)}
+.evidence-nav a[aria-current]{border-color:currentColor}
+#verified,#exploratory{scroll-margin-top:24rem}
 .evidence-nav span{font:500 .9rem var(--font-numeric);color:var(--accent)}
 #verified{max-width:36rem;margin:2rem auto}
 #verified h2{font:550 2rem/1.15 var(--font-display)}
