@@ -1,0 +1,218 @@
+{
+  "PD01": [
+    "Keep the usual cue for the next open three. The comparison gives little reason to intervene after a miss.",
+    "Count open catches before setting an attempt target, since the shot mix alone cannot reveal hesitation."
+  ],
+  "PD02": [
+    "A two-second deadline has no clear payoff in these attempts.",
+    "Keep the immediate finish available when the lane is clear, but ten tries cannot justify a one-second rule.",
+    "The small edge at three seconds gives little reason to discourage a reset in traffic."
+  ],
+  "PD03": [
+    "Compare drives at the same distance before attributing the excess blocks to technique.",
+    "The higher block rate on drives disappears within a foot. Seventeen drives give little reason to change those finishes.",
+    "Pair blocked and clean drives in this band to check when the help defender arrives."
+  ],
+  "PD04": [
+    "Judge the possession by whether New York controls the miss, since Hart can collect a board himself.",
+    "Check who boxed out in comparable lineups before asking Hart to retreat earlier."
+  ],
+  "PD05": [
+    "Keep multiple outlets available because this comparison omits passes that led to neither an assist nor a turnover.",
+    "Use other primary creators as the benchmark and leave the trap response open while the difference remains uncertain."
+  ],
+  "PD06": [
+    "The observed rebound in accuracy gives no reason to interrupt the next attempt.",
+    "Avoid importing the peer pattern into Towns’ routine while his own sample is small and points the other way."
+  ],
+  "PD07": [
+    "Separate short finishes from longer twos before using this gap to limit floater attempts.",
+    "Review the defender’s depth on these attempts to see when a different finish was reachable."
+  ],
+  "PD08": [
+    "Five long stretches give too little evidence for a play triggered by four teammate shots.",
+    "Check who shared the floor before linking the higher three-point share to the number of teammate shots."
+  ],
+  "PD09": [
+    "Base the first outlet on numbers ahead, since the steal alone gives little guidance about who should shoot.",
+    "A shorter window changes the comparison without identifying any extra scoring benefit from keeping the ball."
+  ],
+  "PD10": [
+    "The excess over shuffled sequences does not justify calling a give-and-go on the next trip.",
+    "Check for an open return lane on the same possession before designing a play around these pairs."
+  ],
+  "PD11": [
+    "Use the higher pass count to select clips, but compare mistakes per pass and per dribble before reallocating practice.",
+    "The same immediate scoring cost gives neither drill a clear claim to more time.",
+    "Include recovery after a lost dribble in practice, while treating the higher cost per loss as provisional."
+  ],
+  "PD12": [
+    "Keep practice time unchanged because rounding the excess to half a call would trigger a review the exact rate misses.",
+    "Check the calls by matchup before treating the excess as a recurring technical fault."
+  ],
+  "PD13": [
+    "Use the 21, 10 and 69 split as a trial only, since it forecasts locations rather than shooting gains.",
+    "Keep equal thirds as a comparison for the next workout test, given its larger miss on these games.",
+    "Retain all valid arc attempts and confirm court orientation before assigning extra reps to either corner."
+  ],
+  "PD14": [
+    "Start with the common two-shot plays and separate the types of contact before choosing a drill.",
+    "Prioritize the two-shot calls by total attempts conceded, even though a three-shot foul costs more per call."
+  ],
+  "PD15": [
+    "Keep the first jumper available without extending his rest on the strength of six comparable attempts.",
+    "Leave the second shot to the usual offensive read because so few returns produced a second jumper."
+  ],
+  "PD19": [
+    "Keep Brunson’s long two available because its higher frequency does not show that a pass or another shot would have been worth more."
+  ],
+  "PD36": [
+    "Keep three-point preparation central for Shamet because threes made up most of his attempts, while the best balance of relocation and stationary reps remains open."
+  ],
+  "LPD13": [
+    "Keep both the handoff and face-up attack available because Towns took a larger share of shots without Brunson but the pattern varied by opponent."
+  ],
+  "PD16": [
+    "Keep Brunson’s pull-up three as an option because the frequency gap alone cannot establish that a re-screen would improve late-clock possessions."
+  ],
+  "PD20": [
+    "Leave Towns free to drive or pass because the attempt count never identifies when a second defender committed."
+  ],
+  "PD105": [
+    "Include first passes after a rebound in Towns’ practice, but keep the guard outlet available because the recovery advantage weakened against similar rebounders."
+  ],
+  "PD24": [
+    "Keep Bridges’ fadeaway in his repertoire because its high usage identifies a frequent shot to review without showing that a balanced turn would score more."
+  ],
+  "P20": [
+    "Keep Hart’s cut optional because extra space persisted after matching court regions, but the tracking frames cannot show whether cutting would beat staying available."
+  ],
+  "PD28": [
+    "Include corner catches in Anunoby’s preparation because they make up nearly half his threes, while the best time to square up remains uncertain."
+  ],
+  "PD34": [
+    "Keep Hart’s current ballhandling routine because his share of live turnovers was below the peer rate and the data lack comparable pressure on each touch."
+  ],
+  "PD58": [
+    "Keep both the dribble push and early outlet available because faster shots after Hart’s rebounds exclude trips that never reached a shot."
+  ],
+  "PD94": [
+    "Keep perimeter closeouts in Brunson’s usual practice mix because the large workload gap shrinks to 3.9 percentage points against similar starting guards."
+  ],
+  "PD97": [
+    "Keep Hart practicing both help and recovery because his perimeter workload was close to that of comparable starting forwards."
+  ],
+  "PD98": [
+    "Skip a dedicated perimeter block for Towns because he challenged a similar share of shots beyond the arc as other starting centers."
+  ],
+  "LPD16": [
+    "Keep McBride’s reserve role flexible because his change in shot share without Brunson was small and compatible with either an increase or a decrease."
+  ],
+  "TS01": [
+    "A putback rule based on accuracy alone would overlook the value of a teammate’s three.",
+    "A gap of 0.02 points per shot gives little reason to force either option, especially with fouls left out."
+  ],
+  "TS02": [
+    "Judge the opener on a fresh possession so that earning another shot after a miss cannot count against it.",
+    "When the possession labels differed, the opener led by 6.3 percentage points, weakening the case for a replacement."
+  ],
+  "TS03": [
+    "Nine quick replies after second misses warrant a look at floor balance before committing another player to retreat.",
+    "Only three replies beat this cutoff, too few to conclude the defense recovered faster.",
+    "Check the five additional attempts in the eighth second for an unset defense before calling them breaks."
+  ],
+  "TS04": [
+    "Use a lineup comparison before treating the 102 extra repeats as evidence that opponents can predict the play.",
+    "The Knicks fell eight repeats short of expectation in 1,731 pairs, leaving little cause to restrict consecutive touches."
+  ],
+  "TS05": [
+    "Compare misses from similar spots before attributing the lost rebounds to the cut.",
+    "Even near the rim, opponents recovered cut misses about 18 percentage points more often. Start the outlet review there."
+  ],
+  "TS06": [
+    "Check whether the Knicks passed up open threes before asking them to match the opponent’s shot.",
+    "A mandatory three could displace productive twos, and these next-shot results give no scoring reason to require one."
+  ],
+  "TS07": [
+    "Follow the 25 blocks without an immediate player rebound before treating them as lost possessions.",
+    "The Knicks secured about two thirds of player rebounds after blocks, offering little reason to redirect blocks on this evidence."
+  ],
+  "TS08": [
+    "The gap from rebounds was only 0.7 percentage points larger than the peer gap, so retain normal transition priorities.",
+    "Nine of ten quick losses came by six seconds, making the first decision after the steal the place to start a review."
+  ],
+  "TS09": [
+    "Counting every last-second try yields only a small edge, too little to justify rushing the first look.",
+    "The earlier window produced eight return shots after excluding heaves, so consider it when the first look is already good."
+  ],
+  "TS10": [
+    "Use unanswered possessions to identify runs before treating two opponent makes as a timeout trigger.",
+    "The lower return after stoppages persists, but 35 selected shots cannot show that saving the timeout would have helped."
+  ],
+  "TS11": [
+    "Review the seven recoveries and five unresolved misses before setting aside a separate drill.",
+    "The apparent edge grew with comparable shooters, but the small overlap gives little reason to cut practice time either."
+  ],
+  "TS12": [
+    "Only three of eight trips fell on the threshold foul, limiting the immediate payoff of preventing one earlier foul.",
+    "Evaluate late fouling separately before using those 14 attempts to justify an earlier reminder."
+  ],
+  "TS13": [
+    "The three-point gap changed direction across matched games, so it cannot settle who should anchor the bench.",
+    "The units generated almost the same number of rim attempts on different volumes, leaving each wing’s contribution to spacing unresolved.",
+    "Only 6.6 minutes overlapped under comparable conditions, too little to assign ball security duties by wing."
+  ],
+  "TS14": [
+    "The two methods picked identical trios in 13 of 24 games, limiting how often the scouting assignment would change.",
+    "Even with the more favorable tie order, the gain was about one extra covered shot per 100 attempts."
+  ],
+  "TS15": [
+    "Anunoby led for this five if open, but one late trip cannot establish a standing first option.",
+    "Shamet’s estimate rests on 41 attempts versus Brunson’s 148, so the rounded tie gives no reason to prefer Shamet."
+  ],
+  "TS47": [
+    "Test a quick finish-or-outlet read in practice because early shots after offensive rebounds recurred across seasons, while the scoring benefit remains unknown."
+  ],
+  "TS54": [
+    "Test assigning one defender to the ball and one to the rim in practice because early opponent attempts after steals recurred across seasons."
+  ],
+  "TS24": [
+    "Avoid naming a single replacement for Robinson on the glass because the recovery gap reversed with the same four teammates in the final ten games."
+  ],
+  "TS29": [
+    "Review weak-side rotations before switching earlier because the elevated corner share cannot identify who left the shooter."
+  ],
+  "TS30": [
+    "Keep the current drive coverage because shot-ending drive rates resembled peers and the comparison misses drives ending in passes."
+  ],
+  "G09": [
+    "A short outlet is worth testing in practice. Both teams crowded the ball near the rim, but proximity cannot establish which passes were open."
+  ],
+  "TS41": [
+    "Keep a rim run available after a steal, but avoid mandating it because the higher rim share excludes breaks that never reached a shot."
+  ],
+  "TS55": [
+    "Review rim protection after a missed shot because opponents reached the rim more often on rebound starts, though the data cannot choose the best pickup point."
+  ],
+  "TS59": [
+    "Hold off on sending a second defender to every putback because the higher dunk share leaves the cost in fouls and open threes unresolved."
+  ],
+  "TS68": [
+    "Use recent drives as a scouting cue because they covered 16 more next-game drives, while keeping matchup assignments flexible."
+  ],
+  "TS72": [
+    "Flag recent free-throw volume in scouting because it covered 42 more attempts, while the effect of different coverage on fouls remains unknown."
+  ],
+  "C04": [
+    "Keep the usual outlet spacing because turnover risk after a missed three could plausibly be higher or lower than after a missed two."
+  ],
+  "C15": [
+    "Keep closeouts situational because the apparent rise in early threes while protecting a lead comes from too few late possessions to set a rule."
+  ],
+  "TS34": [
+    "Preserve the current defensive rebounding assignments because opponents recovered a smaller share of live outcomes than they did against peers."
+  ],
+  "LTS05": [
+    "Use the simpler rule that excludes the lead passer because the specialist list identified just four more corner attempts in 779."
+  ]
+}
