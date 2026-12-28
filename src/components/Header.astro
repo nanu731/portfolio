@@ -1,5 +1,5 @@
 ---
-import { SITE_TITLE } from '../consts';
+import { SITE_TITLE, hasPosts } from '../consts';
 import manifest from '../prepared-projects/manifest.json';
 import { getPreparedProject } from '../lib/prepared-projects';
 
@@ -7,7 +7,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const current = (href: string) => path === (href.replace(/\/$/, '') || '/') ? 'page' : undefined;
 const projects = manifest.projects.map(({ slug }) => getPreparedProject(slug)!);
 const comparison = projects.find(project => project.kind === 'comparison');
-const links = [['/blog/', 'Blog'], ['/about/', 'About'], ['/contact/', 'Contact'], ['https://github.com/nanu731', 'GitHub']];
+const links = [...(hasPosts ? [['/blog/', 'Blog']] : []), ['/about/', 'About'], ['/contact/', 'Contact'], ['https://github.com/nanu731', 'GitHub']];
 ---
 <header class="portfolio-header">
   <a class="portfolio-skip" href="#main-content">Skip to main content</a>

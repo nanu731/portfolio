@@ -1,0 +1,25 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead title="Page not found — Narayan Lekhi" description="Find sports analytics studies by sport or search for a project." />
+    <meta name="robots" content="noindex" />
+  </head>
+  <body class="website">
+    <Header compact />
+    <main id="main-content" tabindex="-1" class="spread">
+      <h1>Page not found</h1>
+      <p>Search the project directory or browse by sport.</p>
+      <a href="/projects/">Find a project →</a>
+    </main>
+    <Footer />
+  </body>
+</html>
+<style>
+  main { padding-block: var(--space-2xl); }
+  p { margin-block: var(--space-m); }
+</style>

@@ -1,10 +1,12 @@
 // @ts-check
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
+
+const hasPosts = readdirSync(new URL('./src/content/blog/', import.meta.url), { recursive: true }).some(file => /\.mdx?$/.test(file));
 
 // Hash the exact text inserted by Footer before the analytics module initializes.
 const privacyScript = readFileSync(new URL('./src/lib/analytics-privacy.js', import.meta.url));
@@ -43,7 +45,7 @@ export default defineConfig({
 		mdx(),
 		// /styleguide is an internal reference page. Keep it out of the sitemap so
 		// it stays unindexed and unlinked.
-		sitemap({ filter: (page) => !page.includes('/styleguide') }),
+		sitemap({ filter: (page) => !page.includes('/styleguide') && (hasPosts || !page.endsWith('/blog/')) }),
 	],
 	fonts: [
 		// Fraunces is self-hosted rather than fetched from the google provider on

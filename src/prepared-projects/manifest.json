@@ -5,7 +5,7 @@
     {
       "slug": "nba-trade-lab",
       "sourceSha256": "7710cd15a59611cffcefc2a213e1e63239d8f76948653b2b7c2c514ffbf882c1",
-      "pageSha256": "6e9c656258f98206cfd4c70a7b431abf711ee49192b197a3076db1bcaccc0a26"
+      "pageSha256": "40eeb996123e68ae2505a613b9135b73a8ab04cb794bd2b38dba85e723f12b4c"
     },
     {
       "slug": "nba-statistical-twins",
@@ -15,7 +15,7 @@
     {
       "slug": "nba-economics",
       "sourceSha256": "cb1c3f7807f6591fb10cc86ea9a1677f3fef4e2b624d897b60c05ba870c9812f",
-      "pageSha256": "a604f702c36a966d26d218837bfec642d1da828ca544dc267b6475200433e91c"
+      "pageSha256": "72bcdd4ee7f256d45cf3724414bdd77c2d44ec66d4abeaf7be657a194656ff90"
     },
     {
       "slug": "nba-shot-selection-analytics",
@@ -25,12 +25,12 @@
     {
       "slug": "nfl-qbs-re-evaluated",
       "sourceSha256": "3f197a5d2da79b18c054f71a68fe4f9cd21e90db3041c1c302df0d2602db7fd0",
-      "pageSha256": "8094be20fb8856bcf633a944bc9f5ab9060e376d5cb152996d358e72d60dd0fa"
+      "pageSha256": "554b106a61533a58ce1a8fad3377f5d941f42df2925b42adf5ca9a6e6f75ec63"
     },
     {
       "slug": "tennis-shots-and-errors",
       "sourceSha256": "1ed649dc1275fb16ad35173f953939d66c33310461297bbdd932b8aa9a21ec5d",
-      "pageSha256": "9f5bc44240280dd91ee9e6415313b66cf2d5a08deb54789df60f0945295367b3"
+      "pageSha256": "f87146a37b7a7931be209b959c1f5fac176c0f0e5f3d9f63c2fbaf9479b32bcf"
     },
     {
       "slug": "nba-player-comparison",
@@ -40,17 +40,17 @@
     {
       "slug": "nba-draft-success",
       "sourceSha256": "585c7fbd2a579f4cbcac3281993dafaa9053d1040fe90f94db34acb1b5eb4a5d",
-      "pageSha256": "29d9394bb16bf3cc08f152c6c9703844b2d1495cbf004810d80690eab845240e"
+      "pageSha256": "90a3c1551595befee0b3a79cc92d8196ff2dfa2ee96c0029834035db6c50859e"
     },
     {
       "slug": "tennis-point-phases",
       "sourceSha256": "145e372ae61cd7251f2366997723c0f170d2d09df103e9c80078b292f9dfae8a",
-      "pageSha256": "5cb209a42b842a6042f9d9ce35cb950c6631eb215ede66251801dddc0c637659"
+      "pageSha256": "26dbe3368af23f40673086aa0aeb8673c903af6fc658eb1c9edc57444a379b31"
     },
     {
       "slug": "nfl-run-the-ball",
       "sourceSha256": "8c6ece03c99ad79fb04e8b8abc7ecad1b0b4db1975e549e08027f3fdfa8802cf",
-      "pageSha256": "ce476da9b72fa742b7db8a22e97eaf99947bb114f9ef19064bf606ae72d7ff3c"
+      "pageSha256": "033bd2c6cd80a8d24f6cf6bfd2f7410772942b7f968c18e24fe2e8eb81ada09e"
     }
   ],
   "assets": {

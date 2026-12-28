@@ -11,6 +11,8 @@
 // at runtime for the same reason.
 import BaseHead from '../components/BaseHead.astro';
 
+if (import.meta.env.PROD) return Astro.redirect('/', 301);
+
 const swatches = [
 	['--cream', 'Cream', 'page ground'],
 	['--sand', 'Sand', 'second surface: plot areas, zebra rows, pulled-out sections'],

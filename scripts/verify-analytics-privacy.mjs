@@ -13,7 +13,9 @@ for (const path of pages) {
   const html = await readFile(new URL(path, output), 'utf8');
   const component = html.indexOf('<vercel-analytics ');
   const script = html.match(/<script id="analytics-privacy">([\s\S]*?)<\/script>/);
-  if (untrackedPages.has(path)) {
+  const emptyBlog = path === 'blog/index.html' && html.includes('http-equiv="refresh"');
+  if (emptyBlog) assert.match(html, /url=\/projects\//);
+  if (untrackedPages.has(path) || emptyBlog) {
     assert.equal(component, -1);
     assert.equal(script, null);
     continue;

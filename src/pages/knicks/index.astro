@@ -118,8 +118,9 @@ const collections = [
                       <Comparison study={study}/>
                       <details class="more">
                         <summary>Full study and charts</summary>
-                        <p>{study.finding}</p><CoachView id={id} inline/>
-                        <h3>What complicates it</h3><p>{study.challenge}</p>
+                        {study.finding !== rank?.evidence && <p>{study.finding}</p>}
+                        <CoachView id={id} inline/>
+                        {study.challenge !== rank?.limit && <><h3>What complicates it</h3><p>{study.challenge}</p></>}
                         <h3>What to check next</h3><p>{study.next}</p>
                         <h3>Data and method</h3><p>{study.method}</p><p>{study.uncertainty}</p>
                         <a href="#000">Data checks · 000</a>
@@ -141,11 +142,11 @@ const collections = [
             <details id={id}>
               <summary><span class="k-question">{title}</span><span class="mark" aria-hidden="true"></span></summary>
               <div class="preview">
-                {Report ? <Report/> : id === 'ranking' ? <RankingMethod showCutoffs/> : <>
+                {Report ? <Report/> : id === 'ranking' ? <RankingMethod/> : <>
                   <h3>{methods.question}</h3><p>{methods.action}</p><Comparison study={methods}/>
                   {[methods.finding, methods.challenge, methods.next, methods.method, methods.uncertainty].map(t => <p>{t}</p>)}
                   <p>ESPN play-by-play via SportsDataverse. The regular-season sample includes 29 Knicks games and 409 games without New York. Two Knicks games and 24 others failed the lineup checks used for rotation comparisons.</p>
-                  <p>The wide intervals resample games 20,000 times. Two games were cross-checked against official NBA game books. Player roles use assists, rebounds or three-point volume as rough comparisons. The final ten games were already available when these questions were chosen. Independent testing on later games and full-game film review remain open.</p>
+                  <p>The wide intervals resample games 20,000 times. Player roles use assists, rebounds or three-point volume as rough comparisons. The final ten games were already available when these questions were chosen. The studies still need independent tests on new games and full-game footage.</p>
                 </>}
 
               </div>
@@ -227,6 +228,8 @@ const collections = [
 .quick-find small{color:var(--accent);font-size:.92rem;font-variant-numeric:tabular-nums}
 .quick-find .category{display:block;margin-bottom:.25rem;font:500 .8rem/1.35 var(--font-numeric);color:var(--accent)}
 .quick-find .result svg{justify-self:end;opacity:.78}
+.quick-find .result small:empty{display:none}
+.quick-find .result small:empty + span{grid-column:1 / 3}
 .quick-find button:not(:disabled):hover{text-decoration:underline;text-underline-offset:.2em}
 .quick-find button:disabled{opacity:.48;cursor:default}
 .quick-find #jump{padding:0 .3rem;text-align:center}

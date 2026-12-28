@@ -52,6 +52,8 @@ function filterRows() {
 }
 
 function render() {
+  sort.options[2].hidden = state.group === 'reports';
+  if (state.group === 'reports' && state.order === 'id') state.order = 'rank';
   const matches = filterRows();
   const count = Math.ceil(matches.length/pageSize);
   state.page = Math.max(0,Math.min(state.page,count-1));
@@ -73,10 +75,10 @@ function render() {
   results.replaceChildren(...matches.slice(start,start+pageSize).map(row => {
     const link = template.content.firstElementChild!.cloneNode(true) as HTMLAnchorElement;
     link.href = '#'+row.id;
-    link.querySelector('small')!.textContent = row.rank ? '#'+row.rank : row.group==='reports' ? '·' : row.id;
+    link.querySelector('small')!.textContent = row.rank ? '#'+row.rank : row.group==='reports' ? '' : row.id;
     const category = link.querySelector<HTMLElement>('.category')!;
-    category.hidden = !searching && state.order !== 'id';
-    category.textContent = [searching && groups[row.group], state.order==='id' && (row.chart || row.id)].filter(Boolean).join(' · ');
+    category.hidden = !searching && (state.order !== 'id' || !row.rank);
+    category.textContent = [searching && groups[row.group], state.order==='id' && row.rank && (row.chart || row.id)].filter(Boolean).join(' · ');
     link.querySelector('.title')!.textContent = row.title;
     return link;
   }));
@@ -150,7 +152,7 @@ function heading(row:Row) {
   const context=el('context');
   const status=el('status');
   const date='Exploratory · Dec 23, 2026';
-  context.textContent=[groups[row.group],row.rank && '#'+row.rank,row.id].filter(Boolean).join(' · ');
+  context.textContent=[groups[row.group],row.rank && '#'+row.rank,row.group!=='reports' && row.id].filter(Boolean).join(' · ');
   status.textContent=[date,row.node.querySelector('.k-code span')?.textContent].filter(Boolean).join(' · ');
   if (row.chart) {
     const [study,...grades]=row.node.querySelector('small')!.textContent!.split(' · ');

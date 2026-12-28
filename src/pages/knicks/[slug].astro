@@ -38,7 +38,7 @@ const isMethods = study.id === '000';
       {[
         ['What happened', study.finding],
         ['What complicates it', study.challenge],
-        ['What to check next', study.next],
+        [isMethods ? 'Why possession counts vary' : 'What to check next', study.next],
       ].map(([heading, text]) => <section><h2>{heading}</h2><p>{text}</p></section>)}
       <details>
         <summary>Data and method</summary>
@@ -46,7 +46,7 @@ const isMethods = study.id === '000';
         <p>{study.uncertainty}</p>
         <p>ESPN play-by-play via SportsDataverse. The regular-season sample includes 29 Knicks games and 409 games without New York. Two Knicks games and 24 others failed the lineup checks used for rotation comparisons.</p>
         {!isMethods && <p>The wide intervals resample games 20,000 times. They describe uncertainty in this sample. They cannot establish cause or predict what a coaching change would do.</p>}
-        {isMethods && <p>Two games were cross-checked against official NBA game books. Player roles in the later studies use assists, rebounds or three-point volume as rough comparisons. The final ten games were already available when these questions were chosen. Independent testing on later games and full-game film review remain open.</p>}
+        {isMethods && <p>Player roles in the later studies use assists, rebounds or three-point volume as rough comparisons. The final ten games were already available when these questions were chosen. The studies still need independent tests on new games and full-game footage.</p>}
         {!isMethods && <p><a href={href(methods)}>Study 000 · Data checks</a></p>}
       </details>
       <nav class="k-more" aria-label="More research">

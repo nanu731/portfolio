@@ -124,18 +124,11 @@
 .home .entry svg {
   grid-area: 2/2;
 }
-.home .index-list summary,
 .plot summary {
   cursor: pointer;
   font: 600 1rem/1.4 var(--font-body);
   text-decoration: underline;
   text-underline-offset: 4px;
-}
-.home .index-list details {
-  margin-bottom: var(--space-xs);
-}
-.home .index-list details p {
-  margin-block: var(--space-2xs);
 }
 .sr {
   position: absolute;
@@ -475,26 +468,6 @@
 .home #recorded-shots {
   scroll-margin-top: var(--space-s);
 }
-@media (min-width: 58rem) {
-  .home .index-list li:not([hidden]) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(15rem, 28%);
-    column-gap: var(--space-l);
-    align-items: baseline;
-  }
-  .home .index-list .entry {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .home .index-list details {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .home .index-list li > a:not(.entry) {
-    grid-column: 1;
-  }
-}
-
 .home .directory .related,
 .home .directory .model-link {
   font: 600 1rem/1.35 var(--font-numeric);
