@@ -31,12 +31,14 @@ function setup(panel:HTMLDetailsElement) {
   const trail = map.querySelector<SVGPathElement>('.trail')!;
   const target = map.querySelector<SVGCircleElement>('.target')!;
   const marker = map.querySelector<SVGCircleElement>('.marker')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let frame = 0;
   let length = 0;
   function stop(){
     cancelAnimationFrame(frame);
     frame = 0;
-    play.textContent = range.valueAsNumber === 100 ? 'Replay' : 'Play';
+    const atEnd = range.valueAsNumber === 100;
+    play.textContent = reduced.matches ? (atEnd ? 'Start' : 'End') : (atEnd ? 'Replay' : 'Play');
   }
   function draw(value:number){
     const {x,y} = trail.getPointAtLength(length*value/100);
@@ -59,10 +61,9 @@ function setup(panel:HTMLDetailsElement) {
   play.onclick=()=>{
     if(frame) return stop();
     const start = range.valueAsNumber === 100 ? 0 : range.valueAsNumber;
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(reduced.matches){
       draw(start===0 && range.valueAsNumber===100 ? 0 : 100);
       stop();
-      play.textContent = range.valueAsNumber===100 ? 'Start' : 'End';
       return;
     }
     const time = performance.now();
@@ -76,6 +77,7 @@ function setup(panel:HTMLDetailsElement) {
     }
     frame=requestAnimationFrame(tick);
   };
+  reduced.addEventListener('change', stop);
   panel.dataset.ready='';
   choose(buttons[0]);
 }
