@@ -1,8 +1,10 @@
 ---
+import CourtRead from '../../components/CourtRead.astro';
 import Report from '../../layouts/KnicksReport.astro';
 const inline = Astro.url.pathname === '/knicks/' || Astro.url.pathname === '/knicks';
 ---
 <Report title="Tracking and film" description="Eleven shot decisions and five Finals games. Use the clocks to check the observations against the linked sources.">
+<CourtRead id="replays"/>
 <section><h2>What was visible before the shot?</h2>
 <p>Each public CourtSketch link opens the selected event. Step back using the single-frame control. Negative times are relative to the play marker, which can fall well after release. These are visual observations from a tracking display. They cannot establish an open pass, a defender’s reach or a causal gain.</p>
 <p>The three values estimate field-goal points at the recorded release. The two alternatives average other games with at least 12 qualifying releases across four games. The same-shooter sample changes shot region. Teammate examples require the same five. The no-shot count comes from the broader set of comparable trips. It is excluded from the three release values. The ten-game Knicks prediction test remained inconclusive.</p>

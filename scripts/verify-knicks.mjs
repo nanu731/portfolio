@@ -104,3 +104,18 @@ for (const id of ['question','collection','sort','jump','article-content','resul
 for (const [group,count] of [['players',30],['team',30],['reports',5],['comparisons',66]]) {
   assert.match(hub, new RegExp('<option value="' + group + '"[^>]*>[^<]+ · ' + count + '</option>'));
 }
+
+const decisions = JSON.parse(read('src/data/knicks-decisions.json'));
+assert.equal(Object.keys(decisions).length,60);
+for (const [id,lines] of Object.entries(decisions)) {
+  const study = studies.find(s => s.id === id);
+  const answer = study?.action ?? lines[0];
+  assert.ok(answer && hub.split('data-entry="'+id+'"')[1]?.split('</li>')[0].includes(answer),id);
+  if (!study) continue;
+  for (const [i,line] of lines.entries()) {
+    const figure = hub.split('id="'+id+'-view-'+i+'"')[1]?.split('</figure>')[0];
+    assert.ok(line && figure?.includes(line),id+' view '+i);
+  }
+}
+assert.equal(hub.split('class="decision"').length-1,66);
+assert.equal(hub.split('Changing one outcome in one group').length-1,6);

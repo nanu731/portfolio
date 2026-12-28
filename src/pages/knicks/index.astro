@@ -1,4 +1,5 @@
 ---
+import CourtRead from '../../components/CourtRead.astro';
 import Knicks from '../../layouts/Knicks.astro';
 import Comparison from '../../components/KnicksComparison.astro';
 import { comparisons } from '../../lib/knicks-comparisons';
@@ -8,7 +9,7 @@ import rankings from '../../data/knicks-priorities.json';
 import Robinson from './robinson.astro';
 import Shots from './shot-selection.astro';
 import Replays from './replays.astro';
-import { sections, methods } from '../../lib/knicks';
+import { answers, sections, methods } from '../../lib/knicks';
 const themes = [
   { key: 'shooting', label: 'Shooting', ids: ['PD03','PD01','PD06','PD07','PD13','TS06','TS09','TS14','PD19','PD36','PD16','PD24','PD28','TS29','TS30','LTS05'] },
   { key: 'glass', label: 'Rebounding', ids: ['PD02','PD04','TS01','TS03','TS07','TS11','PD105','TS47','TS24','TS59','TS34'] },
@@ -104,6 +105,7 @@ const collections = [
                     </svg>
                   </summary>
                   <div class="preview">
+                    <h3>Conclusion</h3><p>{answers[id]}</p><CourtRead id={id}/>
                     {rank && <>
                       <h3>Test in practice</h3><p>{rank.trial}</p>
                       <h3>Observed evidence</h3><p>{rank.evidence}</p>
@@ -114,7 +116,7 @@ const collections = [
                       </details>
                     </>}
                     {study && <>
-                      {rank && <h3>{study.question}</h3>}<p>{study.action}</p>
+                      {rank && <h3>{study.question}</h3>}
                       <Comparison study={study}/>
                       <details class="more">
                         <summary>Full study and charts</summary>

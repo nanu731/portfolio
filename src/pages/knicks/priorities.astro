@@ -1,4 +1,5 @@
 ---
+import { answers } from '../../lib/knicks';
 import cutoffs from '../../data/knicks-cutoffs.json';
 import rankings from '../../data/knicks-priorities.json';
 import RankingMethod from '../../components/RankingMethod.astro';
@@ -23,6 +24,7 @@ import Knicks from '../../layouts/Knicks.astro';
       <span class="icon" aria-hidden="true"></span>
     </summary>
     <div class="full">
+      <h3>Conclusion</h3><p>{answers[row.id]}</p>
       <h3>Test in practice</h3><p>{row.trial}</p>
       <h3>Observed evidence</h3><p>{row.evidence}</p>
       <div class="explain"><small>{row.grades}</small><p>{row.score}</p><p>{row.sensitivity}</p></div>

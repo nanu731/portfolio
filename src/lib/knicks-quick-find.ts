@@ -197,6 +197,8 @@ function route() {
     const figure=el(row.node.querySelector('a')!.hash.slice(1));
     const coach=figure.closest('.coach')!;
     place(coach);
+    const court = source.querySelector('[data-court="'+row.chart+'"]');
+    if (court) place(court);
     coach.querySelector<HTMLInputElement>('input[aria-controls="'+figure.id+'"]')!.checked=true;
     place(source.querySelector('.rubric')!);
     const study=document.createElement('a');

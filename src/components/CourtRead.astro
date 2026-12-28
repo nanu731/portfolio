@@ -1,0 +1,43 @@
+---
+import { courtFor } from '../data/court-reads';
+const {id} = Astro.props;
+const scene = courtFor(id);
+---
+{scene && <details class="court-read" data-court={id}>
+  <summary>On the court · {scene[0]}</summary>
+  <div class="court-shell">
+    <span class="court-note">Illustration · {scene[1]} movement · Not tracking footage</span>
+    <div class="court-map"></div>
+    <div class="court-options" role="group" aria-label="Choose a route">
+      {[scene[2],scene[3]].map(([label,path,cue],index) => (
+        <button type="button" data-line={path} data-cue={cue} aria-pressed={index===0}>{label}</button>
+      ))}
+    </div>
+    <div class="court-controls">
+      <button type="button" data-play>Play</button>
+      <input type="range" min="0" max="100" value="0" aria-label="Progress along the illustrated route" />
+    </div>
+    <p aria-live="polite" class="court-caption">{scene[2][2]}</p>
+  </div>
+  <noscript>{[scene[2],scene[3]].map(([label,,cue]) => <p><strong>{label}</strong> {cue}</p>)}</noscript>
+</details>}
+<script>
+  import '../lib/court-read';
+</script>
+<style>
+  details.court-read {border-block:1px solid #14543155;margin-block:1.25rem;padding:0;min-width:0;color:var(--green)}
+  details.court-read > summary {display:list-item;cursor:pointer;font:600 1.05rem/1.4 var(--font-body);padding:.85rem 0;color:var(--green)}
+  .court-shell {display:none;padding-bottom:1rem}
+  .court-read[data-ready] .court-shell {display:block}
+  .court-note {display:block;font:500 .85rem/1.45 var(--font-numeric);margin-bottom:.75rem}
+  .court-map :global(svg) {display:block;width:100%;height:auto}
+  .court-options,.court-controls {display:flex;align-items:stretch;gap:.45rem;margin-top:.75rem}
+  .court-read button {font:600 1rem/1.2 var(--font-body);color:var(--green);background:transparent;border:1px solid;cursor:pointer;padding:.55rem .45rem;min-height:44px}
+  .court-read button[aria-pressed=true] {background:var(--green);color:var(--cream);border-color:var(--green)}
+  .court-options button {flex:1}
+  .court-controls button {min-width:5rem}
+  .court-controls input {accent-color:var(--accent);min-width:0;flex:1;cursor:pointer}
+  .court-read :is(button,input,summary):focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+  .court-read .court-caption {margin:.8rem 0 0;max-width:60ch;font:400 1.1rem/1.45 var(--font-body)}
+  @media print { .court-controls {display:none} }
+</style>

@@ -1,4 +1,5 @@
 ---
+import CourtRead from '../../components/CourtRead.astro';
 import CoachView from "../../components/CoachView.astro";
 import Knicks from '../../layouts/Knicks.astro';
 import Comparison from '../../components/KnicksComparison.astro';
@@ -34,6 +35,7 @@ const isMethods = study.id === '000';
       </div>
     </div>
     <div class="spread k-body">
+      <CourtRead id={study.id}/>
       {!isMethods && <CoachView id={study.id} />}
       {[
         ['What happened', study.finding],

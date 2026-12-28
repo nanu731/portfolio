@@ -1,8 +1,10 @@
 ---
+import CourtRead from '../../components/CourtRead.astro';
 import Report from '../../layouts/KnicksReport.astro';
 const inline = Astro.url.pathname === '/knicks/' || Astro.url.pathname === '/knicks';
 ---
-<Report title="The cost of taking the shot" description="Of 2,551 attempts by 17 Knicks, only 11 had enough examples of both a later shot by the shooter and a teammate finish. No player earned a change in instruction.">
+<Report title="The cost of taking the shot" description="Of 2,551 attempts by 17 Knicks, only 11 had enough examples of both a later shot by the shooter and a teammate finish. Keep current shot instructions for all 17 players. The data cannot establish a better available shot.">
+<CourtRead id="shot-selection"/>
 <h2>What if the shooter had waited?</h2>
 <p>How does the shot compare with a later attempt from a different spot or a teammate’s shot? Each alternative draws on at least 12 similar attempts across four or more other games. Waiting also risks losing the ball before anyone shoots.</p>
 <p>Against Philadelphia at 7:15 in the third quarter, Jalen Brunson’s floater rated 1.18 points. Later shots by Brunson averaged 1.06 and teammate releases 1.04. Of 189 comparable trips, 37 ended without a field goal. A defender between Brunson and the corner complicates the pass. These are examples of outcomes elsewhere. The actual alternative is unobserved.</p>

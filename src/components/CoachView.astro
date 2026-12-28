@@ -1,10 +1,21 @@
 ---
 import { comparisons } from '../lib/knicks-comparisons';
+import decisions from '../data/knicks-decisions.json';
 import { charts } from '../data/coach';
 const { id, inline = false } = Astro.props;
 const prefix = inline ? id + '-' : '';
 const ranks = comparisons.filter(v => v.id === id).sort((a,b) => a.index - b.index);
 const [title, views, limit] = charts[id];
+const verdicts = decisions[id as keyof typeof decisions];
+if (verdicts.length !== views.length) throw Error('Missing comparison conclusion for '+id);
+// A one-count change in either numerator can close this gap at fixed sample sizes.
+function fragile(rows: typeof views[number][3]) {
+  if (rows.length !== 2) return false;
+  const [left,right] = rows.map(row => row[2]?.match(/^(\d+) of (\d+)$/));
+  if (!left || !right) return false;
+  const gap = Math.abs(+left[1] * +right[2] - +right[1] * +left[2]);
+  return gap > 0 && gap <= Math.max(+left[2], +right[2]);
+}
 ---
 <section class="coach" aria-labelledby={prefix+'coach-heading'}>
   <div>
@@ -34,6 +45,8 @@ const [title, views, limit] = charts[id];
             </div>
           ))}
           <p>{read}</p>
+          {unit.endsWith('(%)') && fragile(rows) && <p class="caution">Changing one outcome in one group could erase this lead.</p>}
+          <p class="decision"><strong>Conclusion</strong> {verdicts[i]}</p>
           <a href={(inline ? '' : '/knicks/')+'#comparison-'+ranks[i].rank}>Comparison #{ranks[i].rank} of 66 · See ranking</a>
         </figure>
       ))}
@@ -41,6 +54,9 @@ const [title, views, limit] = charts[id];
   </fieldset>
 </section>
 <style>
+  .coach .decision {border-left:3px solid var(--accent);padding-left:1rem;line-height:1.45}
+  .coach .decision strong {display:block;color:var(--accent)}
+  .coach .caution {font-size:1rem;font-style:italic}
   .coach a {display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.2rem}
   fieldset { min-width:0; padding:0; border:0; margin:0; }
   legend, figcaption, label, small, b { font:500 .94rem/1.4 var(--font-numeric); }
