@@ -38,3 +38,30 @@ for (const id of ids.filter(id => id !== '000')) {
     assert.ok(page.includes('id="' + target + '"'));
   }
 }
+
+const reports = ['priorities', 'robinson', 'shot-selection', 'replays'].map(key => {
+  const route = '/knicks/' + key + '/';
+  assert.ok(hub.includes('href="' + route + '"'));
+  const html = read('dist' + route + 'index.html');
+  assert.doesNotMatch(html, /private|file:\/\/|Research\/Data|\.csv|\.md"|\.json"/i);
+  const anchors = [...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(anchors).size, anchors.length, route);
+  for (const [, path, hash] of html.matchAll(/href="(\/knicks\/[^"#]*)(?:#([^"]+))?"/g)) {
+    const target = read('dist' + path + 'index.html');
+    if (hash) assert.ok(target.includes('id="' + hash + '"'), path + hash);
+  }
+  return html;
+});
+const [board, , choices, replays] = reports;
+for (const track of ['PD', 'TS']) {
+  const ranks = [...board.matchAll(/data-track="(PD|TS)" data-n="(\d+)"/g)]
+    .filter(m => m[1] === track).map(m => Number(m[2]));
+  assert.deepEqual(ranks, Array.from({length:25}, (_, i) => i + 1));
+}
+for (const phrase of ['Observed evidence', 'Test in practice', 'Equal weights']) {
+  assert.equal(board.split(phrase).length - 1, 50);
+}
+assert.equal(choices.split('scope="row"').length - 1, 17);
+assert.equal(replays.split('www.courtsketch.com/tracking').length - 1, 11);
+assert.equal(replays.split('www.nba.com/watch/video/2026-finals-game-').length - 1, 5);
+console.log('Verified ranked tests, shooter coverage, replay counts and research links.');

@@ -1,0 +1,38 @@
+---
+import Knicks from './Knicks.astro';
+interface Props { title:string; description:string }
+const { title, description } = Astro.props;
+---
+<Knicks {title} {description}>
+  <div class="band--green">
+    <div class="spread k-intro">
+      <p class="k-period">Knicks research · Exploratory · Dec 23, 2026 cutoff</p>
+      <h1>{title}</h1>
+      <p>{description}</p>
+      <nav class="k-jumps" aria-label="Research"><a href="/knicks/">Library</a>
+        <a href="/knicks/priorities/">50 ranked studies</a>
+        <a href="/knicks/robinson/">Replacing Robinson</a>
+        <a href="/knicks/shot-selection/">Shot selection</a>
+        <a href="/knicks/replays/">Tracking &amp; film</a></nav>
+    </div>
+  </div>
+  <div class="report"><slot /></div>
+</Knicks>
+<style>
+.k-intro h1 { font: 550 clamp(2.2rem,6vw,5rem)/1.08 var(--font-display); margin:.3em 0 }
+.k-intro p { max-width:65ch }
+.report { width:min(91%,49rem); margin:2.6rem auto 6rem; font-size:1.15rem; line-height:1.55 }
+.report :global(h2) { font:550 clamp(1.7rem,4vw,2.6rem)/1.14 var(--font-display); margin:1.3em 0 .55em }
+.report :global(p), .report :global(ul) { margin:1em 0 }
+.report :global(ul) { padding-left:1.25em }
+.report :global(details) { border-top:1px solid; padding:.35rem 0 }
+.report :global(summary) { cursor:pointer; padding:.8rem 0; font:550 1.32rem/1.25 var(--font-display) }
+.report :global(small) { font:500 .87rem var(--font-numeric); display:block; margin-top:.4em }
+.report :global(.pad), .report :global(.row) { background:#e5d9b9; padding:1rem }
+.report :global(.row),.report :global(nav) { display:flex; flex-wrap:wrap; gap:.75rem 1.5rem }
+.report :global(em) { display:block; font:500 1.5rem var(--font-numeric) }
+.report :global(a) { color:#983405; text-underline-offset:.2em; display:inline-block; padding-block:.5rem }
+.report :global(table) { width:100%; border-collapse:collapse; font:500 clamp(.8rem,2vw,1rem)/1.4 var(--font-numeric) }
+.report :global(:is(td,th)) { border-bottom:1px solid; text-align:right; padding:.65rem .15rem }
+.report :global(:is(td,th):first-child) { text-align:left; font-family:Georgia,serif }
+</style>

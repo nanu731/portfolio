@@ -1,0 +1,34 @@
+---
+import Report from '../../layouts/KnicksReport.astro';
+---
+<Report title="The cost of taking the shot" description="Of 2,551 attempts by 17 Knicks, only 11 had enough examples of both a later shot by the shooter and a teammate finish. No player earned a change in instruction.">
+<h2>What if the shooter had waited?</h2>
+<p>Start at release and separate three decisions. Shoot now, continue until the same player shoots from another area, or find a teammate. For each alternative, require 12 comparable later releases across at least four other games. Compare estimated field-goal points. Then check the cost of continuing with trips that can also end without a shot.</p>
+<p>Against Philadelphia at 7:15 in the third quarter, Jalen Brunson’s floater rated 1.18 points. Later shots by Brunson averaged 1.06 and teammate releases 1.04. Of 189 comparable trips, 37 ended without a field goal. A defender between Brunson and the corner complicates the pass. These are examples of outcomes elsewhere. The actual alternative is unobserved.</p>
+<a href="/knicks/replays/">Inspect all 11 decisions</a>
+<h2>How often can we compare?</h2>
+<p>Attempts (A) and exact tracking links (Link) establish coverage. Wait counts comparable continuations. Five restricts those comparisons to the same five Knicks. Self and Mate count qualifying later releases by route, once per original attempt. Columns overlap.</p>
+<table><thead><tr><th>Player</th><th>A</th><th>Link</th><th>Wait</th><th>Five</th><th>Self</th><th>Mate</th></tr></thead><tbody><tr><th scope="row">Jalen Brunson</th><td>590</td><td>511</td><td>89</td><td>19</td><td>30</td><td>6</td></tr>
+<tr><th scope="row">Karl-Anthony Towns</th><td>372</td><td>328</td><td>65</td><td>15</td><td>29</td><td>3</td></tr>
+<tr><th scope="row">Mikal Bridges</th><td>307</td><td>271</td><td>69</td><td>16</td><td>8</td><td>3</td></tr>
+<tr><th scope="row">OG Anunoby</th><td>281</td><td>242</td><td>54</td><td>17</td><td>8</td><td>3</td></tr>
+<tr><th scope="row">Landry Shamet</th><td>216</td><td>185</td><td>51</td><td>7</td><td>4</td><td>0</td></tr>
+<tr><th scope="row">Josh Hart</th><td>188</td><td>170</td><td>40</td><td>11</td><td>0</td><td>3</td></tr>
+<tr><th scope="row">Miles McBride</th><td>122</td><td>96</td><td>17</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Tyler Kolek</th><td>96</td><td>83</td><td>3</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Andre Drummond</th><td>76</td><td>68</td><td>7</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Jose Alvarado</th><td>75</td><td>67</td><td>7</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Jordan Clarkson</th><td>56</td><td>51</td><td>5</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Mohamed Diawara</th><td>49</td><td>48</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Pacome Dadiet</th><td>48</td><td>42</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">James Wiseman</th><td>43</td><td>36</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Dalton Knecht</th><td>26</td><td>25</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Tyler Nickel</th><td>5</td><td>5</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Jaden Akins</th><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+</tbody></table>
+<p>Only 407 decisions support waiting comparisons and 86 survive the lineup restriction. Missing cases remain ungraded. A low count says little about the quality of a player’s choices.</p>
+<section id="limits"><h2>What the estimates can support</h2><p>2,229 of 2,551 attempts match exactly. Truncating fractional seconds for a diagnostic check recovers 191 additional matches, still below the 95% threshold. The feed misses blocked shots disproportionately. The exact-sample release model improves prediction across 144 other games. In New York’s final ten, the estimated Brier improvement of 0.0078 has a 99.9% interval from −0.0036 to +0.0191.</p>
+<p>We compare field goals with field goals at their recorded release. The waiting comparison includes turnovers, free throws and rebounds. It requires compatible clocks, identical lineup records for the anchor, and at least 12 controls in four other games. Same-shooter examples can involve different teammates. Only teammate examples require the same five. No route is a confirmed improvement.</p>
+<p>The first 19 Knicks games precede the ten-game test. A positive Brier improvement means more accurate make probabilities. The interval includes a loss of accuracy. Before changing instruction, check release timing and passing lanes blind to outcomes, then repeat the test on fresh games and count complete possessions.</p></section>
+<a href="/knicks/priorities/#PD19">Related test · PD19</a>
+</Report>
