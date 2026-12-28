@@ -1,6 +1,7 @@
 ---
 import Knicks from '../../layouts/Knicks.astro';
 import Comparison from '../../components/KnicksComparison.astro';
+import { comparisons } from '../../lib/knicks-comparisons';
 import CoachView from '../../components/CoachView.astro';
 import RankingMethod from '../../components/RankingMethod.astro';
 import rankings from '../../data/knicks-priorities.json';
@@ -33,7 +34,9 @@ const reports = [
   {id:'ranking',title:'How we ranked the studies',Report:null},
   {id:'000',title:'Data checks and methods',Report:null}
 ];
-const categories = [...tracks, {id:'reports',title:'Reports & methods',entries:reports}];
+const leaders = comparisons.filter(v => v.score === comparisons[0].score);
+const categories = [...tracks, {id:'reports',title:'Reports & methods',entries:reports},
+  {id:'comparisons',title:'Ranked comparisons',entries:comparisons}];
 ---
 <Knicks title="New York Knicks research" description="Explore 60 distinct studies about Knicks player development and team strategy, with evidence and a practical next check for each.">
   <div class="band--green">
@@ -161,6 +164,31 @@ const categories = [...tracks, {id:'reports',title:'Reports & methods',entries:r
           </li>
         ))}</ul>
         <p class="k-empty" hidden>No matching reports. Try another category or clear the filters.</p>
+      </section>
+      <section id="comparisons" tabindex="-1" aria-labelledby="comparisons-heading">
+        <h2 id="comparisons-heading">Ranked comparisons</h2>
+        <p>The top {leaders.length} comparisons tie at {leaders[0].score}/15. Study ID sets their order. Open any of the 66 views to inspect the chart in its study.</p>
+        <details class="more rubric">
+          <summary>How we ranked these views</summary>
+          <p>These are editorial priorities for coaching review. Higher ranks indicate more useful questions to investigate. They do not estimate points gained.</p>
+          <p>Each grade runs from 1 (limited) to 3 (high). Relevance asks how directly the view informs a coaching choice. Impact considers how often that choice arises and what a mistake could cost. Support reflects sample size, comparability and sensitivity to definitions.</p>
+          <p>Relevance and impact count twice, support once. Equal scores favor support, then relevance, study ID and original chart order. Small rank differences can reflect a tie. The 50 practice tests use a separate ranking.</p>
+        </details>
+        <ol class="chart-list">
+          {comparisons.map(v => (
+            <li data-comparison={v.id} data-theme={themes.find(t => t.ids.includes(v.id))!.key}>
+              <a id={'comparison-'+v.rank} href={'#'+v.id+'-view-'+v.index}>
+                <span class="place">#{v.rank}</span>
+                <span><strong>{v.title} · {v.choice}</strong>
+                  <span class="takeaway">{v.read}{v.id === 'TS03' && v.index === 0 && ' At six seconds the direction reverses.'}</span>
+                  <small>{v.id} · Relevance {v.relevance} · Impact {v.impact} · Support {v.support} · {v.score}/15</small>
+                </span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <p class="k-empty" hidden>No matching comparisons. Clear the filters to see all 66.</p>
       </section>
       <p class="k-end"><a href="#main-content">Back to top</a></p>
     </div>
@@ -340,6 +368,24 @@ const categories = [...tracks, {id:'reports',title:'Reports & methods',entries:r
     .mast p:not(.k-period) {font-size:1rem}
     .directory .k-find {gap:.5rem}
   }
+  .chart-list { list-style:none; padding:0; margin:0 }
+  .chart-list a { display:grid;grid-template-columns:3rem minmax(0,1fr) auto;gap:1rem;padding:.85rem 0;text-decoration:none;color:inherit }
+  .chart-list strong {font:550 1.32rem/1.2 var(--font-display)}
+  .chart-list a:hover strong,.chart-list a:focus strong {text-decoration:underline}
+  .chart-list .place,.chart-list small {color:var(--accent);font:500 .85rem/1.5 var(--font-numeric)}
+  .chart-list li {border-bottom:1px solid}
+  .chart-list a:hover {background:var(--sand)}
+  .chart-list .place {font:550 1.55rem var(--font-display)}
+  .chart-list small {display:block}
+  .takeaway {font-size:1.03rem;display:block;margin:.35rem 0;line-height:1.35}
+  #comparisons > p {margin:1rem 0}
+  .rubric {margin-bottom:.4rem}
+  @media (max-width:56rem) {
+    .directory nav a:nth-child(3), .directory nav a:last-child {grid-column:auto}
+    .chart-list a {grid-template-columns:2rem minmax(0,1fr) auto;gap:.55rem}
+    .chart-list .place {font-size:1.16rem}
+    .chart-list strong {font-size:1.16rem}
+  }
 </style>
 
 <script>
@@ -358,7 +404,7 @@ const categories = [...tracks, {id:'reports',title:'Reports & methods',entries:r
   const buttons = [...map.querySelectorAll('button')];
 
   const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-’']/g, ' ').replace(/\s+/g,' ').trim();
-  const rows = [...room.querySelectorAll<HTMLElement>('[data-entry]')].map(row => {
+  const rows = [...room.querySelectorAll<HTMLElement>('[data-entry], [data-comparison]')].map(row => {
     const topic = buttons.find(b => b.dataset.theme === row.dataset.theme)?.textContent;
     const aliases = row.dataset.theme === 'glass' ? 'boards box outs glass' : row.dataset.theme === 'movement' ? 'passes passing' : '';
     return { row, text: normalize([row.dataset.entry, topic, aliases, row.dataset.topic, row.textContent].join(' ')) };
@@ -387,12 +433,12 @@ const categories = [...tracks, {id:'reports',title:'Reports & methods',entries:r
     for (const button of buttons) button.setAttribute('aria-pressed', String(button === active));
     for (const {row, text} of rows) {
       const matches = terms.join(' ') === 'pilot ready' ? row.querySelector('.k-code')?.textContent?.includes('Pilot ready')
-        : partial ? row.dataset.entry!.startsWith(query)
+        : partial ? (row.dataset.entry ?? row.dataset.comparison)!.startsWith(query)
         : terms.every(word => word !== 'verified' && text.includes(word));
-      row.hidden = exact ? row.dataset.entry !== query : (!!active && row.dataset.theme !== theme) || !matches;
+      row.hidden = exact ? (row.dataset.entry ?? row.dataset.comparison) !== query : (!!active && row.dataset.theme !== theme) || !matches;
     }
     for (const {section, count} of categories) {
-      const hits = section.querySelectorAll('[data-entry]:not([hidden])').length;
+      const hits = section.querySelectorAll('[data-entry]:not([hidden]), [data-comparison]:not([hidden])').length;
       count.textContent = String(hits);
       const empty = section.querySelector<HTMLElement>('.k-empty')!;
       empty.hidden = hits > 0;
@@ -408,8 +454,8 @@ const categories = [...tracks, {id:'reports',title:'Reports & methods',entries:r
     }
     clear.hidden = !input.value && !theme;
     const hits = rows.filter(({row}) => !row.hidden).length;
-    status.textContent = terms.includes('verified') ? 'No verified changes. Try “pilot ready”.' : clear.hidden ? '60 studies · 50 ranked'
-      : !hits ? 'No results' : categories.map(({count},i) => count.textContent+' '+['player','team','reports'][i]).join(' · ');
+    status.textContent = terms.includes('verified') ? 'No verified changes. Try “pilot ready”.' : clear.hidden ? '50 of 60 studies ranked'
+      : !hits ? 'No results' : categories.map(({count},i) => count.textContent+' '+['player','team','reports','charts'][i]).join(' · ');
   }
   function state() {
     return {knicksQuery: input.value, theme};
@@ -422,7 +468,7 @@ const categories = [...tracks, {id:'reports',title:'Reports & methods',entries:r
     const target = document.getElementById(location.hash.slice(1).toUpperCase()) ?? document.getElementById(location.hash.slice(1));
     if (target?.id === 'directory') { filter(); input.focus({preventScroll:true}); target.scrollIntoView(); return; }
     selected = categories.find(({section}) => section.contains(target)) ?? categories[0];
-    const direct = !!target?.closest('[data-entry]');
+    const direct = !!target?.closest('[data-entry], [data-comparison]');
     if (direct) {
       for (let node: HTMLElement | null = target; node; node = node.parentElement) {
         if (node instanceof HTMLDetailsElement) node.open = true;
@@ -432,6 +478,13 @@ const categories = [...tracks, {id:'reports',title:'Reports & methods',entries:r
     theme = direct ? '' : history.state?.theme || '';
 
     filter();
+    if (target instanceof HTMLElement && target.matches('.coach figure')) {
+      const radio = room.querySelector<HTMLInputElement>('input[aria-controls="'+target.id+'"]')!;
+      radio.checked = true;
+      radio.focus({preventScroll:true});
+      radio.closest('.coach')!.scrollIntoView({block:'start'});
+      return;
+    }
     if (target && (direct || target === selected.section)) {
       requestAnimationFrame(() => {
         if (location.hash.toLowerCase() === '#' + target.id.toLowerCase()) focusStudy(target);
@@ -442,7 +495,7 @@ const categories = [...tracks, {id:'reports',title:'Reports & methods',entries:r
     if (target === selected.section && selected.count.textContent === '0') {
       target = target.querySelector<HTMLElement>('.k-empty')!;
     }
-    const summary = target.querySelector<HTMLElement>(target instanceof HTMLDetailsElement ? 'summary' : 'li:not([hidden]) summary');
+    const summary = target.querySelector<HTMLElement>(target instanceof HTMLDetailsElement ? 'summary' : 'li:not([hidden]) summary, [data-comparison]:not([hidden]) a');
     if (!summary && !target.hasAttribute('tabindex')) target.tabIndex = -1;
     (summary ?? target).focus({preventScroll:true});
     target.scrollIntoView({block:'start'});
@@ -491,6 +544,12 @@ const categories = [...tracks, {id:'reports',title:'Reports & methods',entries:r
   clear.addEventListener('click', () => { theme = ''; input.value = ''; update(); input.focus(); });
   window.addEventListener('pageshow', event => {
     if (!event.persisted && document.getElementById(location.hash.slice(1)) instanceof HTMLDetailsElement) restore();
+  });
+  room.addEventListener('change', event => {
+    const radio = event.target;
+    if (radio instanceof HTMLInputElement && radio.matches('.coach input') && location.hash.includes('-view-')) {
+      history.replaceState(history.state, '', '#' + radio.getAttribute('aria-controls'));
+    }
   });
   room.addEventListener('click', event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

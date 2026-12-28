@@ -87,3 +87,13 @@ assert.equal(hub.split('www.courtsketch.com/tracking').length - 1, 11);
 assert.equal(hub.split('www.nba.com/watch/video/2026-finals-game-').length - 1, 5);
 assert.equal([...hub.matchAll(/aria-controls="\w+-view-\d+"/g)].length,66);
 console.log('Verified 60 unique inline studies, 5 reports and methods, 66 comparisons and all local fragments.');
+
+const chartLinks = [...hub.matchAll(/id="comparison-(\d+)" href="#(\w+-view-\d+)"/g)];
+assert.equal(chartLinks.length, 66);
+assert.equal(new Set(chartLinks.map(m => m[2])).size, 66);
+for (const [index, [, rank, target]] of chartLinks.entries()) {
+  assert.equal(Number(rank), index + 1);
+  const figure = hub.split('id="' + target + '"')[1].split('</figure>')[0];
+  assert.ok(figure.includes('href="#comparison-' + rank + '"'), target);
+}
+console.log('Verified all 66 ranked comparison round trips.');
