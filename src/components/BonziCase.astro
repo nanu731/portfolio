@@ -115,9 +115,9 @@ const rates = measures.map(([name, a, b, c, d]) => ({
       <p>The seasons follow the source files. Exact dates and complete coverage remain unverified. The comparison uses 2021 and 2022. The 2023 schedule confirmed continued Tour participation. The last two seasons show what followed.</p>
       <p>Hard courts offered the most shared coverage before comparing rates. Two retirements among 50 Challenger records and one among 22 Tour records left 48 matches across 14 events and 21 across 13. All completed hard-court matches passed the count checks. No missing counts were filled with zero.</p>
     </details>
-    <details>
-      <summary>Seven disputed counts and the limits of the evidence</summary>
-      <p id="disputes" tabindex="-1">The rates above use the annual records throughout. Two point charts disagree with those records on seven fields.</p>
+    <section aria-labelledby="disputes">
+      <h3 id="disputes" tabindex="-1">Seven disputed counts and the limits of the evidence</h3>
+      <p>The rates above use the annual records throughout. Two point charts disagree with those records on seven fields.</p>
       <ul>
         <li><a href="https://www.tennisabstract.com/charting/20210801-M-Segovia_CH-F-Benjamin_Bonzi-Tim_Van_Rijthoven.html">Segovia final, 2021</a>. The chart records more service points, first serves in and second-serve points won for Bonzi.</li>
         <li><a href="https://www.tennisabstract.com/charting/20220219-M-Marseille-SF-Benjamin_Bonzi-Andrey_Rublev.html">Marseille semifinal, 2022</a>. The chart records more first serves in for both Bonzi and Andrey Rublev. It also credits Bonzi with more first-serve points won and fewer second-serve points won.</li>
@@ -125,7 +125,7 @@ const rates = measures.map(([name, a, b, c, d]) => ({
       <p>On October 24, 2026 the ATP stats for <a href="https://www.atptour.com/en/scores/match-stats/archive/2021/783/ms001">Segovia</a> and <a href="https://www.atptour.com/en/scores/stats-centre/archive/2022/496/ms003">Marseille</a> matched the annual values. That agreement leaves the discrepancies unexplained. The double-fault totals agree, but their denominators use disputed counts. The return calculation uses none of those seven fields.</p>
       <p>These conflicts prevented comparisons of pressure points and serve placement. No complete pair of accessible match videos could be verified. The <a href="https://www.tennistv.com/videos/2492956/marseille-2022-sf-bonzi-rublev">Marseille replay</a> required a login or subscription. No film was coded.</p>
       <a href="#rates">Back to the comparison</a>
-    </details>
+    </section>
     <p class="credit">Data from <a href="https://github.com/JeffSackmann">Jeff Sackmann / Tennis Abstract</a> via the <a href="https://github.com/Aneeshers/tennis-sackmann-archive/tree/83733587353df8a41f2fd4f516147d5aa83f5a8d">annual archive</a> and <a href="https://github.com/JeffSackmann/tennis_MatchChartingProject">Match Charting Project contributors</a>. Narayan Lekhi grouped starts, pooled counts and charted differences for this noncommercial study. Adapted tables and figures are licensed under <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
     <nav aria-label="Study links"><a href="https://github.com/nanu731/portfolio/blob/main/src/components/BonziCase.astro">Chart code on GitHub</a><a href="#schedule">Back to schedule</a><a href="/projects/">All projects</a></nav>
   </section>
@@ -147,7 +147,8 @@ const rates = measures.map(([name, a, b, c, d]) => ({
   nav a, summary { display: flex; align-items: center; min-height: 44px; padding-block: var(--space-2xs); }
   nav a { font: 500 1rem/1.4 var(--font-body); }
   :is(a, summary):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-  :is(h2, details) { scroll-margin-top: var(--space-s); }
+  #disputes { margin-top: var(--space-m); }
+  :is(h2, h3, details) { scroll-margin-top: var(--space-s); }
   figure, table, ol { margin: 0; }
   figure { min-width: 0; }
   table {
@@ -228,3 +229,13 @@ const rates = measures.map(([name, a, b, c, d]) => ({
     tr, li { break-inside: avoid; }
   }
 </style>
+
+<script>
+  // WebKit can restore the top of the page when reloading a section link.
+  window.addEventListener('pageshow', () => {
+    if (performance.getEntriesByType('navigation')[0]?.toJSON().type !== 'reload') return;
+    requestAnimationFrame(() => {
+      if (window.scrollY === 0) document.querySelector('.bonzi :target')?.scrollIntoView({ behavior: 'instant' });
+    });
+  }, { once: true });
+</script>
