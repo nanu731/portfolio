@@ -34,7 +34,7 @@
     "Check who shared the floor before linking the higher three-point share to the number of teammate shots."
   ],
   "PD09": [
-    "Base the first outlet on numbers ahead, since the steal alone gives little guidance about who should shoot.",
+    "Match steal location and numbers ahead before favoring either outlet.",
     "A shorter window changes the comparison without identifying any extra scoring benefit from keeping the ball."
   ],
   "PD10": [

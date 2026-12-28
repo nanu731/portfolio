@@ -104,13 +104,13 @@ export const charts: Record<string, Chart> = {
   TS07: ['Which rebounds count?', [
     pct('All misses','Immediate Knicks recoveries',rates('Blocked',39,83,'Other',128,220),'Blocks look harder to recover when every miss counts.'),
     pct('Player boards','Knicks share of player boards',rates('Blocked',39,58,'Other',128,196),'The direction flips after excluding 25 blocks and 24 other misses.'),
-  ],'Trace loose balls to control before changing the block technique.'],
+  ],'Only opponent misses within five feet count. A named player must rebound on the very next event for an immediate recovery.'],
   TS08: ['How soon is the ball lost?', [
     pct('8 seconds','Opponent steals',rates('After steal',10,198,'After board',22,940),'The 2.7-point gap resembles the league’s 2.0 points.'),
     pct('6 seconds','Opponent steals',rates('After steal',9,198,'After board',17,940),'Shortening the window keeps the same ordering.'),
-  ],'The event sequence cannot isolate the first pass.'],
+  ],'The raw rates keep their order, but the comparison with league peers can reverse when one game is left out. The first pass cannot be isolated.'],
   TS09: ['Does the extra shot count?', [
-    pct('Include heaves','Another Knicks attempt',rates('29–36 sec',10,20,'22 to under 29',5,11),'The earlier window buys a small edge.'),
+    pct('Include heaves','Another Knicks attempt',rates('29–36 sec',10,20,'22 to under 29',5,11),'The earlier window had a small edge across 31 quarters.'),
     pct('Exclude heaves','Another non-heave attempt',rates('29–36 sec',8,20,'22 to under 29',1,11),'Four of the five later-window returns disappear.'),
   ],'Only 31 qualifying quarters. Grade shot quality before changing the clock target.'],
   TS10: ['How long was the run?', [
@@ -122,7 +122,7 @@ export const charts: Record<string, Chart> = {
     ['Match shooters','NY advantage in preventing recoveries (percentage points)',10,[['Unmatched',1.28],['Same shooters',6.11]],'Matching shooters widens the apparent advantage across 64 weighted opportunities.'],
   ],'Seven opponent recoveries and five unclassified misses limit the comparison.'],
   TS12: ['Which foul triggered the shots?', [
-    ['Foul number','Penalty trips before the final two minutes',8,[['Fifth',3],['Sixth',4],['Seventh',1]],'Five of eight trips came after foul five. Removing one earlier foul would still leave those in the penalty.'],
+    ['Foul number','Penalty trips before the final two minutes',8,[['Fifth',3],['Sixth',4],['Seventh',1]],'Five of eight trips came after foul five. Holding later fouls fixed, those five would still draw free throws after removing one earlier foul.'],
     ['Game clock','Penalty attempts after qualifying fourth fouls',20,[['Before final 2 min',16],['Final 2 min',14]],'Late-game fouling follows different incentives. Keep those attempts separate.'],
   ],'These 20 stretches measure exposure. Some awards would still have occurred.'],
   TS13: ['What changes with each wing?', [
@@ -134,7 +134,7 @@ export const charts: Record<string, Chart> = {
     pct('Original order','Next-game threes covered',rates('By attempts',417,954,'By makes',415,954),'Ranking by attempts covers just two more shots.'),
     pct('Reverse ties','Next-game threes covered',rates('By attempts',433,954,'By makes',423,954),'The ten-shot edge still falls short of the five percentage point target.'),
   ],'The lists picked the same three players in 13 of 24 games under the original rule.'],
-  TS15: ['Who was available in the close finish?', [
+  TS15: ['Who projected best at the line?', [
     ['Two-shot return','Estimated points from two attempts',2,[['Anunoby',1.71],['Shamet',1.59],['Brunson',1.59],['Towns',1.55],['Hart',1.38]],'Both rankings favored Anunoby on December 16. Keep multiple receivers available.'],
     ['Prior attempts','Ordinary free throws before that game',160,[['Anunoby',100],['Shamet',41],['Brunson',148],['Towns',123],['Hart',20]],'Shamet and Brunson have similar estimates based on very different samples.'],
   ],'Only one qualifying late trip. The log cannot tell who could get open.'],

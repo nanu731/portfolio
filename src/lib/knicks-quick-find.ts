@@ -184,8 +184,19 @@ function route() {
   if (!row) {
     document.title=baseTitle;
     state=groups[id]?{...defaults,group:id}:history.state?.list ?? {...defaults};
-    render();
-    window.scrollTo(0,state.scroll);
+    const verified=id==='verified';
+    // Returning from methods should reveal the evidence switcher even on short screens.
+    history.scrollRestoration=verified ? 'manual' : 'auto';
+    el('verified').hidden=!verified;
+    el('exploratory').hidden=verified;
+    el('controls').hidden=verified;
+    for(const link of document.querySelectorAll<HTMLAnchorElement>('.evidence-nav a')){
+      if((link.hash==='#verified')===verified)link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
+    if (verified) document.title='Verified changes · '+baseTitle;
+    else render();
+    window.scrollTo({top:verified ? 0 : state.scroll,behavior:'instant'});
     return;
   }
   if (!history.state?.depth) {
@@ -236,6 +247,12 @@ document.addEventListener('click',event=>{
   if (!link) return;
   event.preventDefault();
   if (link.hash==='#directory')return back();
+  if (link.closest('.evidence-nav')) {
+    if (link.hasAttribute('aria-current')) return;
+    history.pushState({list:state},'',link.hash);
+    route();
+    return;
+  }
   if (reader.hidden) {
     state.scroll=window.scrollY;
     history.replaceState({list:state,focus:link.hash},'',location.href);
@@ -249,8 +266,8 @@ document.addEventListener('click',event=>{
 window.addEventListener('popstate',()=>{
   const focus=history.state?.focus;
   route();
-  if(focus)Array.from(results.querySelectorAll('a')).find(a=>a.hash===focus)?.focus({preventScroll:true});
+  if(location.hash==='#verified') document.querySelector<HTMLAnchorElement>('.evidence-nav [aria-current]')?.focus({preventScroll:true});
+  else if(focus)Array.from(results.querySelectorAll('a')).find(a=>a.hash===focus)?.focus({preventScroll:true});
 });
 source.hidden=true;
-el('controls').hidden=false;
 route();

@@ -1,4 +1,5 @@
 ---
+import OmissionMethod from '../../components/OmissionMethod.astro';
 import CourtRead from '../../components/CourtRead.astro';
 import Knicks from '../../layouts/Knicks.astro';
 import Comparison from '../../components/KnicksComparison.astro';
@@ -45,7 +46,16 @@ const collections = [
 <Knicks title="New York Knicks research" description="Search 60 Knicks studies, five reports and 66 interactive comparisons on player development and team strategy.">
   <div class="quick-find" id="directory">
     <h1>Knicks research</h1>
-    <p class="season">2026–27 · Exploratory studies</p>
+    <nav class="evidence-nav" aria-label="Evidence standard">
+      <a href="#exploratory">Exploratory <span>{tracks.reduce((total, track) => total + track.entries.length, 0)}</span></a>
+      <a href="#verified">Verified <span>0</span></a>
+    </nav>
+    <section id="verified" aria-labelledby="verified-heading">
+      <h2 id="verified-heading">No verified changes yet</h2>
+      <p>Neither player development nor team strategy has a result strong enough to change practice. A benefit must hold up in new games and a controlled comparison that accounts for costs.</p>
+      <p>Removing one game changed the result in 19 of 66 chart views. The other 47 still need independent tests. <a href="#000">See how we checked</a></p>
+    </section>
+    <p class="season" id="exploratory">2026–27 · Below the evidence standard for changing practice</p>
     <div id="controls" hidden>
       <div class="find">
         <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>
@@ -145,6 +155,7 @@ const collections = [
               <summary><span class="k-question">{title}</span><span class="mark" aria-hidden="true"></span></summary>
               <div class="preview">
                 {Report ? <Report/> : id === 'ranking' ? <RankingMethod/> : <>
+                  <OmissionMethod/>
                   <h3>{methods.question}</h3><p>{methods.action}</p><Comparison study={methods}/>
                   {[methods.finding, methods.challenge, methods.next, methods.method, methods.uncertainty].map(t => <p>{t}</p>)}
                   <p>ESPN play-by-play via SportsDataverse. The regular-season sample includes 29 Knicks games and 409 games without New York. Two Knicks games and 24 others failed the lineup checks used for rotation comparisons.</p>
@@ -215,7 +226,17 @@ const collections = [
 .quick-find{width:min(92%,46rem);margin:0 auto;padding:clamp(1.8rem,6vh,4.6rem) 0}
 .quick-find h1{text-align:center;font:560 clamp(2.25rem,6.5vw,4.4rem)/1 var(--font-display);letter-spacing:-.045em}
 .quick-find .season,.quick-find small,.quick-find .bar span,.quick-find #jump{font:500 .81rem/1.5 var(--font-numeric)}
-.quick-find .season{text-align:center;color:var(--accent);margin:.75rem 0 2rem}
+.quick-find .season{text-align:center;color:var(--accent);margin:.8rem auto 1.4rem;text-wrap:balance}
+.evidence-nav{display:flex;justify-content:center;gap:clamp(.8rem,4vw,2rem);margin-top:1.1rem}
+.evidence-nav a{display:flex;align-items:center;gap:.4rem;min-height:44px;font:550 clamp(1rem,3vw,1.18rem) var(--font-body);color:inherit;text-decoration:none;border-bottom:3px solid transparent}
+.evidence-nav a:hover{color:var(--accent)}
+.evidence-nav a[aria-current]{border-color:currentColor}
+#verified,#exploratory{scroll-margin-top:24rem}
+.evidence-nav span{font:500 .9rem var(--font-numeric);color:var(--accent)}
+#verified{max-width:36rem;margin:2rem auto}
+#verified h2{font:550 2rem/1.15 var(--font-display)}
+#verified p{margin:1rem 0;line-height:1.5}
+#verified a{text-underline-offset:.18em;color:inherit}
 .quick-find .find{display:flex;align-items:center;gap:1rem;padding:0 1.15rem;border:2px solid var(--green);min-height:4rem}
 .quick-find .find:focus-within{box-shadow:0 0 0 3px var(--cream),0 0 0 5px var(--accent)}
 .quick-find #question{flex:1;min-width:0;background:none;color:inherit;outline:none;border:none;font-size:1.25rem;min-height:52px;padding:0}

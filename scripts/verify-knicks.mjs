@@ -119,3 +119,14 @@ for (const [id,lines] of Object.entries(decisions)) {
 }
 assert.equal(hub.split('class="decision"').length-1,66);
 assert.equal(hub.split('Changing one outcome in one group').length-1,6);
+
+const gameChecks = [...hub.matchAll(/data-game-check="(\d+)"/g)];
+assert.equal(gameChecks.length, 66);
+assert.equal(gameChecks.filter(m => +m[1] > 0).length, 19);
+for (const replay of ['j826vYweYfI', '0YYaAhKOv5Q']) {
+  assert.ok(replays.includes(replay) && hub.includes(replay));
+}
+assert.match(hub, /href="#verified"[^>]*>Verified\s*<span[^>]*>0<\/span>/);
+assert.match(hub, /href="#exploratory"[^>]*>Exploratory\s*<span[^>]*>60<\/span>/);
+assert.ok(hub.includes('Below the evidence standard for changing practice'));
+assert.ok(hub.includes('No verified changes yet'));
