@@ -1,0 +1,24 @@
+[
+  {
+    "name": "Player development",
+    "rows": [
+      "PD18 · Brunson’s rim delivery",
+      "PD50 · Bridges’ midrange footwork at speed",
+      "PD87 · Anunoby’s primary matchup",
+      "P12 · Bridges creating catch space",
+      "PD06 · Towns after a missed free throw"
+    ]
+  },
+  {
+    "name": "Team strategy",
+    "rows": [
+      "TS06 · Answering a made three",
+      "TS10 · Timeout or play through",
+      "TS14 · Which shooter gets the closeout call",
+      "TS66 · Naming an offensive rebound threat",
+      "TS77 · Scouting ball pressure",
+      "TS95 · Assigning a disruptive defender",
+      "TS05 · Floor balance behind a cut"
+    ]
+  }
+]

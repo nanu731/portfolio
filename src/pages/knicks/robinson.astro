@@ -1,5 +1,6 @@
 ---
 import Report from '../../layouts/KnicksReport.astro';
+const inline = Astro.url.pathname === '/knicks/' || Astro.url.pathname === '/knicks';
 ---
 <Report title="Replacing Mitchell Robinson" description="New York’s rebounding decline extends beyond the center position. Test who crashes and who gets back together.">
 <section id="glass"><h2>Who takes responsibility for the miss?</h2>
@@ -14,5 +15,5 @@ import Report from '../../layouts/KnicksReport.astro';
 </section>
 <h2>What Robinson collected in the Finals</h2>
 <p>New York recovered 51 of 210 qualifying misses across the five games. Robinson collected 14. On twos beyond four feet he got five of the team’s 16 recoveries in 69 chances. Restricting the sample to first misses leaves four of 14 in 65 chances. The denominator includes minutes he sat. These counts identify plays for review, not his personal recovery rate.</p>
-<nav><a href="/knicks/replays/#finals">Five game replays</a><a href="/knicks/priorities/#TS24">Team test · TS24</a></nav>
+<nav><a href={inline ? '#finals' : '/knicks/replays/#finals'}>Five game replays</a><a href={inline ? '#TS24' : '/knicks/priorities/#TS24'}>Team test · TS24</a></nav>
 </Report>

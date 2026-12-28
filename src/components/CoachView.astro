@@ -1,24 +1,27 @@
 ---
+import { comparisons } from '../lib/knicks-comparisons';
 import { charts } from '../data/coach';
-const { id } = Astro.props;
+const { id, inline = false } = Astro.props;
+const prefix = inline ? id + '-' : '';
+const ranks = comparisons.filter(v => v.id === id).sort((a,b) => a.index - b.index);
 const [title, views, limit] = charts[id];
 ---
-<section class="coach" aria-labelledby="coach-heading">
+<section class="coach" aria-labelledby={prefix+'coach-heading'}>
   <div>
-    <h2 id="coach-heading">{title}</h2>
+    <h2 id={prefix+'coach-heading'}>{title}</h2>
     <p class="limit">{limit}</p>
   </div>
   <fieldset>
     <legend>Compare</legend>
     <div class="choices">
       {views.map(([choice],i) => <label>
-        <input type="radio" name="view" value={i} checked={i === 0} aria-controls={'view-'+i}/>
-        {choice}
+        <input type="radio" name={prefix+'view'} value={i} checked={i === 0} aria-controls={prefix+'view-'+i}/>
+        {choice} · #{ranks[i].rank}
       </label>)}
     </div>
     <div aria-live="polite" aria-atomic="true">
       {views.map(([choice,unit,max,rows,read],i) => (
-        <figure id={'view-'+i}>
+        <figure id={prefix+'view-'+i}>
           <figcaption>{choice} · {unit}</figcaption>
           {rows.map(([label,value,sample]) => (
             <div class="item">
@@ -31,12 +34,14 @@ const [title, views, limit] = charts[id];
             </div>
           ))}
           <p>{read}</p>
+          <a href={(inline ? '' : '/knicks/')+'#comparison-'+ranks[i].rank}>Comparison #{ranks[i].rank} of 66 · See ranking</a>
         </figure>
       ))}
     </div>
   </fieldset>
 </section>
 <style>
+  .coach a {display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.2rem}
   fieldset { min-width:0; padding:0; border:0; margin:0; }
   legend, figcaption, label, small, b { font:500 .94rem/1.4 var(--font-numeric); }
   legend { padding:0; }
@@ -56,9 +61,9 @@ const [title, views, limit] = charts[id];
   @media(max-width:46rem){ fieldset {margin-top:1rem;} }
   @media screen {
     fieldset:has(input:checked) figure { display:none; }
-    fieldset:has([value="0"]:checked) #view-0,
-    fieldset:has([value="1"]:checked) #view-1,
-    fieldset:has([value="2"]:checked) #view-2 { display:block; }
+    fieldset:has([value="0"]:checked) figure[id$="view-0"],
+    fieldset:has([value="1"]:checked) figure[id$="view-1"],
+    fieldset:has([value="2"]:checked) figure[id$="view-2"] { display:block; }
   }
   @media print { .choices,legend {display:none} figure {break-inside:avoid} }
 </style>

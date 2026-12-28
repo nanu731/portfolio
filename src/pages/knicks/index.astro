@@ -1,22 +1,44 @@
 ---
 import Knicks from '../../layouts/Knicks.astro';
 import Comparison from '../../components/KnicksComparison.astro';
-import { sections, methods, href } from '../../lib/knicks';
+import { comparisons } from '../../lib/knicks-comparisons';
+import CoachView from '../../components/CoachView.astro';
+import RankingMethod from '../../components/RankingMethod.astro';
+import rankings from '../../data/knicks-priorities.json';
+import Robinson from './robinson.astro';
+import Shots from './shot-selection.astro';
+import Replays from './replays.astro';
+import { sections, methods } from '../../lib/knicks';
 const themes = [
-  { key: 'shooting', label: 'Shooting', ids: ['PD03','PD01','PD06','PD07','PD13','TS06','TS09','TS14'] },
-  { key: 'glass', label: 'Rebounding', ids: ['PD02','PD04','TS01','TS03','TS07','TS11'] },
-  { key: 'movement', label: 'Ball movement', ids: ['PD05','PD08','PD09','PD10','PD11','TS04','TS05','TS08','TS15'] },
-  { key: 'bench', label: 'Bench & fouls', ids: ['PD12','PD14','PD15','TS02','TS10','TS12','TS13'] }
+  { key: 'shooting', label: 'Shooting', ids: ['PD03','PD01','PD06','PD07','PD13','TS06','TS09','TS14','PD19','PD36','PD16','PD24','PD28','TS29','TS30','LTS05'] },
+  { key: 'glass', label: 'Rebounding', ids: ['PD02','PD04','TS01','TS03','TS07','TS11','PD105','TS47','TS24','TS59','TS34'] },
+  { key: 'movement', label: 'Ball movement', ids: ['PD05','PD08','PD09','PD10','PD11','TS04','TS05','TS08','TS15','PD20','LPD13','P20','PD34','PD58','LPD16','TS54','G09','TS41','TS55','C04'] },
+  { key: 'bench', label: 'Bench & fouls', ids: ['PD12','PD14','PD15','TS02','TS10','TS12','TS13'] },
+  { key: 'defense', label: 'Defense', ids: ['PD94','PD97','PD98','TS68','TS72','C15'] }
 ];
-for (const {entries} of sections) {
-  for (const {id} of entries) {
-    if (themes.filter(theme => theme.ids.includes(id)).length !== 1) {
-      throw new Error('Assign exactly one Knicks theme to ' + id);
-    }
-  }
+const tracks = sections.map(({prefix, entries, ...section}) => {
+  const ranked = rankings.filter(r => r.track === prefix).map(rank => ({
+    id: rank.id, title: rank.title, rank, study: entries.find(x => x.id === rank.id)
+  }));
+  const others = entries.filter(x => !ranked.some(r => r.id === x.id))
+    .map(study => ({id:study.id, title:study.question, rank:undefined, study}));
+  return {...section, entries:[...ranked, ...others]};
+});
+for (const {entries} of tracks) for (const {id} of entries) {
+  if (themes.filter(t => t.ids.includes(id)).length !== 1) throw new Error('Check topic for '+id);
 }
+const reports = [
+  {id:'robinson',title:'Replacing Mitchell Robinson',Report:Robinson},
+  {id:'shot-selection',title:'Shot selection and opportunity cost',Report:Shots},
+  {id:'replays',title:'Tracking and Finals film',Report:Replays},
+  {id:'ranking',title:'How we ranked the studies',Report:null},
+  {id:'000',title:'Data checks and methods',Report:null}
+];
+const leaders = comparisons.filter(v => v.score === comparisons[0].score);
+const categories = [...tracks, {id:'reports',title:'Reports & methods',entries:reports},
+  {id:'comparisons',title:'Ranked comparisons',entries:comparisons}];
 ---
-<Knicks title="New York Knicks research" description="Explore 50 ranked tests and 30 original coaching questions about Knicks player development and team strategy, with evidence and a practical next check for each.">
+<Knicks title="New York Knicks research" description="Explore 60 distinct studies about Knicks player development and team strategy, with evidence and a practical next check for each.">
   <div class="band--green">
     <div class="spread k-intro">
       <nav class="k-sports" aria-label="Featured sport">
@@ -30,30 +52,26 @@ for (const {entries} of sections) {
           <h1>Knicks research</h1>
           <p class="k-period">2026–27 · Exploratory · Dec 23</p>
         </div>
-        <p>Through 29 games, no study makes a clear case for a new play or rotation.</p>
+        <p>25 ranked tests per side. No verified benefit yet.</p>
       </div>
-    <nav class="k-jumps" aria-label="New research"><a href="/knicks/priorities/">50 ranked studies</a>
-        <a href="/knicks/robinson/">Replacing Robinson</a>
-        <a href="/knicks/shot-selection/">Shot selection</a>
-        <a href="/knicks/replays/">Tracking &amp; film</a></nav>
     </div>
   </div>
   <div class="spread reading-room">
-    <div class="directory">
+    <div class="directory" id="directory" tabindex="-1">
+      <div class="k-find" hidden>
+        <label for="question">Search all research</label>
+        <input id="question" type="search" placeholder="Player, topic or study ID" autocomplete="off"/>
+        <button type="button" hidden>Clear</button>
+        <span role="status"></span>
+      </div>
       <nav aria-label="Study categories">
-        {sections.map(section => (
+        {categories.map(section => (
           <a href={'#'+section.id}>
             {section.title}
             <span class="total">{section.entries.length}</span>
           </a>
         ))}
       </nav>
-      <div class="k-find" hidden>
-        <label for="question">Search both categories</label>
-        <input id="question" type="search" placeholder="Player, topic or study ID" autocomplete="off"/>
-        <button type="button" hidden>Clear</button>
-        <span role="status"></span>
-      </div>
       <div class="extras">
       <div class="topics" hidden>
         <button type="button" class="topic-toggle" aria-expanded="false" aria-controls="topics">Topics
@@ -75,41 +93,103 @@ for (const {entries} of sections) {
           </div>
         </div>
       </div>
-      <a id="000" href={href(methods)} class="k-methods" data-entry="000" data-topic={methods.title}>Data checks · 000</a>
+      <a class="k-methods" href="#ranking">Ranking guide</a>
+      </div>
+      <div class="shortcuts">
+        {reports.slice(0,3).map(r => <a href={'#'+r.id}>{r.title}</a>)}
       </div>
     </div>
     <div class="reader">
-      {sections.map(({id,title,entries}) => (
+      {tracks.map(({id,title,entries}) => (
         <section id={id} tabindex="-1" aria-labelledby={id+'-heading'}>
           <h2 id={id+'-heading'}>{title}</h2>
           <ul>
-            {entries.map((study, i) => (
-              <li data-entry={study.id} data-topic={study.title} data-theme={themes.find(t => t.ids.includes(study.id))!.key}>
-                <details id={study.id} open={i===0}>
+            {entries.map(({id, title, rank, study}) => (
+              <li data-entry={id} data-topic={[study?.title, ...(['PD19','PD07','PD16'].includes(id) ? ['shot selection opportunity cost'] : [])].join(' ')} data-theme={themes.find(t => t.ids.includes(id))!.key}>
+                <details id={id}>
                   <summary>
-                    <span class="k-code">{study.id}</span>
-                    <span class="k-question">{study.question}</span>
+                    <span class="k-code">{rank ? '#'+rank.rank : 'Additional'} · {id}{rank && <span>{rank.status.replace('Tied ', 'Tied ')}</span>}</span>
+                    <span class="k-question">{title}</span>
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                       <path d="M2 12H22"/><path class="vertical" d="M12 2V22"/>
                     </svg>
                   </summary>
                   <div class="preview">
-                    <p>{study.action}</p>
-                    <Comparison study={study}/>
-                    <p>{study.challenge}</p>
-                    <a href={href(study)}>Read study {study.id}
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path d="M2 12H22M14 4L22 12L14 20"/>
-                      </svg>
-                    </a>
+                    {rank && <>
+                      <h3>Test in practice</h3><p>{rank.trial}</p>
+                      <h3>Observed evidence</h3><p>{rank.evidence}</p>
+                      <p class="limit">{rank.limit}</p>
+                      {rank.links.map(key => <a href={'#'+key}>{reports.find(r => r.id===key)?.title}</a>)}
+                      <details class="more"><summary>Why this rank?</summary>
+                        <p>{rank.grades}</p><p>{rank.score}</p><p>{rank.sensitivity}</p><a href="#ranking">Ranking guide</a>
+                      </details>
+                    </>}
+                    {study && <>
+                      {rank && <h3>{study.question}</h3>}<p>{study.action}</p>
+                      <Comparison study={study}/>
+                      <details class="more">
+                        <summary>Full study and charts</summary>
+                        <p>{study.finding}</p><CoachView id={id} inline/>
+                        <h3>What complicates it</h3><p>{study.challenge}</p>
+                        <h3>What to check next</h3><p>{study.next}</p>
+                        <h3>Data and method</h3><p>{study.method}</p><p>{study.uncertainty}</p>
+                        <a href="#000">Data checks · 000</a>
+                      </details>
+                    </>}
+                    <a href="#directory">Back to search</a>
                   </div>
                 </details>
               </li>
             ))}
           </ul>
-          <p class="k-empty" hidden>No matches in {title.toLowerCase()}. Check the other category or clear the filters.</p>
+          <p class="k-empty" hidden>No matching studies. Try another category or clear the filters.</p>
         </section>
       ))}
+      <section id="reports" tabindex="-1" aria-labelledby="reports-heading">
+        <h2 id="reports-heading">Reports and methods</h2>
+        <ul>{reports.map(({id,title,Report}) => (
+          <li data-entry={id}>
+            <details id={id}>
+              <summary><span class="k-question">{title}</span><span class="mark" aria-hidden="true"></span></summary>
+              <div class="preview">
+                {Report ? <Report/> : id === 'ranking' ? <RankingMethod showCutoffs/> : <>
+                  <h3>{methods.question}</h3><p>{methods.action}</p><Comparison study={methods}/>
+                  {[methods.finding, methods.challenge, methods.next, methods.method, methods.uncertainty].map(t => <p>{t}</p>)}
+                  <p>ESPN play-by-play via SportsDataverse. The regular-season sample includes 29 Knicks games and 409 games without New York. Two Knicks games and 24 others failed the lineup checks used for rotation comparisons.</p>
+                  <p>The wide intervals resample games 20,000 times. Two games were cross-checked against official NBA game books. Player roles use assists, rebounds or three-point volume as rough comparisons. The final ten games were already available when these questions were chosen. Independent testing on later games and full-game film review remain open.</p>
+                </>}
+                <a href="#directory">Back to search</a>
+              </div>
+            </details>
+          </li>
+        ))}</ul>
+        <p class="k-empty" hidden>No matching reports. Try another category or clear the filters.</p>
+      </section>
+      <section id="comparisons" tabindex="-1" aria-labelledby="comparisons-heading">
+        <h2 id="comparisons-heading">Ranked comparisons</h2>
+        <p>The top {leaders.length} comparisons tie at {leaders[0].score}/15. Study ID sets their order. Open any of the 66 views to inspect the chart in its study.</p>
+        <details class="more rubric">
+          <summary>How we ranked these views</summary>
+          <p>These are editorial priorities for coaching review. Higher ranks indicate more useful questions to investigate. They do not estimate points gained.</p>
+          <p>Each grade runs from 1 (limited) to 3 (high). Relevance asks how directly the view informs a coaching choice. Impact considers how often that choice arises and what a mistake could cost. Support reflects sample size, comparability and sensitivity to definitions.</p>
+          <p>Relevance and impact count twice, support once. Equal scores favor support, then relevance, study ID and original chart order. Small rank differences can reflect a tie. The 50 practice tests use a separate ranking.</p>
+        </details>
+        <ol class="chart-list">
+          {comparisons.map(v => (
+            <li data-comparison={v.id} data-theme={themes.find(t => t.ids.includes(v.id))!.key}>
+              <a id={'comparison-'+v.rank} href={'#'+v.id+'-view-'+v.index}>
+                <span class="place">#{v.rank}</span>
+                <span><strong>{v.title} · {v.choice}</strong>
+                  <span class="takeaway">{v.read}{v.id === 'TS03' && v.index === 0 && ' At six seconds the direction reverses.'}</span>
+                  <small>{v.id} · Relevance {v.relevance} · Impact {v.impact} · Support {v.support} · {v.score}/15</small>
+                </span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <p class="k-empty" hidden>No matching comparisons. Clear the filters to see all 66.</p>
+      </section>
       <p class="k-end"><a href="#main-content">Back to top</a></p>
     </div>
   </div>
@@ -124,7 +204,7 @@ for (const {entries} of sections) {
     gap: var(--space-l);
     margin-top: var(--space-l);
   }
-  .mast h1 { font-size: clamp(2.65rem, 6.2vw, 6rem); line-height: 1; letter-spacing: -.03em; }
+  .mast h1 { font-size: clamp(2.35rem, 5vw, 4.5rem); line-height: 1; letter-spacing: -.03em; }
   .mast p { max-width: 48ch; }
   .mast .k-period { margin-top: var(--space-xs); max-width: none; }
   .reading-room {
@@ -164,7 +244,7 @@ for (const {entries} of sections) {
     clip-path: inset(50%); padding: 0;
   }
   .reading-room.enhanced section { margin-top: 0; }
-  summary {
+  li > details > summary {
     cursor: pointer;
     display: grid;
     align-items: center;
@@ -195,13 +275,11 @@ for (const {entries} of sections) {
   .topics { display: contents; }
   .k-methods { grid-area: 1 / 2; margin: 0; }
   #topics { grid-column: 1 / -1; padding-bottom: var(--space-s); }
-  .reader details[open] .k-code::after {
-    content: 'Exploratory'; display: block; font-size: .78rem;
-  }
-  .reader details[open] summary { align-items: start; grid-template-columns: 1fr auto; padding-block: var(--space-s); }
-  .reader details[open] .k-code { grid-column: 1; display: flex; gap: .6rem; align-items: center; }
+
+
+
   .reader details[open] .k-question { grid-column: 1 / 3; }
-  .reader details[open] summary svg { grid-column: 2; grid-row: 1; }
+
   @media(max-width: 36rem) {
     .mast .k-period { font-size: .825rem; }
   }
@@ -239,18 +317,74 @@ for (const {entries} of sections) {
     .directory nav { display: grid; grid-template-columns: 1fr 1fr; }
     .directory nav a { padding-block: var(--space-xs); }
     .k-find { padding-top: var(--space-s); }
-    .k-find label, .k-find span { width: auto; flex-basis: auto; }
+
     .k-methods { margin-top: 0; }
   }
   @media (max-width: 36rem) {
     .directory nav a { font-size: 1.1rem; padding-inline: .35rem; gap: .35rem; }
-    summary { grid-template-columns: 1fr auto; gap: .25rem; padding-block: var(--space-s); }
+    li > details > summary { grid-template-columns: 1fr auto; gap: .25rem; padding-block: var(--space-s); }
     summary .k-question { grid-column: 1 / -1; grid-row: 2; }
     .k-find label { width: 100%; }
     .k-find span { flex: 1 1 10rem; }
   }
   @media (max-width: 22.5rem) {
     .directory nav { grid-template-columns: 1fr; }
+  }
+  .reader li > details > summary { grid-template-columns:minmax(0,1fr) auto; padding-block:1rem; gap:.35rem; }
+  .reader li > details > summary svg {grid-column:2;grid-row:1}
+  .reader .k-code { display:flex; flex-wrap:wrap; gap:.35rem .8rem; color:var(--accent); font-size:.85rem; }
+  .reader .k-question { grid-column:1 / -1; }
+  .preview { min-width:0; grid-template-columns:minmax(0,1fr); gap:.8rem }
+  .preview h3 { margin:.4rem 0 0; font:550 1.25rem/1.2 var(--font-display) }
+  .preview .limit { border-left:3px solid var(--accent); padding-left:1rem }
+  .more { border-block:1px solid; }
+  .more > summary { display:block; padding:.75rem 0; font-weight:600; cursor:pointer }
+  .more > summary::before,.mark::before { content:'＋'; margin-right:.5rem }
+  [open].more > summary::before,[open] > summary .mark::before {content:'−'}
+  #reports .k-question { grid-column:1 }
+  #reports .mark { grid-column:2;grid-row:1 }
+  .more p { margin:.75rem 0 }
+  .more :global(.coach h2) { font-size:1.5rem }
+  .shortcuts { display:grid; border-top:1px solid; margin-top:.6rem }
+  .shortcuts a { display:flex; align-items:center; min-height:44px; line-height:1.2; padding:.3rem 0 }
+  .directory { max-height:calc(100vh - 3rem); overflow:auto; padding:.25rem }
+  @media(max-width:56rem){
+    .directory { max-height:none; overflow:visible }
+    .directory nav a:last-child { grid-column:1/-1 }
+    .shortcuts {display:none}
+  }
+  .directory .k-find { padding-top:.6rem; padding-bottom:1rem }
+  .directory .k-find input { min-width:0; flex:1 1 9rem }
+  .directory .k-find label,.directory .k-find span { flex-basis:100% }
+  .reader li > details:not([open]) .k-question { font-size:1.22rem }
+  @media(min-width:46rem){
+    .reader li > details:not([open]) > summary {grid-template-columns:11rem minmax(0,1fr) auto;gap:.7rem}
+    .reader li > details:not([open]) .k-code {display:grid;gap:.2rem;font-size:.8rem}
+    .reader li > details:not([open]) .k-question {grid-column:2;grid-row:1;font-size:1.35rem}
+    .reader li > details:not([open]) > summary svg {grid-column:3}
+  }
+  #reports li > details > summary {display:flex;justify-content:space-between}
+  @media(max-width:36rem){
+    .mast p:not(.k-period) {font-size:1rem}
+    .directory .k-find {gap:.5rem}
+  }
+  .chart-list { list-style:none; padding:0; margin:0 }
+  .chart-list a { display:grid;grid-template-columns:3rem minmax(0,1fr) auto;gap:1rem;padding:.85rem 0;text-decoration:none;color:inherit }
+  .chart-list strong {font:550 1.32rem/1.2 var(--font-display)}
+  .chart-list a:hover strong,.chart-list a:focus strong {text-decoration:underline}
+  .chart-list .place,.chart-list small {color:var(--accent);font:500 .85rem/1.5 var(--font-numeric)}
+  .chart-list li {border-bottom:1px solid}
+  .chart-list a:hover {background:var(--sand)}
+  .chart-list .place {font:550 1.55rem var(--font-display)}
+  .chart-list small {display:block}
+  .takeaway {font-size:1.03rem;display:block;margin:.35rem 0;line-height:1.35}
+  #comparisons > p {margin:1rem 0}
+  .rubric {margin-bottom:.4rem}
+  @media (max-width:56rem) {
+    .directory nav a:nth-child(3), .directory nav a:last-child {grid-column:auto}
+    .chart-list a {grid-template-columns:2rem minmax(0,1fr) auto;gap:.55rem}
+    .chart-list .place {font-size:1.16rem}
+    .chart-list strong {font-size:1.16rem}
   }
 </style>
 
@@ -268,9 +402,9 @@ for (const {entries} of sections) {
   const toggle = room.querySelector<HTMLButtonElement>('.topic-toggle')!;
   const map = document.getElementById('topics')!;
   const buttons = [...map.querySelectorAll('button')];
-  const methods = document.getElementById('000')!;
+
   const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-’']/g, ' ').replace(/\s+/g,' ').trim();
-  const rows = [...room.querySelectorAll<HTMLElement>('[data-entry]')].map(row => {
+  const rows = [...room.querySelectorAll<HTMLElement>('[data-entry], [data-comparison]')].map(row => {
     const topic = buttons.find(b => b.dataset.theme === row.dataset.theme)?.textContent;
     const aliases = row.dataset.theme === 'glass' ? 'boards box outs glass' : row.dataset.theme === 'movement' ? 'passes passing' : '';
     return { row, text: normalize([row.dataset.entry, topic, aliases, row.dataset.topic, row.textContent].join(' ')) };
@@ -291,16 +425,23 @@ for (const {entries} of sections) {
       .replace(/\bjosh hart\b/g, 'hart')
       .replace(/\bmikal bridges\b/g, 'bridges')
       .split(' ');
+    const query = input.value.trim().toUpperCase();
+    const exact = rows.some(({row}) => row.dataset.entry === query);
+    const partial = /^(?:PD|TS|LPD|LTS|P|G|C)\d*$/i.test(query) && query.length >= 2;
+    if (exact) theme = '';
     const active = buttons.find(b => b.dataset.theme === theme);
     for (const button of buttons) button.setAttribute('aria-pressed', String(button === active));
     for (const {row, text} of rows) {
-      row.hidden = (!!active && row.dataset.theme !== theme) || !terms.every(word => text.includes(word));
+      const matches = terms.join(' ') === 'pilot ready' ? row.querySelector('.k-code')?.textContent?.includes('Pilot ready')
+        : partial ? (row.dataset.entry ?? row.dataset.comparison)!.startsWith(query)
+        : terms.every(word => word !== 'verified' && text.includes(word));
+      row.hidden = exact ? (row.dataset.entry ?? row.dataset.comparison) !== query : (!!active && row.dataset.theme !== theme) || !matches;
     }
     for (const {section, count} of categories) {
-      const hits = section.querySelectorAll('li:not([hidden])').length;
+      const hits = section.querySelectorAll('[data-entry]:not([hidden]), [data-comparison]:not([hidden])').length;
       count.textContent = String(hits);
       const empty = section.querySelector<HTMLElement>('.k-empty')!;
-      empty.hidden = hits > 0 || !methods.hidden;
+      empty.hidden = hits > 0;
       empty.tabIndex = -1;
     }
     if (autoSelect && selected.count.textContent === '0') {
@@ -313,13 +454,9 @@ for (const {entries} of sections) {
     }
     clear.hidden = !input.value && !theme;
     const hits = rows.filter(({row}) => !row.hidden).length;
-    const breakdown = categories.map(({count},i) => count.textContent + (i ? ' team' : ' player')).join(' · ');
-    const label = active ? active.textContent + ' · ' : '';
-    status.textContent = clear.hidden ? (hits - 1) + ' studies + methods'
-      : !hits ? label + 'No results' : !methods.hidden && hits === 1 ? '1 result · Data checks'
-      : label + breakdown + (methods.hidden ? '' : ' · Data checks');
+    status.textContent = terms.includes('verified') ? 'No verified changes. Try “pilot ready”.' : clear.hidden ? '50 of 60 studies ranked'
+      : !hits ? 'No results' : categories.map(({count},i) => count.textContent+' '+['player','team','reports','charts'][i]).join(' · ');
   }
-
   function state() {
     return {knicksQuery: input.value, theme};
   }
@@ -329,12 +466,25 @@ for (const {entries} of sections) {
   }
   function restore() {
     const target = document.getElementById(location.hash.slice(1).toUpperCase()) ?? document.getElementById(location.hash.slice(1));
+    if (target?.id === 'directory') { filter(); input.focus({preventScroll:true}); target.scrollIntoView(); return; }
     selected = categories.find(({section}) => section.contains(target)) ?? categories[0];
-    const direct = target instanceof HTMLDetailsElement || target === methods;
+    const direct = !!target?.closest('[data-entry], [data-comparison]');
+    if (direct) {
+      for (let node: HTMLElement | null = target; node; node = node.parentElement) {
+        if (node instanceof HTMLDetailsElement) node.open = true;
+      }
+    }
     input.value = direct ? '' : history.state?.knicksQuery || '';
     theme = direct ? '' : history.state?.theme || '';
-    if (target instanceof HTMLDetailsElement) target.open = true;
+
     filter();
+    if (target instanceof HTMLElement && target.matches('.coach figure')) {
+      const radio = room.querySelector<HTMLInputElement>('input[aria-controls="'+target.id+'"]')!;
+      radio.checked = true;
+      radio.focus({preventScroll:true});
+      radio.closest('.coach')!.scrollIntoView({block:'start'});
+      return;
+    }
     if (target && (direct || target === selected.section)) {
       requestAnimationFrame(() => {
         if (location.hash.toLowerCase() === '#' + target.id.toLowerCase()) focusStudy(target);
@@ -343,9 +493,10 @@ for (const {entries} of sections) {
   }
   function focusStudy(target: HTMLElement) {
     if (target === selected.section && selected.count.textContent === '0') {
-      target = methods.hidden ? target.querySelector<HTMLElement>('.k-empty')! : methods;
+      target = target.querySelector<HTMLElement>('.k-empty')!;
     }
-    const summary = target.querySelector<HTMLElement>(target instanceof HTMLDetailsElement ? 'summary' : 'li:not([hidden]) summary');
+    const summary = target.querySelector<HTMLElement>(target instanceof HTMLDetailsElement ? 'summary' : 'li:not([hidden]) summary, [data-comparison]:not([hidden]) a');
+    if (!summary && !target.hasAttribute('tabindex')) target.tabIndex = -1;
     (summary ?? target).focus({preventScroll:true});
     target.scrollIntoView({block:'start'});
   }
@@ -368,9 +519,25 @@ for (const {entries} of sections) {
     main.focus({preventScroll:true});
     main.scrollIntoView();
   });
+  room.querySelectorAll<HTMLDetailsElement>('[data-entry] > details').forEach(entry => {
+    entry.addEventListener('toggle', () => {
+      if (!entry.open || !entry.getClientRects().length) return;
+      const rect = entry.querySelector('summary')!.getBoundingClientRect();
+      if (rect.top >= 0 && rect.bottom > window.innerHeight - 140) entry.scrollIntoView({block:'start'});
+    });
+  });
+  room.querySelectorAll<HTMLAnchorElement>('a[href="#directory"]').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      input.focus({preventScroll:true});
+      document.getElementById('directory')!.scrollIntoView();
+    });
+  });
   input.addEventListener('input', update);
   toggle.addEventListener('click', () => showMap(map.hidden));
   for (const button of buttons) button.addEventListener('click', () => {
+    if (rows.some(({row}) => row.dataset.entry === input.value.trim().toUpperCase())) input.value = '';
     theme = theme === button.dataset.theme ? '' : button.dataset.theme!;
     update();
   });
@@ -378,11 +545,25 @@ for (const {entries} of sections) {
   window.addEventListener('pageshow', event => {
     if (!event.persisted && document.getElementById(location.hash.slice(1)) instanceof HTMLDetailsElement) restore();
   });
+  room.addEventListener('change', event => {
+    const radio = event.target;
+    if (radio instanceof HTMLInputElement && radio.matches('.coach input') && location.hash.includes('-view-')) {
+      history.replaceState(history.state, '', '#' + radio.getAttribute('aria-controls'));
+    }
+  });
+  room.addEventListener('click', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+    if (link && link.hash === location.hash) {
+      event.preventDefault();
+      restore();
+    }
+  });
   window.addEventListener('popstate', restore);
   window.addEventListener('hashchange', restore);
   room.classList.add('enhanced');
   tools.hidden = false;
   toggle.parentElement!.hidden = false;
-  showMap(matchMedia('(min-width: 68rem) and (min-height: 48rem)').matches);
+  showMap(false);
   restore();
 </script>

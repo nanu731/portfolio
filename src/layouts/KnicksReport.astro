@@ -2,8 +2,11 @@
 import Knicks from './Knicks.astro';
 interface Props { title:string; description:string }
 const { title, description } = Astro.props;
+const inline = Astro.url.pathname === '/knicks/' || Astro.url.pathname === '/knicks';
+const Shell = inline ? Fragment : Knicks;
 ---
-<Knicks {title} {description}>
+<Shell {...inline ? {} : {title,description}}>
+  {inline ? <p>{description}</p> : (
   <div class="band--green">
     <div class="spread k-intro">
       <p class="k-period">Knicks research · Exploratory · Dec 23, 2026 cutoff</p>
@@ -16,8 +19,9 @@ const { title, description } = Astro.props;
         <a href="/knicks/replays/">Tracking &amp; film</a></nav>
     </div>
   </div>
-  <div class="report"><slot /></div>
-</Knicks>
+  )}
+  <div class:list={["report",{inline}]}><slot /></div>
+</Shell>
 <style>
 .k-intro h1 { font: 550 clamp(2.2rem,6vw,5rem)/1.08 var(--font-display); margin:.3em 0 }
 .k-intro p { max-width:65ch }
@@ -35,4 +39,5 @@ const { title, description } = Astro.props;
 .report :global(table) { width:100%; border-collapse:collapse; font:500 clamp(.8rem,2vw,1rem)/1.4 var(--font-numeric) }
 .report :global(:is(td,th)) { border-bottom:1px solid; text-align:right; padding:.65rem .15rem }
 .report :global(:is(td,th):first-child) { text-align:left; font-family:Georgia,serif }
+.report.inline { width:100%; margin:0; }
 </style>
