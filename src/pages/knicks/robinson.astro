@@ -1,8 +1,10 @@
 ---
+import CourtRead from '../../components/CourtRead.astro';
 import Report from '../../layouts/KnicksReport.astro';
 const inline = Astro.url.pathname === '/knicks/' || Astro.url.pathname === '/knicks';
 ---
 <Report title="Replacing Mitchell Robinson" description="Test a designated rebounder and a teammate covering the break before assigning Robinson’s role to one center. The drop in offensive rebounds extended beyond his position.">
+<CourtRead id="robinson"/>
 <section id="glass"><h2>Who takes responsibility for the miss?</h2>
 <p>New York lost 1.10 offensive rebounds per game compared with last season. The gap between Mitchell Robinson and the combined credits of Andre Drummond and James Wiseman is 0.38 per team game, counting absences. All averages and gaps are rounded independently. The remaining 0.71 comes from everyone else. These numbers describe credit, minutes and opportunities together.</p>
 <div class="pair"><div><h3>Offensive rebounds and team games</h3>
