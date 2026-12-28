@@ -147,11 +147,26 @@ function heading(row:Row) {
   const title=reader.querySelector('h1')!;
   title.textContent=row.title.replace(' · ', '\u00a0· ');
   document.title=row.title+' · '+baseTitle;
-  el('context').textContent=row.chart ? 'Comparison #'+row.rank+' of '+comparisons.length
-    : [groups[row.group],row.rank && '#'+row.rank,row.id].filter(Boolean).join(' · ');
-  const status=row.node.querySelector(row.chart?'small':'.k-code span')?.textContent;
-  el('status').textContent=['Exploratory','Dec 23, 2026',status].filter(Boolean).join(' · ')
-    .replace(/(Relevance|Impact|Support) (\d)/g,'$1\u00a0$2');
+  const context=el('context');
+  const status=el('status');
+  const date='Exploratory · Dec 23, 2026';
+  context.textContent=[groups[row.group],row.rank && '#'+row.rank,row.id].filter(Boolean).join(' · ');
+  status.textContent=[date,row.node.querySelector('.k-code span')?.textContent].filter(Boolean).join(' · ');
+  if (row.chart) {
+    const [study,...grades]=row.node.querySelector('small')!.textContent!.split(' · ');
+    const score=document.createElement('strong');
+    score.className='chart-score';
+    score.textContent='Score '+grades.pop();
+    context.replaceChildren('Comparison #'+row.rank+' of '+comparisons.length,score);
+    const breakdown=document.createElement('span');
+    breakdown.className='chart-grades';
+    for(const grade of grades){
+      const label=document.createElement('span');
+      label.textContent=grade;
+      breakdown.append(label);
+    }
+    status.replaceChildren(study+' · '+date,breakdown);
+  }
 }
 const comparisons=rows.filter(row=>row.chart);
 const chartFor=(id:string)=>comparisons.find(row=>row.node.querySelector('a')!.hash==='#'+id);
