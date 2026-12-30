@@ -115,19 +115,20 @@ const collections = [
                     </svg>
                   </summary>
                   <div class="preview">
-                    <h3>Conclusion</h3><p>{answers[id]}</p><CourtRead id={id}/>
+                    <h3>Conclusion</h3><p>{answers[id]}</p>
+                    <Comparison id={id} study={study}/>
+                    {rank && <p class="limit">{rank.limit}</p>}
+                    <CourtRead id={id}/>
                     {rank && <>
                       <h3>Test in practice</h3><p>{rank.trial}</p>
-                      <h3>Observed evidence</h3><p>{rank.evidence}</p>
-                      <p class="limit">{rank.limit}</p>
                       {rank.links.map(key => <a href={'#'+key}>{reports.find(r => r.id===key)?.title}</a>)}
-                      <details class="more"><summary>Why this rank?</summary>
+                      <details class="more"><summary>Evidence and ranking</summary>
+                        <p>{rank.evidence}</p>
                         <p>{rank.grades}</p><p>{rank.score}</p><p>{rank.sensitivity}</p><a href="#ranking">Ranking guide</a>
                       </details>
                     </>}
                     {study && <>
                       {rank && <h3>{study.question}</h3>}
-                      <Comparison study={study}/>
                       <details class="more">
                         <summary>Full study and charts</summary>
                         {study.finding !== rank?.evidence && <p>{study.finding}</p>}
@@ -283,7 +284,6 @@ const collections = [
   .reading h3,.reader h3{font:550 1.45rem/1.18 var(--font-display);margin:1.45rem 0 .65rem}
   .preview p,.more p{margin:.7rem 0 1.3rem}
   .preview .limit{padding-left:1rem;border-left:3px solid var(--accent)}
-  .preview :global(.k-comparison){background:var(--sand);padding:1rem;margin-block:1rem}
   .reader > section > ul > li,.more,.chart-list li{border-block:1px solid #14543144}
   .reader summary,.more summary{cursor:pointer;padding:1rem .1rem;font:550 1.16rem/1.3 var(--font-display)}
   .reader .k-code,.reader .takeaway,.reader .chart-list small{display:block}

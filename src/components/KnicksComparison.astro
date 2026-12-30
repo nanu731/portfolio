@@ -1,13 +1,44 @@
 ---
+import { evidence } from '../lib/knicks-evidence';
 import type { Study } from '../lib/knicks';
-interface Props { study: Study }
+type Props = { id: string; study?: Study } | { study: Study; id?: never };
 const { study } = Astro.props;
+const id = Astro.props.id ?? study!.id;
+const { measure, rows, low, high, unit, gap } = evidence(id, study);
 ---
-<figure class="k-comparison">
-  <figcaption>{study.measure}</figcaption>
+<figure class="k-evidence" data-evidence={id}>
+  <figcaption>{measure}</figcaption>
   <dl>
-    {study.comparison.map(([label, value]) => (
-      <div><dt>{label}</dt><dd>{value}</dd></div>
+    {rows.map(row => (
+      <div>
+        <dt>{row.label}</dt>
+        <dd>
+          {row.count && <span>{row.count} · </span>}<strong>{row.text}</strong>
+          <svg width="100%" height="9" aria-hidden="true" focusable="false">
+            <rect width="100%" height="9" fill="currentColor" opacity=".14"/>
+            {low < 0 && <rect x="50%" width="1" height="9" fill="currentColor"/>}
+            <rect x={row.left+'%'} width={row.width+'%'} height="9" fill="currentColor"/>
+          </svg>
+        </dd>
+      </div>
     ))}
   </dl>
+  <div class="scale" aria-hidden="true">
+    <span>{low}{unit}</span>{low < 0 && <span>0</span>}<span>{high}{unit}</span>
+  </div>
+  {gap && <div class="gap">Gap · {gap} percentage points</div>}
 </figure>
+<style is:global>
+  .knicks .k-evidence { width:100%; min-width:0; margin:1.4rem 0; font-size:1rem; line-height:1.4; color:inherit; }
+  .knicks .k-evidence figcaption { margin:0 0 .9rem; color:inherit; font:550 1.15rem/1.3 var(--font-display); text-wrap:pretty; }
+  .k-evidence dl > div { display:flex; position:relative; flex-wrap:wrap; align-items:baseline; gap:.15rem .65rem; justify-content:space-between; padding-bottom:1rem; }
+  .k-evidence dl > div + div { margin-top:.75rem; }
+  .k-evidence dd, .k-evidence .scale, .k-evidence .gap { font:500 .92rem/1.45 var(--font-numeric); font-variant-numeric:tabular-nums; letter-spacing:normal; }
+  .k-evidence dd { margin-inline-start:auto; }
+  .k-evidence dd strong { font-weight:650; }
+  .k-evidence svg { position:absolute; inset:auto 0 0; display:block; }
+  .k-evidence .scale { display:flex; justify-content:space-between; margin-top:.25rem; font-size:.8rem; }
+  .k-evidence .gap { color:var(--accent); margin-top:.5rem; font-size:.875rem; }
+  .band--green .k-evidence .gap { color:inherit; }
+  @media (forced-colors: active) { .k-evidence svg { color:CanvasText; } }
+</style>

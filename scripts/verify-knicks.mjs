@@ -130,3 +130,25 @@ assert.match(hub, /href="#verified"[^>]*>Verified\s*<span[^>]*>0<\/span>/);
 assert.match(hub, /href="#exploratory"[^>]*>Exploratory\s*<span[^>]*>60<\/span>/);
 assert.ok(hub.includes('Below the evidence standard for changing practice'));
 assert.ok(hub.includes('No verified changes yet'));
+
+// Every study needs two visible, comparable values even without JavaScript.
+const visual = (html,id) => {
+  const parts = html.split('data-evidence="'+id+'"');
+  assert.equal(parts.length,2,'Missing or duplicate evidence chart for '+id);
+  const chart = parts[1].split('</figure>')[0];
+  assert.equal(chart.split('<dt').length-1,2,id);
+  assert.equal(chart.split('<dd').length-1,2,id);
+  assert.equal(chart.split('<svg').length-1,2,id);
+  assert.doesNotMatch(chart,/NaN|Infinity|undefined/);
+  return chart;
+};
+for (const id of Object.keys(decisions)) {
+  const inline = visual(hub.split('data-entry="'+id+'"')[1].split('</li>')[0], id);
+  if (ids.includes(id)) assert.equal(visual(read('dist/knicks/'+id.toLowerCase()+'/index.html'),id), inline,id);
+  if (board.includes('id="'+id+'"')) assert.equal(visual(board,id), inline,id);
+}
+assert.match(visual(hub,'PD03'),/37\.8%/);
+assert.match(visual(hub,'PD01'),/−11\.1 pp/);
+assert.match(visual(hub,'TS15'),/0\.1817/);
+assert.match(visual(hub,'TS34'),/35,369/);
+console.log('Verified the inline evidence charts, original studies and ranked entries.');
