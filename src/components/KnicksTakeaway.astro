@@ -1,0 +1,16 @@
+---
+import { takeaway } from '../lib/knicks';
+interface Props { id: string; hero?: boolean }
+const { id, hero = false } = Astro.props;
+const { call, why } = takeaway(id);
+---
+<div data-takeaway={id}>
+  {!hero && <h3>Takeaway</h3>}
+  <p class:list={{'k-answer': hero}}><strong>{call}</strong> {why}</p>
+</div>
+
+<style>
+  [data-takeaway] h3 { margin: 1rem 0 .5rem; }
+  [data-takeaway] p { margin: 0 0 1.3rem; }
+  [data-takeaway] strong { display: block; margin-bottom: .4em; line-height: 1.35; font-weight: 600; }
+</style>

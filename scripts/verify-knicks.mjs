@@ -23,7 +23,7 @@ for (const id of ['', ...ids]) {
   if (!id) continue;
   assert.equal(hub.split('data-entry="' + id + '"').length, 2, path);
   const study = studies.find(s => s.id === id);
-  for (const field of ['question', 'action', 'finding', 'challenge', 'next', 'method', 'uncertainty']) {
+  for (const field of ['question', ...(id === '000' ? ['action'] : []), 'finding', 'challenge', 'next', 'method', 'uncertainty']) {
     assert.ok(hub.includes(study[field].replaceAll('&', '&amp;').replaceAll('<', '&lt;')), 'inline ' + id + ' ' + field);
     assert.ok(study[field] && html.includes(study[field].replaceAll('&', '&amp;').replaceAll('<', '&lt;')), id + ' ' + field);
   }
@@ -59,7 +59,7 @@ for (const track of ['PD', 'TS']) {
     .filter(m => m[1] === track).map(m => Number(m[2]));
   assert.deepEqual(ranks, Array.from({length:25}, (_, i) => i + 1));
 }
-for (const phrase of ['Observed evidence', 'Test in practice', 'Equal weights']) {
+for (const phrase of ['Observed evidence', 'Possible practice test', 'Equal weights']) {
   assert.equal(board.split(phrase).length - 1, 50);
 }
 assert.equal(choices.split('scope="row"').length - 1, 17);
@@ -106,13 +106,25 @@ for (const [group,count] of [['players',30],['team',30],['reports',5],['comparis
 }
 
 const decisions = JSON.parse(read('src/data/knicks-decisions.json'));
-assert.equal(Object.keys(decisions).length,60);
-for (const [id,lines] of Object.entries(decisions)) {
-  const study = studies.find(s => s.id === id);
-  const answer = study?.action ?? lines[0];
-  assert.ok(answer && hub.split('data-entry="'+id+'"')[1]?.split('</li>')[0].includes(answer),id);
-  if (!study) continue;
-  for (const [i,line] of lines.entries()) {
+const ranked = JSON.parse(read('src/data/knicks-priorities.json')).map(row => row.id);
+assert.deepEqual(new Set(Object.keys(decisions)),new Set([...ids.slice(1),...ranked]));
+function checkTakeaway(html, id) {
+  const {call, why} = decisions[id];
+  const matches = html.split('data-takeaway="'+id+'"');
+  assert.equal(matches.length,2,id+' needs one takeaway');
+  const block = matches[1].split('</p>')[0];
+  for (const text of [call, why]) {
+    assert.match(text, /[.!]$/u, id+' needs a decision and a reason');
+    assert.doesNotMatch(text, /TODO|TBD|placeholder|[?]/i, id);
+    assert.ok(block?.includes(text.replaceAll('&','&amp;').replaceAll('<','&lt;')),id+' takeaway');
+  }
+  assert.notEqual(call,why,id);
+}
+for (const [id,{views}] of Object.entries(decisions)) {
+  checkTakeaway(hub.split('data-entry="'+id+'"')[1].split('</li>')[0],id);
+  if (ranked.includes(id)) checkTakeaway(board.split('id="'+id+'"')[1],id);
+  if (ids.includes(id)) checkTakeaway(read('dist/knicks/'+id.toLowerCase()+'/index.html'),id);
+  for (const [i,line] of views.entries()) {
     const figure = hub.split('id="'+id+'-view-'+i+'"')[1]?.split('</figure>')[0];
     assert.ok(line && figure?.includes(line),id+' view '+i);
   }

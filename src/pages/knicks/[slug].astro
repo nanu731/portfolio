@@ -5,7 +5,8 @@ import CoachView from "../../components/CoachView.astro";
 import Knicks from '../../layouts/Knicks.astro';
 import Comparison from '../../components/KnicksComparison.astro';
 import studies from '../../data/knicks.json';
-import { sections, methods, href, type Study } from '../../lib/knicks';
+import KnicksTakeaway from '../../components/KnicksTakeaway.astro';
+import { takeaway, sections, methods, href, type Study } from '../../lib/knicks';
 
 export function getStaticPaths() {
   return studies.map(study => ({ params: { slug: study.id.toLowerCase() }, props: { study } }));
@@ -16,7 +17,7 @@ const group = sections.find(section => study.id.startsWith(section.prefix));
 const other = group && group.entries[(group.entries.findIndex(entry => entry.id === study.id) + 1) % group.entries.length];
 const isMethods = study.id === '000';
 ---
-<Knicks title={study.question + ' | Knicks'} description={study.action + ' ' + study.finding}>
+<Knicks title={study.question + ' | Knicks'} description={(isMethods ? study.action : takeaway(study.id).call) + ' ' + study.finding}>
   <article>
     <div class="band--green">
       <div class="spread k-hero">
@@ -28,7 +29,7 @@ const isMethods = study.id === '000';
           <div>
             <p class="k-label">Study {study.id} · Exploratory</p>
             <h1>{study.question}</h1>
-            <p class="k-answer">{study.action}</p>
+            {isMethods ? <p class="k-answer">{study.action}</p> : <KnicksTakeaway id={study.id} hero/>}
           </div>
           <Comparison study={study} />
         </div>
