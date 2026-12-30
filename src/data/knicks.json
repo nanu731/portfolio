@@ -3,7 +3,6 @@
     "id": "PD03",
     "title": "Anunoby at the rim",
     "question": "Should Anunoby change his finish at the rim?",
-    "action": "Review Anunoby’s gather on drives from just outside the rim before changing his finishing technique across all distances.",
     "measure": "Shots blocked within five feet",
     "comparison": [
       [
@@ -25,7 +24,6 @@
     "id": "PD01",
     "title": "Bridges after a three",
     "question": "Does Bridges shoot fewer threes after a miss?",
-    "action": "Bridges took fewer threes after misses, but the decline was smaller than his peers’ and gives little reason to change his shooting cue.",
     "measure": "Change in next-shot three rate after a miss vs. a make · percentage points",
     "comparison": [
       [
@@ -47,7 +45,6 @@
     "id": "PD02",
     "title": "Towns on the offensive glass",
     "question": "Should Towns shoot immediately after an offensive rebound?",
-    "action": "Leave Towns free to finish or reset because no consistent time advantage survives a one-second change in the cutoff.",
     "measure": "Second shots made",
     "comparison": [
       [
@@ -69,7 +66,6 @@
     "id": "PD04",
     "title": "Hart away from the ball",
     "question": "Does Hart help teammates rebound?",
-    "action": "Keep Hart’s rebounding assignment because his teammates’ lower recovery rate cannot separate shared opportunities from lineup effects.",
     "measure": "Rebounds by other Knicks",
     "comparison": [
       [
@@ -91,7 +87,6 @@
     "id": "PD05",
     "title": "Brunson after pressure",
     "question": "How well does Brunson escape a trap?",
-    "action": "Brunson’s assist share looks strong, but these records cannot establish how well he escapes traps.",
     "measure": "Assists as a share of assists and turnovers",
     "comparison": [
       [
@@ -113,7 +108,6 @@
     "id": "PD06",
     "title": "Towns at the line",
     "question": "Should Towns reset after missing a free throw?",
-    "action": "Keep Towns’ free-throw routine because his second shot showed no clear need for a reset after a miss.",
     "measure": "Second free throws made",
     "comparison": [
       [
@@ -135,7 +129,6 @@
     "id": "PD07",
     "title": "Brunson’s floater",
     "question": "Should Brunson take fewer floaters?",
-    "action": "Keep Brunson’s floater available. Its lower make rate cannot tell us whether the defense allowed a better shot.",
     "measure": "Two-pointers made from 5 to 14 feet",
     "comparison": [
       [
@@ -157,7 +150,6 @@
     "id": "PD08",
     "title": "Finding Bridges again",
     "question": "Should the Knicks call a play to get Bridges a touch?",
-    "action": "Leave Bridges’ touches unscripted because a stretch of teammate attempts does not establish that he stopped receiving passes.",
     "measure": "Threes as a share of his next attempts",
     "comparison": [
       [
@@ -179,7 +171,6 @@
     "id": "PD09",
     "title": "Anunoby on the break",
     "question": "Should Anunoby attack after a steal?",
-    "action": "Let Anunoby choose between advancing and passing because his own steals rarely led to his own quick shot and the alternatives were unmeasured.",
     "measure": "Anunoby shooting first within eight seconds",
     "comparison": [
       [
@@ -201,7 +192,6 @@
     "id": "PD10",
     "title": "Who finds Hart again?",
     "question": "Should Hart look for a return pass?",
-    "action": "Keep the return pass optional because four of the six passes back to Hart for a basket came more than 70 seconds after his assist.",
     "measure": "Passer and scorer reversing roles",
     "comparison": [
       [
@@ -223,7 +213,6 @@
     "id": "PD11",
     "title": "Brunson’s turnover practice budget",
     "question": "Should Brunson spend more time on passing or ball control?",
-    "action": "Keep both passing and ball-control drills because the more costly type of error switched between the early and late games.",
     "measure": "Live turnovers",
     "comparison": [
       [
@@ -245,7 +234,6 @@
     "id": "PD12",
     "title": "The double cost of a Towns whistle",
     "question": "Where can Towns cut down on offensive fouls?",
-    "action": "Identify the contact behind Towns’ offensive fouls before changing footwork, since only one call was labeled a charge.",
     "measure": "Offensive fouls paired with turnovers per 36 minutes",
     "comparison": [
       [
@@ -267,7 +255,6 @@
     "id": "PD13",
     "title": "Hart’s 100-shot workout",
     "question": "Where should Hart take his next 100 practice threes?",
-    "action": "Keep Hart’s current workout because the personalized mix tracked later locations better overall but lost that edge when one opponent was omitted.",
     "measure": "Practice mix error against the final ten games · lower is better",
     "comparison": [
       [
@@ -289,7 +276,6 @@
     "id": "PD14",
     "title": "Anunoby’s shooting-foul bill",
     "question": "Which shooting fouls should Anunoby review first?",
-    "action": "Review Anunoby’s two-shot fouls first because they account for most free throws, while the best change to his defense remains unclear.",
     "measure": "Free throws awarded per 36 minutes",
     "comparison": [
       [
@@ -311,7 +297,6 @@
     "id": "PD15",
     "title": "Bridges off the bench, still warm?",
     "question": "Does Bridges need a warm-up before checking back in?",
-    "action": "Skip a special re-entry warm-up because Bridges showed no clear shooting deficit after a longer break.",
     "measure": "First jumpers made after a bench break",
     "comparison": [
       [
@@ -333,7 +318,6 @@
     "id": "TS06",
     "title": "Answering a three",
     "question": "Should the Knicks answer a three with a three?",
-    "action": "Keep choosing the best available shot after conceding a three because the lower three-point share came without a drop in points per attempt.",
     "measure": "Share of next attempts taken from three",
     "comparison": [
       [
@@ -355,7 +339,6 @@
     "id": "TS01",
     "title": "Second-chance spacing",
     "question": "After an offensive rebound, shoot or pass?",
-    "action": "Let the rebounder read the defense. The rebounder and the next teammate to shoot scored similar points per attempt.",
     "measure": "Field-goal points per attempt",
     "comparison": [
       [
@@ -377,7 +360,6 @@
     "id": "TS02",
     "title": "After a substitution",
     "question": "Should the first play after a substitution change?",
-    "action": "Keep the opening call after a substitution because second chances after misses distort the comparison.",
     "measure": "Shots made within the same stretch",
     "comparison": [
       [
@@ -399,7 +381,6 @@
     "id": "TS03",
     "title": "Retreat after a second miss",
     "question": "Should the Knicks retreat sooner after a second miss?",
-    "action": "Keep the current retreat cue because a one-second shift in the definition of a break reverses the result.",
     "measure": "Opponent attempts within seven seconds",
     "comparison": [
       [
@@ -421,7 +402,6 @@
     "id": "TS04",
     "title": "Repeated actions",
     "question": "Are the Knicks repeating the same play too often?",
-    "action": "The same shooter finished about as often as expected for those lineups, so there is no clear case for rotating play calls.",
     "measure": "Repeat shooters in 1,731 pairs",
     "comparison": [
       [
@@ -443,7 +423,6 @@
     "id": "TS05",
     "title": "Covering a high cut",
     "question": "Who covers the break when a cutter misses?",
-    "action": "Review who fills the cutter’s space before reassigning coverage because rebound records cannot identify the responsible defender.",
     "measure": "Opponent rebounds",
     "comparison": [
       [
@@ -465,7 +444,6 @@
     "id": "TS07",
     "title": "Where blocks land",
     "question": "Who gets the ball after a block?",
-    "action": "Keep the current technique. On misses within five feet, the recovery comparison flips when restricted to immediate player rebounds.",
     "measure": "Immediate Knicks recoveries near the rim",
     "comparison": [
       [
@@ -487,7 +465,6 @@
     "id": "TS08",
     "title": "Giving it back",
     "question": "How often do the Knicks give the ball back after a steal?",
-    "action": "Opponents stole the ball back within eight seconds about once per 20 Knicks steals, a risk worth rehearsing without slowing every break.",
     "measure": "Opponent steals within eight seconds",
     "comparison": [
       [
@@ -509,7 +486,6 @@
     "id": "TS09",
     "title": "Buying a second shot",
     "question": "When does a two-for-one buy another shot?",
-    "action": "Consider shooting with 29 to 36 seconds left when a good look is available. Excluding heaves, the Knicks got another shot more often, but 31 quarters cannot establish a fixed trigger.",
     "measure": "Opening shots followed by another Knicks attempt · first three quarters only",
     "comparison": [
       [
@@ -531,7 +507,6 @@
     "id": "TS10",
     "title": "The timeout decision",
     "question": "When should the Knicks call timeout to stop a run?",
-    "action": "Keep timeout timing discretionary because coach-selected stoppages cannot show what the same offense would have done without a break.",
     "measure": "Field-goal points per next attempt",
     "comparison": [
       [
@@ -553,7 +528,6 @@
     "id": "TS11",
     "title": "The free throw that stays live",
     "question": "Do free-throw box-outs need their own drill?",
-    "action": "Keep free-throw box-outs in regular practice because neither comparison identifies an unusual Knicks weakness.",
     "measure": "Opponent recoveries after missed final free throws",
     "comparison": [
       [
@@ -575,7 +549,6 @@
     "id": "TS12",
     "title": "The foul that opens the bonus",
     "question": "When should the bench flag the team foul count?",
-    "action": "Keep the fourth-foul reminder because New York allowed slightly fewer ensuing penalty attempts per stretch than peers.",
     "measure": "Later bonus attempts per window before the final two minutes",
     "comparison": [
       [
@@ -597,7 +570,6 @@
     "id": "TS13",
     "title": "Who takes the threes when Brunson sits?",
     "question": "Who should play when Brunson sits?",
-    "action": "Keep the current wing rotation when Brunson sits because only 12 shots support a comparison matched on Towns and score.",
     "measure": "Three-point share with only one of the two wings on court",
     "comparison": [
       [
@@ -619,7 +591,6 @@
     "id": "TS14",
     "title": "The opponent’s quiet volume shooter",
     "question": "Which shooters belong on the scouting card?",
-    "action": "Either ranking covers a similar share of next-game threes. The attempt-based list fell short of the five-point improvement target.",
     "measure": "Next-game threes covered by three names",
     "comparison": [
       [
@@ -641,7 +612,6 @@
     "id": "TS15",
     "title": "Which outlet should receive the inbound?",
     "question": "Who should receive the inbound when a foul is likely?",
-    "action": "Keep multiple inbound options because updating free-throw projections each game failed to improve prediction accuracy in the final ten games.",
     "measure": "Free-throw prediction error · lower is better",
     "comparison": [
       [

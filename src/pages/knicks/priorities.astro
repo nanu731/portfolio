@@ -1,5 +1,5 @@
 ---
-import { answers } from '../../lib/knicks';
+import KnicksTakeaway from '../../components/KnicksTakeaway.astro';
 import Comparison from '../../components/KnicksComparison.astro';
 import studies from '../../data/knicks.json';
 import cutoffs from '../../data/knicks-cutoffs.json';
@@ -26,9 +26,9 @@ import Knicks from '../../layouts/Knicks.astro';
       <span class="icon" aria-hidden="true"></span>
     </summary>
     <div class="full">
-      <h3>Conclusion</h3><p>{answers[row.id]}</p>
+      <KnicksTakeaway id={row.id}/>
       <Comparison id={row.id} study={studies.find(s => s.id === row.id)}/>
-      <h3>Test in practice</h3><p>{row.trial}</p>
+      <h3>Possible practice test</h3><p>{row.trial}</p>
       <h3>Observed evidence</h3><p>{row.evidence}</p>
       <div class="explain"><small>{row.grades}</small><p>{row.score}</p><p>{row.sensitivity}</p></div>
       <nav><a href={'/knicks/#'+row.id}>Open in library</a>
@@ -77,11 +77,11 @@ function show(auto=false){
 const exact=/^(PD|TS|LPD|LTS|C|G|P)\d+$/i.test(q.value.trim())
 const terms=q.value.toLowerCase().replace(/landry shamet/g,'shamet').replace(/miles mcbride/g,'mcbride').replace(/mitchell robinson/g,'robinson').replace(/jalen brunson/g,'brunson').replace(/og anunoby/g,'anunoby').replace(/karl.anthony towns|\bkat\b/g,'towns').replace(/josh hart/g,'hart').replace(/mikal bridges/g,'bridges').trim().split(/\s+/)
 const totals={PD:0,TS:0}
-for(let r of rows){const alias=['PD19','PD07','PD16'].includes(r.id)?' shot selection opportunity cost':''
-const t=(r.id+' '+r.querySelector('summary').textContent+' '+r.querySelector('.full>p').textContent+alias).toLowerCase();r.hidden=exact?r.id!==q.value.trim().toUpperCase():!terms.every(w=>w==='verified'?false:t.includes(w));if(!r.hidden)totals[r.dataset.track]++}
+for(let r of rows){const alias=['TS47','TS54'].includes(r.id)?' pilot ready':['PD19','PD07','PD16'].includes(r.id)?' shot selection opportunity cost':''
+const t=(r.id+' '+r.querySelector('summary').textContent+' '+r.querySelector('[data-takeaway]').textContent+alias).toLowerCase();r.hidden=exact?r.id!==q.value.trim().toUpperCase():!terms.every(w=>w==='verified'?false:t.includes(w));if(!r.hidden)totals[r.dataset.track]++}
 if(auto&&totals.PD&&terms.length===1&&['hart','anunoby','brunson','shamet','mcbride','bridges','towns'].includes(terms[0]))active='PD';else if(auto&&!totals[active])active=Object.keys(totals).find(k=>totals[k])||active
 tabs.forEach(a=>{let id=a.hash.slice(1);a.querySelector('em').textContent=totals[id];$('#'+id).hidden=id!==active;if(active===id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})
-$('#status').textContent=totals.PD+' player · '+totals.TS+' team';$('#empty').hidden=!!totals[active];$('#empty').textContent=terms.includes('verified')?'No verified changes yet. Search “pilot ready” to see the two practice tests.':'No matches in this track. Check the other track or clear the search.'
+$('#status').textContent=totals.PD+' player · '+totals.TS+' team';$('#empty').hidden=!!totals[active];$('#empty').textContent=terms.includes('verified')?'No verified changes yet. Search TS54 for a possible practice test.':'No matches in this track. Check the other track or clear the search.'
 }
 function restore(){
 let el=document.getElementById(location.hash.slice(1).toUpperCase());let entry=el?.classList.contains('study')

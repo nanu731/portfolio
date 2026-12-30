@@ -10,7 +10,8 @@ import rankings from '../../data/knicks-priorities.json';
 import Robinson from './robinson.astro';
 import Shots from './shot-selection.astro';
 import Replays from './replays.astro';
-import { answers, sections, methods } from '../../lib/knicks';
+import KnicksTakeaway from '../../components/KnicksTakeaway.astro';
+import { sections, methods } from '../../lib/knicks';
 const themes = [
   { key: 'shooting', label: 'Shooting', ids: ['PD03','PD01','PD06','PD07','PD13','TS06','TS09','TS14','PD19','PD36','PD16','PD24','PD28','TS29','TS30','LTS05'] },
   { key: 'glass', label: 'Rebounding', ids: ['PD02','PD04','TS01','TS03','TS07','TS11','PD105','TS47','TS24','TS59','TS34'] },
@@ -115,12 +116,12 @@ const collections = [
                     </svg>
                   </summary>
                   <div class="preview">
-                    <h3>Conclusion</h3><p>{answers[id]}</p>
+                    <KnicksTakeaway id={id}/>
                     <Comparison id={id} study={study}/>
                     {rank && <p class="limit">{rank.limit}</p>}
                     <CourtRead id={id}/>
                     {rank && <>
-                      <h3>Test in practice</h3><p>{rank.trial}</p>
+                      <h3>Possible practice test</h3><p>{rank.trial}</p>
                       {rank.links.map(key => <a href={'#'+key}>{reports.find(r => r.id===key)?.title}</a>)}
                       <details class="more"><summary>Evidence and ranking</summary>
                         <p>{rank.evidence}</p>

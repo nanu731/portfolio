@@ -41,7 +41,7 @@ function filterRows() {
     if (/^comparison \d+$/.test(query) || query === '000') return normalize(row.id) === query;
     if (row.chart && /^\d+$/.test(query)) return row.rank === Number(query);
     if (/^(pd|ts|lpd|lts|p|g|c)\d+$/.test(query)) return normalize(row.chart || row.id).startsWith(query);
-    if (query === 'pilot ready') return !!row.node.querySelector('.k-code')?.textContent?.includes('Pilot ready');
+    if (query === 'pilot ready') return ['TS47', 'TS54'].includes(row.id);
     return query.split(' ').every(word => word !== 'verified' && row.text.includes(word));
   });
   if (state.order !== 'rank') {
@@ -83,7 +83,7 @@ function render() {
     return link;
   }));
   if (!matches.length) results.textContent = normalize(state.query)==='verified'
-    ? 'No verified changes. Try “pilot ready”.' : 'No matches here. Try another collection or clear your search.';
+    ? 'No verified changes. Try TS54 for a possible practice test.' : 'No matches here. Try another collection or clear your search.';
   jump.replaceChildren(...Array.from({length:count},(_,i)=>new Option((i+1)+' of '+count,String(i))));
   jump.value = String(state.page);
   jump.closest('nav')!.hidden = count<2;
@@ -206,7 +206,10 @@ function route() {
   heading(row);
   if (row.chart) {
     const figure=el(row.node.querySelector('a')!.hash.slice(1));
+    // Old chart bookmarks target a figure below the takeaway. Open the ranked view at its heading.
+    if (id === figure.id) history.replaceState(history.state, '', '#'+row.id);
     const coach=figure.closest('.coach')!;
+    place(source.querySelector('[data-takeaway="'+row.chart+'"]')!);
     place(coach);
     const court = source.querySelector('[data-court="'+row.chart+'"]');
     if (court) place(court);
