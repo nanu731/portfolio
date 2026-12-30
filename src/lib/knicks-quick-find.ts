@@ -207,7 +207,14 @@ function route() {
   if (row.chart) {
     const figure=el(row.node.querySelector('a')!.hash.slice(1));
     // Old chart bookmarks target a figure below the takeaway. Open the ranked view at its heading.
-    if (id === figure.id) history.replaceState(history.state, '', '#'+row.id);
+    if (id === figure.id) {
+      const hash = '#'+row.id;
+      history.replaceState(history.state, '', hash);
+      // Same-tab navigation can still scroll to the original fragment after popstate.
+      requestAnimationFrame(() => {
+        if (location.hash === hash) window.scrollTo({top:0, behavior:'instant'});
+      });
+    }
     const coach=figure.closest('.coach')!;
     place(source.querySelector('[data-takeaway="'+row.chart+'"]')!);
     place(coach);
