@@ -1,0 +1,114 @@
+#main-content[data-study-view] {
+  --sports-rule: 1px solid var(--sand, #d0be9e);
+  --sports-mono: var(--font-numeric, Plex, monospace);
+}
+#main-content[data-study-view] .sports-action,
+#main-content[data-study-view] #goal-line .sports-action {
+  font: 500 .92rem/1.3 var(--sports-mono);
+  min-height: 44px;
+  padding: .5rem .85rem;
+  border: 1px solid var(--green);
+  background: var(--cream);
+  color: var(--green);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#main-content[data-study-view] .sports-action:is(:hover,[aria-pressed=true]),
+#main-content[data-study-view] #goal-line .sports-action:is(:hover,[aria-pressed=true]) {
+  color: var(--cream);
+  background: var(--green);
+}
+#main-content[data-study-view] .sports-action[aria-pressed=true] {text-decoration: underline; text-underline-offset: .2em}
+#main-content[data-study-view] :is(.sports-action, .sports-history summary, #compare-attribute, .sports-risk a):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+#main-content[data-study-view=tour] .lead nav {margin-block-start: .75rem; gap: 0 1rem; border-block: var(--sports-rule)}
+#main-content[data-study-view=tour] .lead nav a:first-child {font-weight: 700}
+#main-content[data-study-view=tour] .bonzi .spread.opening {padding-block: 1.5rem}
+#main-content[data-study-view=tour] .sports-count {display: none}
+#main-content[data-study-view=tour] .with-counts .sports-count {display:block; font: 500 .87rem/1.6 var(--sports-mono); overflow-wrap:anywhere}
+#main-content[data-study-view=tour] .sports-action {margin-block: .25rem .75rem}
+#main-content[data-study-view=plans] .sports-history summary {
+  cursor: pointer;
+  padding-block: .65rem;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+#main-content[data-study-view=plans] .sports-history p {max-width: 68ch; margin: 0 0 .75rem}
+#main-content[data-study-view=plans] #goal-line {margin-top: .7rem}
+#main-content[data-study-view=plans] #goal-line .call-head {margin-bottom: .45rem}
+#main-content[data-study-view=plans] #goal-line .sports-risk:not([hidden]) {
+  display: flex; flex-wrap: wrap; align-items:center; gap: .25rem .5rem;
+  font: 500 .9rem/1.4 var(--sports-mono);
+  padding-block: .5rem;
+}
+#main-content[data-study-view=plans] .sports-risk a {margin-left:auto; padding-block:.65rem; color:var(--accent); text-underline-offset:.22em}
+#main-content[data-study-view=plans] #goal-line .sports-caution {font-size: 1rem; text-wrap:pretty}
+#main-content[data-study-view=plans] #goal-line .sports-verdict {font-weight:600; padding-bottom:.5rem}
+#main-content[data-study-view=plans] #play-assumptions {scroll-margin-top: 1.25rem}
+#main-content[data-study-view=qbs] #nfl-profile-panel .sports-compare {
+  display: grid; grid-template-columns:auto minmax(0,1fr) minmax(0,2fr);
+  align-items: center; gap: .35rem .75rem; padding-block: .65rem;
+  margin-block: .6rem 1rem; border-block: 1px solid var(--green);
+}
+#main-content[data-study-view=qbs] #compare-attribute {
+  font: 500 1rem/1.4 var(--font-body); min-height: 44px; width: 100%; min-width: 0;
+  color:var(--green); background:var(--cream); border: 1px solid var(--green); padding-inline:.5rem;
+}
+#main-content[data-study-view=qbs] .sports-pair {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.25rem 1rem; overflow-wrap:anywhere}
+#main-content[data-study-view=qbs] .sports-pair span {display:block; font-size:.94rem}
+#main-content[data-study-view=qbs] .sports-pair strong {font: 600 1.05rem/1.4 var(--sports-mono)}
+#main-content[data-study-view=qbs] .sports-pair small {grid-column:1/-1; font-size:.9rem}
+#main-content[data-study-view=stages] .sports-stages:not(:empty) {margin:.5rem 0; max-width:44rem}
+#main-content[data-study-view=stages] .sports-stages table {width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums}
+#main-content[data-study-view=stages] .sports-stages caption {text-align:left; text-transform:none; letter-spacing:normal; font: 600 1.2rem/1.2 var(--font-display); padding-block: .3rem}
+#main-content[data-study-view=stages] .sports-stages :is(th,td) {padding:.36rem 0; border-bottom: var(--sports-rule); font: 400 1rem/1.25 var(--font-body); text-transform:none; letter-spacing:normal; text-align:left}
+#main-content[data-study-view=stages] .sports-stages td {text-align:right}
+#main-content[data-study-view=stages] .sports-stages small {display:block; margin-top:.5rem; font-size:.96rem; line-height:1.35}
+#main-content[data-study-view=rally] .ta-section > label.ta-count-rule {
+  display:flex; align-items:center; gap:.5rem; cursor:pointer; min-height:44px;
+  margin:.5rem 0; font-size:1rem; font-weight:600; accent-color:var(--green);
+}
+#main-content[data-study-view=rally] .ta-count-rule input {width:1.25rem; height:1.25rem}
+#main-content[data-study-view=rally] .rally-court-action {background:var(--green); color:var(--cream); font-weight:600}
+#main-content[data-study-view=rally] .rally-court:hover .rally-court-action {background:var(--accent)}
+#main-content[data-study-view=rally] .rally-nav {margin-block:.3rem}
+#main-content[data-study-view=rally] .rally-switch {min-height:44px}
+@media (min-width: 52rem) {
+  #main-content[data-study-view=rally] .selection {margin-block: .6rem}
+  #main-content[data-study-view=rally] .intro {padding-bottom:.25rem}
+  #main-content[data-study-view=rally].rally-study .rally-play {padding-block:.5rem}
+}
+@media (max-width: 48rem) {
+  #main-content[data-study-view=qbs] #nfl-profile-panel .sports-compare {grid-template-columns:auto minmax(0,1fr)}
+  #main-content[data-study-view=qbs] .sports-pair {grid-column:1/-1}
+  #main-content[data-study-view=plans] .sports-risk a {margin-left:0}
+  #main-content[data-study-view=plans] #goal-line .sports-risk {font-size:.82rem}
+  #main-content[data-study-view=stages] .sports-stages td {max-width:10.5rem}
+}
+#main-content[data-study-view=stages] .sports-stages table {display:table; margin:0; width:100%; max-width:none}
+#main-content[data-study-view=stages] .sports-stages :is(th,td) {padding:.4rem .25rem}
+#main-content[data-study-view=stages] .sports-stages thead th {font-weight:600}
+#main-content[data-study-view=stages] .sports-stages thead th:not(:first-child) {text-align:right}
+#main-content[data-study-view=stages] .sports-stages td:last-child {white-space:nowrap}
+@media (min-width:64rem) {
+  #main-content[data-study-view=qbs] #nfl-profile-panel .sports-compare {grid-template-columns:auto minmax(0,1fr)}
+  #main-content[data-study-view=qbs] .sports-pair {grid-column:1/-1}
+}
+#main-content[data-study-view=stages] .sports-stages :is(th,td){white-space:normal;overflow-wrap:anywhere;min-width:0}
+#main-content[data-study-view=stages] .sports-stages td{padding-inline-start:.35em}
+#main-content[data-study-view=stages] .sports-stages{container:stageSummary / inline-size}
+@container stageSummary (width < 18rem){
+ #main-content[data-study-view=stages] .sports-stages{
+  & :is(table,thead,tbody,caption){display:block;width:100%}
+  & tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .25em}
+  & thead th:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  & tbody th{grid-column:1/-1;font-weight:600;border-bottom:0;padding-bottom:0}
+  & thead th:last-child{text-align:end}
+  & td{padding-inline-start:0;white-space:normal;overflow-wrap:normal}
+  & td:first-of-type{text-align:left}
+  & td[colspan]{grid-column:1/-1}
+ }
+}

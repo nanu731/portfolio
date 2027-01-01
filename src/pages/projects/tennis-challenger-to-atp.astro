@@ -7,4 +7,8 @@ const article = await getEntry('projects', 'tennis-challenger-to-atp');
 if (!article || !isPublished(article)) throw new Error('The published Bonzi article is missing.');
 const { Content } = await render(article);
 ---
-<Project {...article.data}><Content /></Project>
+<Project {...article.data}>
+  <link rel="stylesheet" href="/field-court-evidence.css" />
+  <script is:inline defer src="/field-court-evidence.js"></script>
+  <Content />
+</Project>

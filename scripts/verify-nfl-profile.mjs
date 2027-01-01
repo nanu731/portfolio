@@ -104,7 +104,9 @@ links.forEach((link,i)=>{
 });
 assert.ok(/<svg\b[^>]*data-radar[^>]*role="group"/.test(html),'Interactive chart exposes child links rather than flattening them into one image');
 const guide=html.match(/<section\b[^>]*class="nfl-attribute-guide"[^>]*>([\s\S]*?)<\/section>/)?.[1];assert.ok(guide,'Always-open static guide is present');
-assert.equal((guide.match(/<h3\b/g)??[]).length,7);
+// The visually hidden group heading labels the section separately from the seven linked traits.
+assert.deepEqual([...guide.matchAll(/<h3\b[^>]*id="([^"]+)"/g)].map(m => m[1]),
+ ['nfl-attribute-guide-heading', ...keys.map(key => 'nfl-attribute-' + key)]);
 for(const key of keys){
  assert.ok(new RegExp('<h3\\b[^>]*id="nfl-attribute-'+key+'"[^>]*tabindex="-1"','i').test(guide));
  assert.ok(guide.includes('href="#nfl-radar-link-'+key+'"'));

@@ -6,6 +6,8 @@ import Footer from '../components/Footer.astro';
 import type { PreparedProject } from '../lib/prepared-projects';
 interface Props { page: PreparedProject }
 const { page } = Astro.props;
+const basketball = page.slug.startsWith('nba-');
+
 // Retain the export's skip links, main content and trailing engine scripts.
 const parts = page.body.match(/^([\s\S]*?)<header\b[^>]*>[\s\S]*?<\/header>([\s\S]*?)<footer\b[^>]*>[\s\S]*?<\/footer>([\s\S]*)$/);
 if (!parts) throw new Error(`Unrecognized project shell: ${page.slug}`);
@@ -28,8 +30,15 @@ for (const hash of page.styleHashes) Astro.csp?.insertStyleHash(hash);
 <link rel="stylesheet" href="/portfolio-shell.css" />
     {['shots', 'comparison'].includes(page.kind) && <link rel="stylesheet" href="/shot-court-viewport.css" />}
     {page.slug !== 'nba-trade-lab' && <link rel="stylesheet" href="/study-focus.css" />}
+    {basketball ? <>
+      <link rel="stylesheet" href="/basketball-evidence.css" />
+      <script is:inline defer src="/basketball-evidence.js"></script>
+    </> : <>
+      <link rel="stylesheet" href="/field-court-evidence.css" />
+      <script is:inline defer src="/field-court-evidence.js"></script>
+    </>}
   </head>
-  <body class={page.bodyClass} data-project={page.kind}>
+  <body class={page.bodyClass} data-project={page.kind} data-basket={basketball || undefined}>
     <Fragment set:html={beforeHeader} />
     <Header compact />
     <Fragment set:html={rendered.replace('<main>', '<main id="main-content" tabindex="-1">')} />

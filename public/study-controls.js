@@ -188,21 +188,32 @@ document.addEventListener("DOMContentLoaded", () => {
       $(".controls:has(.pick-field)").after(tray);
       const button = tray.firstElementChild,
         label = tray.lastElementChild;
+      const table = document.createElement("table");
+      table.className = "b-picks";
+      table.innerHTML = '<caption>Four-season WAR · wins above replacement</caption><thead><tr><th>Pick</th><th>Modeled</th><th>Observed mean</th><th>Observed median</th></tr></thead><tbody></tbody>';
+      tray.before(table);
       let pinned = "";
       const update = () => {
         button.textContent = pinned ? "Unpin" : "Pin pick " + pick.value;
-        if (!pinned) {
-          label.textContent = "Compare modeled four-season WAR";
-          return;
+        button.setAttribute("aria-pressed", String(Boolean(pinned)));
+        const body = table.tBodies[0];
+        body.replaceChildren();
+        const results = [];
+        for (const id of new Set([pick.value, pinned].filter(Boolean))) {
+          const target = $(`[data-reference-pick="${id}"] .target`);
+          const model = target?.querySelector("dd")?.textContent.trim() || "Unavailable";
+          const observed = target?.querySelector("p")?.textContent.match(/mean ([\d.−-]+), median ([\d.−-]+)/);
+          const row = body.insertRow();
+          const head = document.createElement("th");
+          head.scope = "row";
+          head.textContent = "#" + id + (id === pinned ? " · pinned" : "");
+          row.append(head);
+          for (const value of [model, observed?.[1], observed?.[2]]) {
+            row.insertCell().textContent = value || "Unavailable";
+          }
+          results.push("#" + id + " " + model);
         }
-        const value = (id) =>
-          document
-            .querySelector('[data-reference-pick="' + id + '"] .target dd')
-            ?.textContent.trim() || "Unavailable";
-        const result = [...new Set([pinned, pick.value])]
-          .map((id) => "#" + id + "  " + value(id))
-          .join("   /   ");
-        label.textContent = "Modeled four-season WAR · " + result;
+        label.textContent = pinned ? "Modeled WAR · " + results.join(" / ") : "Compare two picks";
       };
       button.onclick = () => {
         pinned = pinned ? "" : pick.value;

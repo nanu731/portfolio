@@ -81,7 +81,11 @@ case 'nba-statistical-twins':{
   if(quiz&&map){
     const actions=document.createElement('div')
     actions.className='twin-actions'
-    $('.twins-results').before(actions)
+    const results=$('.twins-results')
+    results.append($('#profile'))
+    results.after(actions)
+    $('#stats').open=matchMedia('(min-width:60rem)').matches
+    $('#comparison').setAttribute('aria-live','polite')
     actions.append(quiz,map)
     quiz.textContent='Guess the statistical twin'
     const label=$('summary',map)
@@ -96,6 +100,10 @@ case 'nba-economics':{
   const filters=$('.mb-filters')
   $('summary',filters).textContent='Salary & time span'
   $('summary',filters).after($('.mb-salary-controls'))
+  const pane=document.createElement('div')
+  pane.className='b-pay'
+  pane.append($('#mb-player-comparison'),$('.mb-examples'))
+  $('.mb-chart-layout').prepend(pane)
   const rankings=$('.mb-ranked-link')
   if(rankings)rankings.textContent='Rankings ↓'
   break
@@ -136,7 +144,11 @@ case 'tennis-shots-and-errors':{
     if(play)timing.before(play.parentElement===timing?play:play.parentElement)
     const records=$('[data-records]',root)
     const rule=$('[data-count-options]',timing)
-    if(rule)remember(rule,'count')
+    if(rule){
+      remember(rule,'count')
+      const label=$('label.ta-count-rule',rule)
+      if(label) $('.ta-timing',timing)?.before(label)
+    }
     const log=records?.querySelector('[data-point-log]')
     if(log){
       timing.after(records)
