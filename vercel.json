@@ -1,6 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
+    { "source": "/knicks/pd05", "destination": "/knicks/", "permanent": false },
+    { "source": "/knicks/pd05/", "destination": "/knicks/", "permanent": false },
+    { "source": "/knicks/pd08", "destination": "/knicks/", "permanent": false },
+    { "source": "/knicks/pd08/", "destination": "/knicks/", "permanent": false },
+    { "source": "/knicks/pd10", "destination": "/knicks/", "permanent": false },
+    { "source": "/knicks/pd10/", "destination": "/knicks/", "permanent": false },
+    { "source": "/knicks/ts04", "destination": "/knicks/", "permanent": false },
+    { "source": "/knicks/ts04/", "destination": "/knicks/", "permanent": false },
     {
       "source": "/projects/moneyball-basketball-edition",
       "destination": "/projects/nba-economics/",

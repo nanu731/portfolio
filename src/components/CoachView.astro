@@ -62,9 +62,9 @@ function fragile(rows: typeof views[number][3]) {
           ))}
           <p>{read}</p>
           {unit.endsWith('(%)') && fragile(rows) && <p class="caution">Changing one outcome in one group could erase this lead.</p>}
-          <p class="caution" data-game-check={omissions[(id+'-'+i) as keyof typeof omissions]}><strong>Leaving one game out</strong> · {gameCheck(i)}</p>
-          <p class="decision"><strong>What this comparison shows</strong> {verdicts[i]}</p>
-          <a href={(inline ? '' : '/knicks/')+'#comparison-'+ranks[i].rank}>Comparison #{ranks[i].rank} of 66 · See ranking</a>
+          <p class="caution" data-game-check={omissions[(id+'-'+i) as keyof typeof omissions]}><strong>Does one game change it?</strong> · {gameCheck(i)}</p>
+          <p class="decision"><strong>How to read it</strong> {verdicts[i]}</p>
+          <a href={(inline ? '' : '/knicks/')+'#comparison-'+ranks[i].bookmark}>Comparison #{ranks[i].rank} of {comparisons.length} · See ranking</a>
         </figure>
       ))}
     </div>

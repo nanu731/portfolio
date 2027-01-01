@@ -1,4 +1,5 @@
 ---
+import Coverage from '../../components/KnicksCoverage.astro';
 import CourtRead from '../../components/CourtRead.astro';
 import Report from '../../layouts/KnicksReport.astro';
 const inline = Astro.url.pathname === '/knicks/' || Astro.url.pathname === '/knicks';
@@ -10,7 +11,9 @@ const inline = Astro.url.pathname === '/knicks/' || Astro.url.pathname === '/kni
 <p>Against Philadelphia at 7:15 in the third quarter, Jalen Brunson’s floater rated 1.18 points. Later shots by Brunson averaged 1.06 and teammate releases 1.04. Of 189 comparable trips, 37 ended without a field goal. A defender between Brunson and the corner complicates the pass. These are examples of outcomes elsewhere. The actual alternative is unobserved.</p>
 <a href={inline ? '#replays' : '/knicks/replays/'}>Inspect all 11 decisions</a>
 <h2>How often can we compare?</h2>
-<p>Attempts (A) and exact tracking links (Link) establish coverage. Wait counts comparable continuations. Five restricts those comparisons to the same five Knicks. Self and Mate count qualifying later releases by route, once per original attempt. Columns overlap.</p>
+<Coverage/>
+<details><summary>See all 17 players</summary>
+<p>Read across from attempts (A) to tracking matches (Link), plays where we can compare waiting (Wait) and those with the same lineup (Five). Self and Mate count shots with a later example by the same player or a teammate. These columns can overlap.</p>
 <table><thead><tr><th>Player</th><th>A</th><th>Link</th><th>Wait</th><th>Five</th><th>Self</th><th>Mate</th></tr></thead><tbody><tr><th scope="row">Jalen Brunson</th><td>590</td><td>511</td><td>89</td><td>19</td><td>30</td><td>6</td></tr>
 <tr><th scope="row">Karl-Anthony Towns</th><td>372</td><td>328</td><td>65</td><td>15</td><td>29</td><td>3</td></tr>
 <tr><th scope="row">Mikal Bridges</th><td>307</td><td>271</td><td>69</td><td>16</td><td>8</td><td>3</td></tr>
@@ -29,7 +32,7 @@ const inline = Astro.url.pathname === '/knicks/' || Astro.url.pathname === '/kni
 <tr><th scope="row">Tyler Nickel</th><td>5</td><td>5</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
 <tr><th scope="row">Jaden Akins</th><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
 </tbody></table>
-<p>Only 407 decisions support waiting comparisons and 86 survive the lineup restriction. Missing cases remain ungraded. A low count says little about the quality of a player’s choices.</p>
+<p>Only 407 decisions support waiting comparisons and 86 survive the lineup restriction. Missing cases remain ungraded. A low count says little about the quality of a player’s choices.</p></details>
 <section id="limits"><h2>What the estimates can support</h2><p>2,229 of 2,551 attempts match exactly. Truncating fractional seconds for a diagnostic check recovers 191 additional matches, still below the 95% threshold. The feed misses blocked shots disproportionately. The exact-sample release model improves prediction across 144 other games. In New York’s final ten, the estimated Brier improvement of 0.0078 has a 99.9% interval from −0.0036 to +0.0191.</p>
 <p>The waiting comparison includes turnovers, free throws and rebounds. It requires matching clocks and lineups for the original shot and at least 12 similar possessions across four other games. Same-shooter examples can involve different teammates. Only teammate examples require the same five. No route is a confirmed improvement.</p>
 <p>The first 19 Knicks games precede the ten-game test. A positive Brier improvement means more accurate make probabilities. The interval includes a loss of accuracy. We still need to know whether a passing lane was open at release and how the full possession would have played out.</p></section>

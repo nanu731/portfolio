@@ -1,44 +1,95 @@
 ---
 import { evidence } from '../lib/knicks-evidence';
+import { readings } from '../data/knicks-readings';
 import type { Study } from '../lib/knicks';
 type Props = { id: string; study?: Study } | { study: Study; id?: never };
 const { study } = Astro.props;
 const id = Astro.props.id ?? study!.id;
-const { measure, rows, low, high, unit, gap } = evidence(id, study);
+const { rows, high, unit } = evidence(id, study);
+if (!readings[id]) throw Error('Every study needs a plain-language chart for '+id);
+const [question, first, second, meaning, dots] = readings[id];
+const forecast = ['TS68','TS72','TS14','LTS05'].includes(id);
+const kind = dots ? 'dots' : forecast ? 'scouting' : id === 'PD11' ? 'turnovers'
+  : unit === '%' ? 'strips' : id === 'PD01' ? 'decline' : 'scale';
+const legend = dots ? {
+  'shot': 'Each circle is one shot. Filled circles went in.',
+  'chance': 'Each circle is one chance. A filled circle means the Knicks got another shot.',
+  'record': 'Each circle is one player. Filled circles matched on every check.'
+}[dots] : {
+  strips: 'A full block means 10%. A half block means 5%.',
+  scouting: 'The shaded part shows the share taken by the players on each list.',
+  turnovers: 'Each mark is one turnover. Marks are grouped in fives.',
+  decline: 'Longer lines mean a larger drop. The scale runs from 0 to 15 percentage points.',
+  scale: 'Both scales run from 0 to '+high+'.',
+}[kind];
+const gridHeight = dots && 10 * Math.ceil(Math.max(...rows.map(r => r.total!))/10);
 ---
-<figure class="k-evidence" data-evidence={id}>
-  <figcaption>{measure}</figcaption>
+<figure class="k-evidence" data-evidence={id} data-design={kind}>
+  <figcaption>{question}</figcaption>
   <dl>
-    {rows.map(row => (
+    {rows.map(({count, text, value, hits, total}, i) => (
       <div>
-        <dt>{row.label}</dt>
+        <dt>{[first,second][i]}</dt>
         <dd>
-          {row.count && <span>{row.count} · </span>}<strong>{row.text}</strong>
-          <svg width="100%" height="9" aria-hidden="true" focusable="false">
-            <rect width="100%" height="9" fill="currentColor" opacity=".14"/>
-            {low < 0 && <rect x="50%" width="1" height="9" fill="currentColor"/>}
-            <rect x={row.left+'%'} width={row.width+'%'} height="9" fill="currentColor"/>
-          </svg>
+          <strong>{forecast ? hits : text}</strong>
+          {count && <span>{forecast ? 'of '+total+' · '+text : count}</span>}
+          {dots ? (
+            <svg viewBox={'0 0 100 '+gridHeight} aria-hidden="true">
+              {Array.from({length:total!},(_,n) =>
+                <circle cx={5+(n%10)*10} cy={5+Math.floor(n/10)*10} r="3.65" stroke="currentColor"
+                  stroke-width=".75" fill={n<hits! ? 'currentColor' : 'none'}/>)}
+            </svg>
+          ) : kind === 'turnovers' ? (
+            <svg viewBox="0 0 108 26" aria-hidden="true">
+              {Array.from({length:value},(_,n) =>
+                <rect x={(n%10)*10+Math.floor((n%10)/5)*8} y={Math.floor(n/10)*9} width="8" height="7" rx="1" fill="currentColor"/>)}
+            </svg>
+          ) : kind === 'strips' ? (
+            <svg viewBox="0 0 118 14" preserveAspectRatio="none" aria-hidden="true">
+              {Array.from({length:10},(_,n) => (
+                <g>
+                  <rect x={n*12} width="10" height="14" fill="currentColor" opacity=".15"/>
+                  <rect x={n*12} width={Math.min(10,Math.max(0,value-n*10))} height="14" fill="currentColor"/>
+                </g>
+              ))}
+            </svg>
+          ) : (
+            <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+              <rect width="100" height="10" fill="currentColor" opacity=".15"/>
+              <rect width={100*Math.abs(value)/high} height="10" fill="currentColor"/>
+            </svg>
+          )}
         </dd>
       </div>
     ))}
   </dl>
-  <div class="scale" aria-hidden="true">
-    <span>{low}{unit}</span>{low < 0 && <span>0</span>}<span>{high}{unit}</span>
-  </div>
-  {gap && <div class="gap">Gap · {gap} percentage points</div>}
+  <div class="key">{legend}</div>
+  <div class="reading-note">{meaning}</div>
 </figure>
 <style is:global>
-  .knicks .k-evidence { width:100%; min-width:0; margin:1.4rem 0; font-size:1rem; line-height:1.4; color:inherit; }
-  .knicks .k-evidence figcaption { margin:0 0 .9rem; color:inherit; font:550 1.15rem/1.3 var(--font-display); text-wrap:pretty; }
-  .k-evidence dl > div { display:flex; position:relative; flex-wrap:wrap; align-items:baseline; gap:.15rem .65rem; justify-content:space-between; padding-bottom:1rem; }
-  .k-evidence dl > div + div { margin-top:.75rem; }
-  .k-evidence dd, .k-evidence .scale, .k-evidence .gap { font:500 .92rem/1.45 var(--font-numeric); font-variant-numeric:tabular-nums; letter-spacing:normal; }
-  .k-evidence dd { margin-inline-start:auto; }
-  .k-evidence dd strong { font-weight:650; }
-  .k-evidence svg { position:absolute; inset:auto 0 0; display:block; }
-  .k-evidence .scale { display:flex; justify-content:space-between; margin-top:.25rem; font-size:.8rem; }
-  .k-evidence .gap { color:var(--accent); margin-top:.5rem; font-size:.875rem; }
-  .band--green .k-evidence .gap { color:inherit; }
-  @media (forced-colors: active) { .k-evidence svg { color:CanvasText; } }
+  .knicks .k-evidence {
+    container-type:inline-size; width:100%; min-width:0; margin:1.6rem 0;
+    color:inherit; font:400 1.05rem/1.45 var(--font-body);
+    border-block:1px solid; padding-block:1.15rem;
+  }
+  .knicks .k-evidence figcaption {
+    color:inherit; margin-bottom:1.1rem; font:560 1.32rem/1.2 var(--font-display); text-wrap:balance;
+  }
+  .k-evidence dl {display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(.85rem,5cqi,2.8rem)}
+  .k-evidence dl > div {display:grid;grid-row:span 2;grid-template-rows:subgrid;min-width:0}
+  .k-evidence dt {font-size:1.04rem;line-height:1.22;text-wrap:pretty}
+  .k-evidence dd {display:flex;flex-direction:column;align-items:flex-start}
+  .k-evidence dd strong {font:550 clamp(1.47rem,7.4cqi,2.5rem)/1.25 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.025em;margin:.25rem 0}
+  .k-evidence dd span {font:500 .88rem/1.4 var(--font-numeric);margin-bottom:.6rem}
+  .k-evidence svg {display:block;width:100%;height:.8rem;margin-top:auto}
+  .k-evidence[data-design=strips] svg {height:clamp(1.15rem,6cqi,1.85rem)}
+  .k-evidence:is([data-design=dots],[data-design=turnovers]) svg {height:auto;max-width:13rem}
+  .k-evidence .key {font-size:.95rem;line-height:1.35;margin-top:.75rem}
+  .k-evidence .reading-note {margin-top:.85rem;border-inline-start:3px solid var(--accent);padding-inline-start:.8rem;max-width:58ch}
+  .band--green .k-evidence .reading-note {border-color:currentColor}
+  @container (max-width:17rem) {
+    .k-evidence dl {grid-template-columns:1fr;row-gap:.65rem}
+    .k-evidence dl > div {display:block}
+  }
+  @media (forced-colors:active) { .k-evidence svg {color:CanvasText} }
 </style>

@@ -1,5 +1,7 @@
 import { charts } from '../data/coach';
 import studies from '../data/knicks.json';
+import { isActive } from './knicks';
+import omissions from '../data/knicks-omissions.json';
 
 // Editorial judgments per named view: decision relevance, potential impact, support.
 // 1 = limited, 2 = moderate, 3 = high. Support concerns the descriptive contrast.
@@ -44,4 +46,10 @@ export const comparisons = studies.filter(s => s.id !== '000').flatMap(({id, tit
   })
 ).sort((a,b) => b.score - a.score || b.support - a.support || b.relevance - a.relevance ||
   a.id.localeCompare(b.id) || a.index - b.index)
+// The original public fragment stays attached to its study even when positions change.
+.map((view,i) => ({ ...view, bookmark:i+1 }))
+.filter(isActive)
 .map((view,i) => ({ ...view, rank:i+1 }));
+
+export const changed = comparisons.filter(({id,index}) =>
+  omissions[(id+'-'+index) as keyof typeof omissions] > 0).length;
