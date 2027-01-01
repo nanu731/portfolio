@@ -174,8 +174,8 @@
     "views": []
   },
   "PD58": {
-    "call": "Keep both the dribble push and the early outlet available to Hart.",
-    "why": "Shots came sooner after his rebounds, but this comparison excludes trips ending without a shot and cannot value the two options.",
+    "call": "Let Hart choose the pace after a defensive rebound.",
+    "why": "Hart rarely took the first shot within eight seconds, whoever rebounded. The small difference cannot show whether speeding up would create more points.",
     "views": []
   },
   "PD94": {
@@ -216,7 +216,7 @@
   },
   "TS03": {
     "call": "Keep the usual retreat after a second miss.",
-    "why": "Changing the fast-break window by a second reverses the comparison. The data cannot justify sending another player back early.",
+    "why": "The comparison changes direction when we look at six seconds instead of eight. That makes a fixed retreat rule hard to justify.",
     "views": [
       "Nine quick replies after second misses warrant a look at floor balance before committing another player to retreat.",
       "Only three replies beat this cutoff, too few to conclude the defense recovered faster.",
@@ -362,12 +362,12 @@
   },
   "TS59": {
     "call": "Do not send a second defender to every putback.",
-    "why": "Dunks were more common after offensive rebounds. The comparison leaves out fouls and open threes that extra help might concede.",
+    "why": "Dunk attempts were more common after offensive rebounds. The comparison leaves out fouls and open threes that extra help might concede.",
     "views": []
   },
   "TS68": {
     "call": "Keep the current scout-team assignment. Use recent drives as a secondary check.",
-    "why": "The two drive leaders covered 16 more attempts out of 429. That small gain does not establish better containment.",
+    "why": "The list based on recent drives was slightly better at predicting who would shoot. We still don’t know if that would help defenders stop them.",
     "views": []
   },
   "TS72": {

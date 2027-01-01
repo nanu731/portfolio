@@ -66,6 +66,7 @@ for (const track of ['PD', 'TS']) {
 for (const phrase of ['Observed evidence', 'Possible practice test', 'Equal weights']) {
   assert.equal(board.split(phrase).length - 1, 46);
 }
+for (const marker of ['rebounds','shots']) assert.ok(hub.includes('data-coverage="'+marker+'"'));
 assert.equal(choices.split('scope="row"').length - 1, 17);
 assert.equal(replays.split('www.courtsketch.com/tracking').length - 1, 11);
 assert.equal(replays.split('www.nba.com/watch/video/2026-finals-game-').length - 1, 5);
@@ -160,6 +161,8 @@ const visual = (html,id) => {
   assert.equal(chart.split('<dt').length-1,2,id);
   assert.equal(chart.split('<dd').length-1,2,id);
   assert.equal(chart.split('<svg').length-1,2,id);
+  assert.match(chart, /data-design="(dots|scouting|turnovers|strips|decline|scale)"/,id);
+  assert.match(chart, /class="reading-note"[^>]*>[^<]{30,}</,id);
   assert.doesNotMatch(chart,/NaN|Infinity|undefined/);
   return chart;
 };
@@ -168,6 +171,10 @@ for (const id of Object.keys(decisions)) {
   if (ids.includes(id)) assert.equal(visual(read('dist/knicks/'+id.toLowerCase()+'/index.html'),id), inline,id);
   if (board.includes('id="'+id+'"')) assert.equal(visual(board,id), inline,id);
 }
+const hart = visual(hub,'PD58');
+assert.ok(hart.includes('5 of 130') && hart.includes('10 of 354') && hart.includes('Teammate rebounded'));
+assert.equal(visual(hub,'PD02').split('<circle').length-1,52);
+assert.equal(visual(hub,'PD11').split('<rect').length-1,38);
 assert.match(visual(hub,'PD03'),/37\.8%/);
 assert.match(visual(hub,'PD01'),/−11\.1 pp/);
 assert.match(visual(hub,'TS15'),/0\.1817/);

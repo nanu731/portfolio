@@ -118,13 +118,12 @@ const collections = [
                   <div class="preview">
                     <KnicksTakeaway id={id}/>
                     <Comparison id={id} study={study}/>
-                    {rank && <p class="limit">{rank.limit}</p>}
                     <CourtRead id={id}/>
                     {rank && <>
                       <h3>Possible practice test</h3><p>{rank.trial}</p>
                       {rank.links.map(key => <a href={'#'+key}>{reports.find(r => r.id===key)?.title}</a>)}
                       <details class="more"><summary>Evidence and ranking</summary>
-                        <p>{rank.evidence}</p>
+                        <p>{rank.evidence}</p><p class="limit">{rank.limit}</p>
                         <p>{rank.grades}</p><p>{rank.score}</p><p>{rank.sensitivity}</p><a href="#ranking">Ranking guide</a>
                       </details>
                     </>}
