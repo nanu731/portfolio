@@ -13,7 +13,7 @@ const covers = [
   {
     key: 'nba', name: 'NBA', link: 'All five NBA studies', slug: 'nba-shot-selection-analytics',
     first: 'nba-statistical-twins',
-    description: 'Try six shot mixes for LeBron James, then explore five seasons of NBA shots.',
+    description: 'Shift a share of his 919 attempts. The model holds shooting ability fixed and leaves out defensive reactions.',
     drawing: '<circle r="144"/><path d="M-144 0H144M0-144V144M-100-103C-34-50-34 50-100 103M100-103C34-50 34 50 100 103"/>',
   },
   {
@@ -50,13 +50,13 @@ const covers = [
         <div class="poster" data-sport={key} hidden={key!=='nba'}>
           <div>
             <div class="stamp">{data.title}<br/>{data.seasons.replace(/(\d{4})-(\d{2})/g,'$1–$2')}</div>
-            <h1 tabindex="-1">{data.question}</h1>
+            <h1 tabindex="-1">{key==='nba'?'What if LeBron took more shots from his strongest spots?':data.question}</h1>
             <p>{description}</p>
             <div class="paths">
-              {key==='nba' ? <a class="go" href="#model">Try the model ↓</a> : <a class="go" href={'/projects/'+slug+'/'}>Open study →</a>}
+              {key==='nba' ? <a class="go" href="#model">Inspect the estimates ↓</a> : <a class="go" href={'/projects/'+slug+'/'}>Open study →</a>}
               {key==='nfl' && <a class="way" href="/projects/nfl-run-the-ball/">Run the Ball →</a>}
               <a class="way" href={'/?cover='+key+'&sport='+key+'#'+first}>{link} ↓</a>
-              <a class="way" href={'/?cover='+key+'#home-projects'}>All projects ↓</a>
+              <a class="way j-find" href={'/?cover='+key+'#home-projects'}>Find a project ↓</a>
             </div>
           </div>
           <svg viewBox="-230 -185 460 370" aria-hidden="true">

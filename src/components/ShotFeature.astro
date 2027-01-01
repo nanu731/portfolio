@@ -44,8 +44,8 @@ const initial = gains.find(g => g.share === 25)!;
 <section class="spread experiment" id="model" tabindex="-1">
   <div>
     <div class="stamp">Shot selection · {player.player_name} · <span class="year">{season}</span></div>
-    <h2>What if LeBron changed his shot mix?</h2>
-    <p>Shift a share of his {player.observed_attempts} attempts toward his strongest areas. The model holds shooting ability fixed and leaves out defensive reactions.</p>
+    <h2>How much do the estimates vary?</h2>
+    <p>Compare six shot mixes across {games} regular-season games. The 0% setting keeps the recorded locations.</p>
     <a class="way" href="#recorded-shots">See recorded shots ↓</a>
     <fieldset id="shares" hidden>
       <legend>Share of shots shifted</legend>

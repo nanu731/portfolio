@@ -138,10 +138,47 @@ if (distance) {
 }
 const shares = document.querySelector('#shares');
 if (shares) {
+  const nba = document.querySelector('.poster[data-sport=nba]'),
+    data = Array.from(document.querySelectorAll('#model details tbody tr')).map((r) =>
+      [...r.cells].map((c) => c.textContent),
+    ),
+    radios = Array.from(document.querySelectorAll('#shares input'));
+
+  nba.classList.add('j-feature');
+  const panel = document.createElement('div');
+  panel.className = 'j-curve';
+  panel.innerHTML =
+    '<div class="j-title">LeBron James · 2025–26</div><output aria-live="polite"></output><div class="j-curve-bars" aria-hidden="true"></div><label for="j-shift">Share of shots shifted</label><input type="range" min="0" max="25" step="5" id="j-shift"><div class="j-ticks" aria-hidden="true"></div>';
+  const range = panel.querySelector('input');
+  for (const r of data) {
+    const bar = document.createElement('i');
+    bar.style.height = Math.max(1, (Number(r[1]) / Number(data.at(-1)[1])) * 100) + '%';
+    panel.querySelector('.j-curve-bars').append(bar);
+    const tick = document.createElement('span');
+    tick.textContent = r[0];
+    panel.querySelector('.j-ticks').append(tick);
+  }
+  const paint = (i) => {
+    range.value = i * 5;
+    range.setAttribute('aria-valuetext', data[i][0]);
+    const out = panel.querySelector('output');
+    out.innerHTML = '<strong></strong> estimated extra points per game<small></small>';
+    out.querySelector('strong').textContent = '+' + data[i][1];
+    out.querySelector('small').textContent =
+      data[i][0] + ' shifted · Middle 90% of estimates ' + data[i][2] + ' PPG';
+    Array.from(panel.querySelectorAll('i')).forEach((bar, j) => bar.classList.toggle('j-on', i === j));
+  };
+  range.oninput = () => {
+    const i = Number(range.value) / 5;
+    radios[i].click();
+  };
+
+  nba.append(panel);
   shares.hidden = false;
   function update() {
     syncCoverLinks();
     const selected = shares.querySelector(':checked').value;
+    paint(radios.findIndex((r) => r.checked));
     const row = [...document.querySelectorAll('.plot tbody tr')].find(
       (r) => r.cells[0].textContent === selected + '%',
     );

@@ -6,6 +6,29 @@
   const label = form.querySelector('[data-contact-submit-label]');
   const status = form.querySelector('#contact-status');
   const fields = ['name', 'email', 'message'].map(name => form.elements.namedItem(name));
+  for (const f of fields) {
+    const note = document.createElement('span');
+    note.id = f.id + '-error';
+    note.className = 'j-error';
+    note.setAttribute('role', 'status');
+    f.after(note);
+    f.setAttribute('aria-describedby', ((f.getAttribute('aria-describedby') || '') + ' ' + note.id).trim());
+    function check() {
+      const message = !f.value.trim()
+        ? 'Enter your ' + f.name + '.'
+        : f.validity.typeMismatch
+          ? 'Use an email address like name@example.com.'
+          : '';
+      f.setCustomValidity(message);
+      note.textContent = message;
+      f.setAttribute('aria-invalid', String(!!message));
+    }
+    f.addEventListener('blur', check);
+    f.addEventListener('invalid', check);
+    f.addEventListener('input', () => {
+      if (f.getAttribute('aria-invalid') === 'true') check();
+    });
+  }
   let available = false, busy = false, preview = false;
   const notify = (message, error = false) => {
     status.setAttribute('role', error ? 'alert' : 'status');

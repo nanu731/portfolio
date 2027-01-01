@@ -1,0 +1,208 @@
+body [data-study-search].desk {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	margin-bottom: 16px;
+}
+body [data-study-search] input[type='search'] {
+	flex: 1 0 min(100%, 20rem);
+	min-width: 0;
+	max-width: 100%;
+	min-height: 48px;
+	font-size: 1rem;
+}
+body [data-study-search] [role='status'] {
+	font: 500 0.9rem/1.4 var(--font-numeric);
+}
+.j-reset {
+	min-height: 44px;
+	color: var(--accent);
+	border: 0;
+	text-decoration: underline;
+	background: none;
+	font: inherit;
+	cursor: pointer;
+}
+body [data-study].j-single > .entry,
+body [data-study].j-single > .model-link,
+.predictor-links[hidden],
+body .predictor-links a[hidden],
+body [data-study] .related[hidden],
+body .tools[hidden] {
+	display: none !important;
+}
+body .j-single a.related {
+	margin: 12px 0;
+	font-size: 1.25rem;
+}
+body .poster .paths .j-find {
+	display: inline-flex;
+	min-height: 44px;
+	align-items: center;
+}
+body .cover .j-feature > svg {
+	display: none;
+}
+body .cover .poster .j-curve {
+	width: 100%;
+	max-width: 32rem;
+	min-width: 0;
+	padding: 0;
+	align-self: center;
+	border-top: 1px solid var(--muted);
+	padding-top: 16px;
+	color: var(--cream);
+}
+.j-curve :is(.j-title, label, .j-ticks, small) {
+	font: 500 0.9rem/1.45 var(--font-numeric);
+}
+.j-curve output {
+	display: block;
+	font-size: 1.125rem;
+	line-height: 1.4;
+	margin-block: 8px 16px;
+}
+.j-curve strong {
+	font: 600 clamp(2.4rem, 5vw, 4.8rem)/1 var(--font-display);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.04em;
+}
+.j-curve small {
+	display: block;
+	margin-top: 8px;
+}
+.j-curve label {
+	display: block;
+	margin-top: 12px;
+}
+.j-curve-bars,
+.j-ticks {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-end;
+}
+.j-curve-bars {
+	height: clamp(64px, 13vh, 148px);
+	border-bottom: 1px solid var(--muted);
+}
+.j-curve-bars i {
+	width: 9%;
+	background: var(--muted);
+	opacity: 0.58;
+}
+.j-curve-bars .j-on {
+	background: var(--cream);
+	opacity: 1;
+}
+.j-curve input {
+	display: block;
+	width: 100%;
+	margin: 0;
+	accent-color: var(--cream);
+	min-height: 44px;
+	cursor: pointer;
+}
+.j-curve input:focus-visible {
+	outline: 3px solid var(--cream);
+	outline-offset: 2px;
+}
+body .cover .poster.j-feature:not([hidden]) {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+	gap: clamp(28px, 5vw, 88px);
+	align-items: center;
+}
+body .j-feature h1 {
+	text-wrap: balance;
+}
+body .j-about .desk a:first-child {
+	background: var(--green);
+	color: var(--cream);
+	text-decoration: none;
+}
+body .j-about .desk a:last-child {
+	border-color: transparent;
+}
+body .j-about ~ .band :is(.work, .club) {
+	display: grid;
+	grid-template-columns: 1fr 2fr;
+	gap: 16px;
+	align-items: start;
+}
+body .j-about ~ .band :is(.work, .club) :is(p, h2) {
+	margin: 0;
+	padding: 0;
+	grid-column: auto;
+	max-width: 51ch;
+}
+body .j-about ~ .band :is(.work, .club) h2 {
+	font-size: clamp(1.6rem, 3vw, 2.6rem);
+	color: inherit;
+}
+.j-error {
+	color: var(--accent);
+	font-size: 1rem;
+}
+.j-error:empty {
+	display: none;
+}
+body [data-contact-form] [aria-invalid='true'] {
+	border-color: var(--accent);
+	box-shadow: inset 0 -2px var(--accent);
+}
+@media (min-width: 49rem) {
+	body .j-about .desk {
+		grid-column: 2;
+	}
+	body .j-about.lead {
+		row-gap: 24px;
+	}
+}
+@media (max-width: 48rem) {
+	body .cover .poster.j-feature:not([hidden]) {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 16px;
+	}
+	body .cover .poster.j-feature > div:first-child {
+		display: contents;
+	}
+	body .j-feature .paths {
+		order: 2;
+	}
+	body .cover .poster .j-curve {
+		max-width: none;
+		padding-top: 12px;
+	}
+	body .cover .poster.j-feature :is(h1, p) {
+		margin: 0;
+	}
+	body .cover .poster.j-feature h1 {
+		font-size: clamp(1.85rem, 7vw, 2.5rem);
+	}
+	.j-curve-bars {
+		height: 60px;
+	}
+	.j-curve output {
+		font-size: 1rem;
+		margin-bottom: 8px;
+	}
+	.j-curve .j-ticks,
+	.j-curve small {
+		font-size: 0.8rem;
+	}
+	.j-curve label {
+		margin-top: 8px;
+	}
+	body .j-about ~ .band :is(.work, .club) {
+		grid-template-columns: 1fr;
+	}
+}
+body.home main .cover .paths .way.j-find:last-child {
+	display: inline-flex;
+}
+body.home .cover .poster.j-feature .j-curve output strong {
+	margin-inline-end: 6px;
+}

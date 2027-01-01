@@ -5,6 +5,8 @@ import GamePredictorLink from './GamePredictorLink.astro';
 
 interface Props { projects: CollectionEntry<'projects'>[]; home?: boolean }
 const { projects, home } = Astro.props;
+import { sections, rankings } from '../lib/knicks';
+const studyCount = new Set([...sections.flatMap(section => section.entries), ...rankings].map(item => item.id)).size;
 const comparison = getPreparedProject('nba-player-comparison');
 const Heading = home ? 'h2' : 'h1';
 // Keep the three tennis studies together before Draft Success.
@@ -15,7 +17,7 @@ const ordered = [
     id: 'knicks-research',
     data: {
       title: 'Knicks research', question: 'Which habits should the Knicks change?',
-      seasons: '60 exploratory studies · 2026–27', draft: false,
+      seasons: `${studyCount} exploratory studies · 2026–27`, draft: false,
     },
   },
 ];
@@ -46,8 +48,8 @@ const sports = [
 		))}
 	</div>
 	<div class="desk" hidden data-study-search>
-		<input type="search" aria-label="Search visible studies" placeholder="Find a study or question" />
-		<span role="status"></span>
+		<input type="search" aria-label="Search projects and tools" placeholder="Find a study or tool" />
+		<span role="status"></span><button type="button" class="j-reset" hidden>Clear all</button>
 	</div>
 	<ul>
 		{ordered.map(({ id, data }, index) => (
@@ -76,33 +78,93 @@ const sports = [
 </div>
 
 <script>
-	const filters = document.querySelector<HTMLElement>('[data-filters]');
-	const jumps = document.querySelector<HTMLElement>('[data-jumps]');
-	if (filters && jumps) {
-		const buttons = filters.querySelectorAll<HTMLButtonElement>('button');
-		const rows = document.querySelectorAll<HTMLElement>('[data-study]');
-		const isIndex = !!filters.closest('.index-list');
-		const search = document.querySelector<HTMLElement>('[data-study-search]')!;
-		const input = search.querySelector('input')!;
-		search.hidden = false;
-		input.addEventListener('input', applySport);
-		const status = search.querySelector('[role="status"]')!;
-		function applySport() {
-			const prefix = new URL(location.href).searchParams.get('sport') || '';
-			const match = Array.from(buttons).find(b => b.dataset.prefix === prefix) ?? buttons[0];
-			for (const b of buttons) b.setAttribute('aria-pressed', String(b === match));
-			let count = 0;
-			const sport = match.dataset.prefix;
-			const query = input.value.trim().toLowerCase();
-			for (const row of rows) {
-				row.hidden = (!!sport && !row.dataset.study!.startsWith(sport + '-')) || !row.textContent.toLowerCase().includes(query);
-				if (!row.hidden) count++;
+const filters = document.querySelector<HTMLElement>('[data-filters]');
+const jumps = document.querySelector<HTMLElement>('[data-jumps]');
+if (filters && jumps) {
+	const buttons = filters.querySelectorAll<HTMLButtonElement>('button');
+	const rows = document.querySelectorAll<HTMLElement>('[data-study]');
+	const tools = document.querySelector<HTMLElement>('.predictor-links')!;
+	const reset = document.querySelector<HTMLButtonElement>('.j-reset')!;
+	const norm = (s: string) =>
+		s
+			.toLowerCase()
+			.normalize('NFKD')
+			.replace(/[\u0300-\u036f]/g, '')
+			.replace(/[^a-z0-9]+/g, ' ')
+			.trim();
+	const tags: Record<string, string> = {
+		'nba-shot-selection-analytics': 'Lebron James relocation shooting map shot chart shot mix',
+		'nba-economics': 'salary cost value player pay',
+		'nba-draft-success': 'pick WAR outcomes',
+		'nba-statistical-twins': 'similarity guess player game map',
+		'tennis-shots-and-errors': 'rally tracker shots errors',
+		'tennis-point-phases': 'point stages break points',
+		'nfl-run-the-ball': 'pass turnover fourth down',
+		'nfl-qbs-re-evaluated': 'quarterback ratings',
+		'knicks-research': 'new york basketball player development strategy',
+	};
+
+	const search = document.querySelector<HTMLElement>('[data-study-search]')!;
+	const input = search.querySelector('input')!;
+	search.hidden = false;
+	input.addEventListener('input', () => {
+		const url = new URL(location.href);
+		if (input.value.trim()) url.searchParams.set('q', input.value);
+		else url.searchParams.delete('q');
+		history.replaceState(history.state, '', url);
+		applySport();
+	});
+	reset.onclick = () => {
+		input.value = '';
+		input.dispatchEvent(new Event('input'));
+		buttons[0].click();
+		input.focus();
+	};
+	const status = search.querySelector('[role="status"]')!;
+	function applySport() {
+		const prefix = new URL(location.href).searchParams.get('sport') || '';
+		const match = Array.from(buttons).find((b) => b.dataset.prefix === prefix) ?? buttons[0];
+		for (const b of buttons) b.setAttribute('aria-pressed', String(b === match));
+		const q = norm(input.value),
+			tokens = q.split(' '),
+			sport = match.dataset.prefix || '';
+		const hit = (t: string) => tokens.every((v) => norm(t).includes(v));
+		let count = 0,
+			links = 0;
+		for (const r of rows) {
+			const id = r.dataset.study!,
+				extra = r.querySelector<HTMLElement>('.related');
+			const study = hit(id + ' ' + r.querySelector('.entry')!.textContent + ' ' + (tags[id] || ''));
+			const more =
+				extra && hit('nba two player comparison head to head compare players ' + extra.textContent);
+			r.hidden = (!!sport && !id.startsWith(sport + '-')) || !(study || more);
+			if (extra) {
+				extra.hidden = !more;
+				r.classList.toggle('j-single', !study && more);
 			}
-			status.textContent = !count ? "No matches. Try another word." : isIndex
-				? count + ' of ' + rows.length + ' questions'
-				: count + (count === 1 ? ' project shown' : ' projects shown');
+			if (!r.hidden) count++;
 		}
-		for (const button of buttons) button.addEventListener('click', () => {
+		for (const a of tools.querySelectorAll('a')) {
+			const t = norm(a.textContent || '');
+			a.hidden =
+				(!!sport && !t.startsWith(sport)) ||
+				!hit(t + ' forecast predictions matchups games ' + (t.includes('mlb') ? 'baseball' : 'basketball'));
+			if (!a.hidden) links++;
+		}
+		tools.hidden = document.querySelector<HTMLElement>('.tools')!.hidden = !links;
+		reset.hidden = !sport && !input.value;
+		status.textContent =
+			count + links
+				? [
+						count ? count + ' ' + (count === 1 ? 'project' : 'projects') : '',
+						links ? links + ' ' + (links === 1 ? 'tool' : 'tools') : '',
+					]
+						.filter(Boolean)
+						.join(' · ')
+				: 'No matches. Try a name or clear the filters.';
+	}
+	for (const button of buttons)
+		button.addEventListener('click', () => {
 			const url = new URL(location.href);
 			const prefix = button.dataset.prefix;
 			if (prefix) url.searchParams.set('sport', prefix);
@@ -110,26 +172,30 @@ const sports = [
 			if (url.href !== location.href) history.pushState(null, '', url);
 			applySport();
 		});
-		// Filter the existing index before scrolling. Keep real links for new tabs.
-		for (const link of document.querySelectorAll<HTMLAnchorElement>('.cover .poster .way')) {
-			link.addEventListener('click', (event) => {
-				if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-				const url = new URL(link.href);
-				const target = document.getElementById(url.hash.slice(1));
-				if (!target) return;
-				event.preventDefault();
-				input.value = "";
-				history.pushState(null, '', url);
-				applySport();
-				target.focus({ preventScroll: true });
-				target.scrollIntoView();
-			});
-		}
-		window.addEventListener('popstate', applySport);
-		jumps.hidden = true;
-		filters.hidden = false;
+	// Filter the existing index before scrolling. Keep real links for new tabs.
+	for (const link of document.querySelectorAll<HTMLAnchorElement>('.cover .poster .way')) {
+		link.addEventListener('click', (event) => {
+			if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+			const url = new URL(link.href);
+			const target = document.getElementById(url.hash.slice(1));
+			if (!target) return;
+			event.preventDefault();
+			input.value = '';
+			history.pushState(null, '', url);
+			applySport();
+			target.focus({ preventScroll: true });
+			target.scrollIntoView();
+		});
+	}
+	function restore() {
+		input.value = new URLSearchParams(location.search).get('q') || '';
 		applySport();
 	}
+	window.addEventListener('popstate', restore);
+	jumps.hidden = true;
+	filters.hidden = false;
+	restore();
+}
 </script>
 
 <style>
