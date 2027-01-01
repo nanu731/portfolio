@@ -1,17 +1,17 @@
 ---
 import KnicksTakeaway from '../../components/KnicksTakeaway.astro';
 import Comparison from '../../components/KnicksComparison.astro';
-import studies from '../../data/knicks.json';
+
 import cutoffs from '../../data/knicks-cutoffs.json';
-import rankings from '../../data/knicks-priorities.json';
+import { studies, rankings } from '../../lib/knicks';
 import RankingMethod from '../../components/RankingMethod.astro';
 import Knicks from '../../layouts/Knicks.astro';
 ---
 <Knicks title="Knicks practice priorities" description="Ranked player development and team strategy tests, with observed evidence, uncertainty and sensitivity to ranking assumptions.">
 <div class="rank-work">
 <header><div class="wrap"><nav><strong>Knicks research</strong><a href="/knicks/">Library</a><a href="/knicks/robinson/">Replacing Robinson</a><a href="/knicks/shot-selection/">Shot selection</a><a href="/knicks/replays/">Replays</a></nav>
-<div class="mast"><div><h1>Practice priorities</h1><small>Exploratory · Dec 23, 2026 cutoff</small></div><p>What should the staff test first? These 50 questions rank potential impact within each track. No change has a verified benefit.</p></div></div></header>
-<div class="rank-grid"><aside><div id="tabs"><a class="tab" href="#PD">Player development <em>25</em></a><a class="tab" href="#TS">Team strategy <em>25</em></a></div>
+<div class="mast"><div><h1>Practice priorities</h1><small>Exploratory · Dec 23, 2026 cutoff</small></div><p>What should the staff test first? These {rankings.length} questions rank potential impact within each track. No change has a verified benefit.</p></div></div></header>
+<div class="rank-grid"><aside><div id="tabs"><a class="tab" href="#PD">Player development <em>{rankings.filter(r => r.track === 'PD').length}</em></a><a class="tab" href="#TS">Team strategy <em>{rankings.filter(r => r.track === 'TS').length}</em></a></div>
 <div id="tools" hidden><label for="search">Search topics, players, status or ID</label><div><input id="search" type="search" placeholder="Player, topic or ID"><button id="clear">Clear</button></div><output id="status" aria-live="polite"></output></div>
 <details id="method"><summary>How the rankings work</summary>
 <RankingMethod />

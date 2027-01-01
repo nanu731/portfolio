@@ -38,7 +38,8 @@ function filterRows() {
   const filtered = rows.filter(row => {
     if (state.group === 'all' ? row.chart : row.group !== state.group) return false;
     if (!query) return true;
-    if (/^comparison \d+$/.test(query) || query === '000') return normalize(row.id) === query;
+    if (/^comparison \d+$/.test(query)) return row.rank === Number(query.split(' ')[1]);
+    if (query === '000') return normalize(row.id) === query;
     if (row.chart && /^\d+$/.test(query)) return row.rank === Number(query);
     if (/^(pd|ts|lpd|lts|p|g|c)\d+$/.test(query)) return normalize(row.chart || row.id).startsWith(query);
     if (query === 'pilot ready') return ['TS47', 'TS54'].includes(row.id);

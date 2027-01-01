@@ -2,13 +2,17 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const studies = JSON.parse(read('src/data/knicks.json'));
+const retired = JSON.parse(read('src/data/knicks-retired.json'));
+assert.deepEqual(retired, ['PD05','PD08','PD10','PD105','TS04','G09','C04']);
+const active = ({id}) => !retired.includes(id);
+const priorities = JSON.parse(read('src/data/knicks-priorities.json')).filter(active);
+const studies = JSON.parse(read('src/data/knicks.json')).filter(active);
 const site = 'https://www.nslanalytics.com';
 const hub = read('dist/knicks/index.html');
 const sitemap = read('dist/sitemap-0.xml');
 const home = read('dist/index.html');
 const ids = ['000', ...['PD', 'TS'].flatMap(prefix =>
-  Array.from({length: 15}, (_, i) => prefix + String(i + 1).padStart(2, '0')))];
+  Array.from({length: 15}, (_, i) => prefix + String(i + 1).padStart(2, '0')))].filter(id => active({id}));
 assert.deepEqual(studies.map(study => study.id).sort(), ids);
 assert.match(home, /Tennis<\/a>\s*<a [^>]*href="\/knicks\/"[^>]*>Knicks<\/a>/);
 for (const html of [home, read('dist/projects/index.html')]) {
@@ -29,7 +33,7 @@ for (const id of ['', ...ids]) {
   }
   if (id !== '000') assert.ok(html.includes('href="/knicks/#' + (id.startsWith('PD') ? 'players' : 'team') + '"'));
 }
-console.log('Verified Knicks hub, 31 unique studies, both listings, content, metadata and return links.');
+console.log('Verified Knicks hub, 26 studies plus methods, both listings, content, metadata and return links.');
 for (const id of ids.filter(id => id !== '000')) {
   const page = read('dist/knicks/' + id.toLowerCase() + '/index.html');
   const controls = [...page.matchAll(/aria-controls="(view-\d+)"/g)];
@@ -57,10 +61,10 @@ const [board, , choices, replays] = reports;
 for (const track of ['PD', 'TS']) {
   const ranks = [...board.matchAll(/data-track="(PD|TS)" data-n="(\d+)"/g)]
     .filter(m => m[1] === track).map(m => Number(m[2]));
-  assert.deepEqual(ranks, Array.from({length:25}, (_, i) => i + 1));
+  assert.deepEqual(ranks, Array.from({length:track === 'PD' ? 24 : 22}, (_, i) => i + 1));
 }
 for (const phrase of ['Observed evidence', 'Possible practice test', 'Equal weights']) {
-  assert.equal(board.split(phrase).length - 1, 50);
+  assert.equal(board.split(phrase).length - 1, 46);
 }
 assert.equal(choices.split('scope="row"').length - 1, 17);
 assert.equal(replays.split('www.courtsketch.com/tracking').length - 1, 11);
@@ -68,45 +72,50 @@ assert.equal(replays.split('www.nba.com/watch/video/2026-finals-game-').length -
 console.log('Verified ranked tests, shooter coverage, replay counts and research links.');
 
 const entries = [...hub.matchAll(/data-entry="([^"]+)"/g)].map(m => m[1]);
-assert.equal(entries.length, 65);
-assert.equal(new Set(entries).size, 65);
+assert.equal(entries.length, 58);
+assert.equal(new Set(entries).size, 58);
 assert.doesNotMatch(hub, /href="\/knicks\/[^"]/);
 const anchors = [...hub.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
 assert.equal(new Set(anchors).size, anchors.length);
 for (const [, target] of hub.matchAll(/(?:aria-controls="|href="#)([^"]+)"/g)) {
   assert.ok(anchors.includes(target), target);
 }
-for (const rank of JSON.parse(read('src/data/knicks-priorities.json'))) {
+for (const id of retired) {
+  assert.ok(!entries.includes(id) && !board.includes('id="'+id+'"') && !hub.includes('data-comparison="'+id+'"'), id);
+  assert.ok(!sitemap.includes('/knicks/'+id.toLowerCase()+'/'));
+}
+for (const rank of priorities) {
   assert.ok(entries.includes(rank.id));
-  for (const field of ['title','trial','evidence','limit','score','sensitivity']) {
+  for (const field of ['title','trial','evidence','limit','grades']) {
     assert.ok(hub.includes(rank[field].replaceAll('&', '&amp;').replaceAll('<','&lt;')), rank.id + field);
   }
 }
 assert.equal(hub.split('scope="row"').length - 1, 17);
 assert.equal(hub.split('www.courtsketch.com/tracking').length - 1, 11);
 assert.equal(hub.split('www.nba.com/watch/video/2026-finals-game-').length - 1, 5);
-assert.equal([...hub.matchAll(/aria-controls="\w+-view-\d+"/g)].length,66);
-console.log('Verified 60 unique inline studies, 5 reports and methods, 66 comparisons and all local fragments.');
+assert.equal([...hub.matchAll(/aria-controls="\w+-view-\d+"/g)].length,58);
+console.log('Verified 53 unique inline studies, 5 reports and methods, 58 comparisons and all local fragments.');
 
 const chartLinks = [...hub.matchAll(/id="comparison-(\d+)" href="#(\w+-view-\d+)"/g)];
-assert.equal(chartLinks.length, 66);
-assert.equal(new Set(chartLinks.map(m => m[2])).size, 66);
+assert.equal(chartLinks.length, 58);
+assert.equal(new Set(chartLinks.map(m => m[2])).size, 58);
 for (const [index, [, rank, target]] of chartLinks.entries()) {
-  assert.equal(Number(rank), index + 1);
+  assert.ok(hub.includes('data-comparison="'+target.split('-view-')[0]+'" data-rank="'+(index+1)+'"'));
+  assert.ok(Number(rank)>0);
   const figure = hub.split('id="' + target + '"')[1].split('</figure>')[0];
   assert.ok(figure.includes('href="#comparison-' + rank + '"'), target);
 }
-console.log('Verified all 66 ranked comparison round trips.');
+console.log('Verified all 58 ranked comparison round trips.');
 
 for (const id of ['question','collection','sort','jump','article-content','results']) {
   assert.ok(anchors.includes(id), 'Quick Find control ' + id);
 }
-for (const [group,count] of [['players',30],['team',30],['reports',5],['comparisons',66]]) {
+for (const [group,count] of [['players',26],['team',27],['reports',5],['comparisons',58]]) {
   assert.match(hub, new RegExp('<option value="' + group + '"[^>]*>[^<]+ · ' + count + '</option>'));
 }
 
-const decisions = JSON.parse(read('src/data/knicks-decisions.json'));
-const ranked = JSON.parse(read('src/data/knicks-priorities.json')).map(row => row.id);
+const decisions = Object.fromEntries(Object.entries(JSON.parse(read('src/data/knicks-decisions.json'))).filter(([id]) => active({id})));
+const ranked = priorities.map(row => row.id);
 assert.deepEqual(new Set(Object.keys(decisions)),new Set([...ids.slice(1),...ranked]));
 function checkTakeaway(html, id) {
   const {call, why} = decisions[id];
@@ -129,17 +138,17 @@ for (const [id,{views}] of Object.entries(decisions)) {
     assert.ok(line && figure?.includes(line),id+' view '+i);
   }
 }
-assert.equal(hub.split('class="decision"').length-1,66);
-assert.equal(hub.split('Changing one outcome in one group').length-1,6);
+assert.equal(hub.split('class="decision"').length-1,58);
+assert.equal(hub.split('Changing one outcome in one group').length-1,5);
 
 const gameChecks = [...hub.matchAll(/data-game-check="(\d+)"/g)];
-assert.equal(gameChecks.length, 66);
+assert.equal(gameChecks.length, 58);
 assert.equal(gameChecks.filter(m => +m[1] > 0).length, 19);
 for (const replay of ['j826vYweYfI', '0YYaAhKOv5Q']) {
   assert.ok(replays.includes(replay) && hub.includes(replay));
 }
 assert.match(hub, /href="#verified"[^>]*>Verified\s*<span[^>]*>0<\/span>/);
-assert.match(hub, /href="#exploratory"[^>]*>Exploratory\s*<span[^>]*>60<\/span>/);
+assert.match(hub, /href="#exploratory"[^>]*>Exploratory\s*<span[^>]*>53<\/span>/);
 assert.ok(hub.includes('Below the evidence standard for changing practice'));
 assert.ok(hub.includes('No verified changes yet'));
 

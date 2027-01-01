@@ -21,3 +21,23 @@
   from = "/projects/moneyball-basketball-edition"
   to = "/projects/nba-economics/"
   status = 301
+
+[[redirects]]
+  from = "/knicks/pd05"
+  to = "/knicks/"
+  status = 302
+
+[[redirects]]
+  from = "/knicks/pd08"
+  to = "/knicks/"
+  status = 302
+
+[[redirects]]
+  from = "/knicks/pd10"
+  to = "/knicks/"
+  status = 302
+
+[[redirects]]
+  from = "/knicks/ts04"
+  to = "/knicks/"
+  status = 302
