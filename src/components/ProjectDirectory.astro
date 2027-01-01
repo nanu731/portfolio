@@ -90,7 +90,7 @@ if (filters && jumps) {
 			.toLowerCase()
 			.normalize('NFKD')
 			.replace(/[\u0300-\u036f]/g, '')
-			.replace(/[^a-z0-9]+/g, ' ')
+			.replace(/[^\p{L}\p{N}]+/gu, ' ')
 			.trim();
 	const tags: Record<string, string> = {
 		'nba-shot-selection-analytics': 'Lebron James relocation shooting map shot chart shot mix',
@@ -128,7 +128,7 @@ if (filters && jumps) {
 		const q = norm(input.value),
 			tokens = q.split(' '),
 			sport = match.dataset.prefix || '';
-		const hit = (t: string) => tokens.every((v) => norm(t).includes(v));
+		const hit = (t: string) => (!input.value.trim() || !!q) && tokens.every((v) => norm(t).includes(v));
 		let count = 0,
 			links = 0;
 		for (const r of rows) {

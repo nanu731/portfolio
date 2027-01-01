@@ -124,7 +124,7 @@ box.addEventListener('compositionend',search);
 el('clear').onclick=()=>{box.value=''; search(); box.focus()};
 for(const collection of collections) collection.onclick=()=>{
   state.prior='';
-  if (collection.value==='all') state.origin=state.group;
+  if (collection.value==='all' && state.group!=='all') state.origin=state.group;
   state.group=collection.value;
   state.page=0; render();
 };
