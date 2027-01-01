@@ -15,5 +15,9 @@ const { title, description } = Astro.props;
     <Header compact />
     <main class="knicks" id="main-content" tabindex="-1"><slot /></main>
     <Footer />
+    <script>
+      import { setupKnicks } from '../lib/knicks-navigation';
+      setupKnicks();
+    </script>
   </body>
 </html>

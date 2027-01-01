@@ -112,7 +112,7 @@ for (const id of ['question','collection','sort','jump','article-content','resul
   assert.ok(anchors.includes(id), 'Quick Find control ' + id);
 }
 for (const [group,count] of [['players',26],['team',27],['reports',5],['comparisons',58]]) {
-  assert.match(hub, new RegExp('<option value="' + group + '"[^>]*>[^<]+ · ' + count + '</option>'));
+  assert.match(hub, new RegExp('<button [^>]*value="' + group + '"[^>]*aria-label="[^"]+ · ' + count + '"'));
 }
 
 const decisions = Object.fromEntries(Object.entries(JSON.parse(read('src/data/knicks-decisions.json'))).filter(([id]) => active({id})));

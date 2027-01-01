@@ -39,7 +39,7 @@ const reports = [
 ];
 const leaders = comparisons.filter(v => v.score === comparisons[0].score);
 const collections = [
-  ...tracks.map((track,i) => ({id:track.id,label:i?'Team studies':'Player studies',count:track.entries.length})),
+  ...tracks.map((track,i) => ({id:track.id,label:i?'Team':'Players',count:track.entries.length})),
   {id:'reports',label:'Reports',count:reports.length},
   {id:'comparisons',label:'Charts',count:comparisons.length}
 ];
@@ -63,20 +63,17 @@ const collections = [
         <input type="search" id="question" aria-label="Search studies and reports" placeholder="Player, topic or ID" autocomplete="off" />
         <button id="clear" hidden>Clear</button>
       </div>
-      <div class="bar">
-        <label><span>Collection</span>
-          <select id="collection">
-            <option value="all" hidden>All studies</option>
-            {collections.map(c => <option value={c.id}>{c.label} · {c.count}</option>)}
-          </select>
-        </label>
+      <div class="kr-scopes" role="group" aria-label="Research collection" id="collection">
+        <button class="kr-action" value="all" hidden>All studies</button>
+        {collections.map(c => <button class="kr-action" value={c.id} aria-label={c.label+' · '+c.count}>
+          {c.label}
+        </button>)}
+      </div>
+      <div class="result-note">
+        <span id="match-count"></span>
         <label><span>Sort by</span>
           <select id="sort"><option value="rank">Priority</option><option value="az">A–Z</option><option value="id">Study ID</option></select>
         </label>
-      </div>
-      <div class="result-note" hidden>
-        <span id="match-count"></span>
-        <button id="widen">Search all studies</button>
       </div>
       <p role="status" class="sr"></p>
       <div id="results"></div>
@@ -97,6 +94,7 @@ const collections = [
     <p class="label" id="context"></p>
     <h1 tabindex="-1"></h1>
     <p class="label" id="status"></p>
+    <div class="kr-reader"></div>
     <div id="article-content"></div>
     <a href="#directory">← Back to results</a>
   </article>
@@ -209,14 +207,13 @@ const collections = [
 
 <style>
   :global(.knicks) .quick-find:has(#controls:not([hidden])) {min-height:65vh}
-  :global(.knicks) .quick-find :is(button,input,select){font:inherit;color:inherit;border:0;background:transparent;min-width:0;min-height:44px;padding:0}
+  :global(.knicks) .quick-find :is(button:not(.kr-action),input,select){font:inherit;color:inherit;border:0;background:transparent;min-width:0;min-height:44px;padding:0}
   :global(.knicks) .quick-find :is(button,select){cursor:pointer}
   :global(.knicks) .quick-find button{min-width:44px}
   .quick-find button:hover:not(:disabled){text-decoration:underline;text-underline-offset:.2em}
   .quick-find .find input::-webkit-search-cancel-button{display:none}
   .quick-find .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   .quick-find .result-note{display:flex;align-items:center;justify-content:space-between;gap:.4rem 1rem;flex-wrap:wrap;font-size:1rem;padding:.5rem 0}
-  .result-note button{text-decoration:underline}
   .quick-find .result{color:inherit;text-decoration:none;min-height:44px}
   .quick-find .result:hover .title{text-decoration:underline;text-underline-offset:.15em}
   .quick-find .pager {font:500 1rem var(--font-numeric)}
@@ -226,9 +223,9 @@ const collections = [
 
 .quick-find{width:min(92%,46rem);margin:0 auto;padding:clamp(1.8rem,6vh,4.6rem) 0}
 .quick-find h1{text-align:center;font:560 clamp(2.25rem,6.5vw,4.4rem)/1 var(--font-display);letter-spacing:-.045em}
-.quick-find .season,.quick-find small,.quick-find .bar span,.quick-find #jump{font:500 .81rem/1.5 var(--font-numeric)}
+.quick-find .season,.quick-find small,.quick-find #jump{font:500 .81rem/1.5 var(--font-numeric)}
 .quick-find .season{text-align:center;color:var(--accent);margin:.8rem auto 1.4rem;text-wrap:balance}
-.evidence-nav{display:flex;justify-content:center;gap:clamp(.8rem,4vw,2rem);margin-top:1.1rem}
+.evidence-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(.8rem,4vw,2rem);margin-top:1.1rem}
 .evidence-nav a{display:flex;align-items:center;gap:.4rem;min-height:44px;font:550 clamp(1rem,3vw,1.18rem) var(--font-body);color:inherit;text-decoration:none;border-bottom:3px solid transparent}
 .evidence-nav a:hover{color:var(--accent)}
 .evidence-nav a[aria-current]{border-color:currentColor}
@@ -243,11 +240,8 @@ const collections = [
 .quick-find #question{flex:1;min-width:0;background:none;color:inherit;outline:none;border:none;font-size:1.25rem;min-height:52px;padding:0}
 .quick-find #question::placeholder{color:var(--green);opacity:.8}
 .quick-find .find button{font-size:1rem;text-decoration:underline}
-.quick-find .bar,.quick-find .pager{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 0}
+.quick-find .pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 0}
 .quick-find select{background:transparent;color:inherit;font:500 1.1rem var(--font-body);min-height:44px;min-width:0;max-width:100%;border:none;cursor:pointer;padding:0 .18rem 0 0}
-.quick-find .bar label{display:flex;align-items:center;gap:.6rem;min-width:0}
-.quick-find .bar span{color:var(--accent)}
-.quick-find .bar{border-bottom:1px solid var(--green);padding:.55rem 0}
 .quick-find .result{display:grid;grid-template-columns:3.2rem minmax(0,1fr) 1rem;align-items:center;gap:.55rem;width:100%;text-align:left;font:490 clamp(1.18rem,2.1vw,1.52rem)/1.25 var(--font-display);padding:1rem 0;border-bottom:1px solid #14543144}
 .quick-find small{color:var(--accent);font-size:.92rem;font-variant-numeric:tabular-nums}
 .quick-find .category{display:block;margin-bottom:.25rem;font:500 .8rem/1.35 var(--font-numeric);color:var(--accent)}
@@ -261,22 +255,17 @@ const collections = [
 .quick-find .find{gap:.55rem;min-height:3.25rem;padding:0 .7rem}
 .quick-find #question{font-size:1rem}
 .quick-find .season{margin:.55rem 0 1.4rem}
-.quick-find .bar{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);gap:.8rem;padding:.85rem 0 .15rem}
-.quick-find .bar label{display:grid;gap:0}
-.quick-find .bar label+label{padding-left:.8rem;border-left:1px solid #14543144}
-.quick-find .bar select{font-size:1rem;width:100%}
 .quick-find .result{grid-template-columns:2.2rem minmax(0,1fr) .9rem;gap:.4rem;padding:.88rem 0}
 .quick-find small{font-size:.8rem}
 .quick-find .pager{gap:.4rem;font-size:1rem}
 .quick-find #jump{font-size:.79rem}
 }
-@media(max-width:340px){.quick-find .bar label+label{padding-left:.45rem}.quick-find .bar{gap:.4rem}.quick-find .find{padding:0 .55rem}.quick-find .find svg{width:18px}}
+@media(max-width:340px){.quick-find .find{padding:0 .55rem}.quick-find .find svg{width:18px}}
 .quick-find .result{align-items:start}
 .quick-find .result small,.quick-find .result svg{margin-top:.18em}
-@media(max-width:370px){.quick-find .bar{grid-template-columns:1.55fr 1fr}}
 
   .reading,.reader{width:min(92%,45rem);margin:auto;font-size:clamp(1.04rem,1.7vw,1.2rem);line-height:1.58;padding-bottom:3rem}
-  .reading .return{display:flex;align-items:center;justify-content:space-between;gap:.8rem;font-size:1rem;padding:.8rem 0;border-bottom:1px solid #14543144;margin-bottom:2rem}
+  .reading .return{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem;font-size:1rem;padding:.8rem 0;border-bottom:1px solid #14543144;margin-bottom:2rem}
   .reading a,.reader a{display:inline-block;min-height:44px;padding:.55rem 0;color:var(--accent);text-underline-offset:.2em}
   .reading .return a{color:var(--green)}
   .reading h1{text-transform:none;font:560 clamp(2.1rem,5vw,3.8rem)/1.08 var(--font-display);letter-spacing:-.035em;margin:.5rem 0 1.6rem;text-wrap:balance}

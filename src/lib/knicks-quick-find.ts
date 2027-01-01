@@ -1,8 +1,9 @@
+import { readerTools } from './knicks-navigation';
 // Enhance the server-rendered library. The original disclosures work without JS.
 const el = (id: string) => document.getElementById(id)!;
 const select = (id: string) => el(id) as HTMLSelectElement;
 const box = el('question') as HTMLInputElement;
-const collection = select('collection');
+const collections = el('collection').querySelectorAll('button');
 const sort = select('sort');
 const jump = select('jump');
 const results = el('results');
@@ -59,18 +60,18 @@ function render() {
   const count = Math.ceil(matches.length/pageSize);
   state.page = Math.max(0,Math.min(state.page,count-1));
   const searching = !!state.query;
-  collection.options[0].hidden = !searching;
-  collection.value = state.group;
+  for (const button of collections) {
+    button.hidden = button.value==='all' && !searching;
+    button.setAttribute('aria-pressed',String(button.value===state.group));
+  }
   sort.options[0].text = state.group === 'reports' ? 'Default' : 'Priority';
   sort.value = state.order;
   if (box.value !== state.query) box.value = state.query;
   box.placeholder = state.group === 'comparisons' ? 'Player, ID or rank' : 'Player, topic or ID';
   box.setAttribute('aria-label',state.group === 'comparisons' ? 'Search comparisons' : 'Search studies and reports');
   el('clear').hidden = !searching;
-  el('widen').hidden = state.group === 'all';
-  el('match-count').parentElement!.hidden = !searching;
   const note = matches.length+' result'+(matches.length===1?'':'s')+' · '+(groups[state.group] || 'Studies & reports');
-  el('match-count').textContent = note;
+  el('match-count').textContent = note.split(' · ')[0];
   document.querySelector('#controls [role=status]')!.textContent = note+(count ? ', page '+(state.page+1)+' of '+count : '');
   const start = state.page*pageSize;
   results.replaceChildren(...matches.slice(start,start+pageSize).map(row => {
@@ -78,8 +79,8 @@ function render() {
     link.href = '#'+row.id;
     link.querySelector('small')!.textContent = row.rank ? '#'+row.rank : row.group==='reports' ? '' : row.id;
     const category = link.querySelector<HTMLElement>('.category')!;
-    category.hidden = !searching && (state.order !== 'id' || !row.rank);
-    category.textContent = [searching && groups[row.group], state.order==='id' && row.rank && (row.chart || row.id)].filter(Boolean).join(' · ');
+    category.textContent = [state.group==='all' && groups[row.group], row.rank && (row.chart || row.id), row.node.dataset.theme].filter(Boolean).join(' · ');
+    category.hidden = !category.textContent;
     link.querySelector('.title')!.textContent = row.title;
     return link;
   }));
@@ -121,13 +122,12 @@ function search() {
 box.addEventListener('input',event=>{if (!(event as InputEvent).isComposing) search()});
 box.addEventListener('compositionend',search);
 el('clear').onclick=()=>{box.value=''; search(); box.focus()};
-collection.onchange=()=>{
+for(const collection of collections) collection.onclick=()=>{
   state.prior='';
   if (collection.value==='all') state.origin=state.group;
   state.group=collection.value;
   state.page=0; render();
 };
-el('widen').onclick=()=>{collection.value='all';collection.dispatchEvent(new Event('change'));box.focus()};
 sort.onchange=()=>{state.order=sort.value;state.page=0;render()};
 jump.onchange=()=>page(Number(jump.value));
 el('previous').onclick=()=>page(state.page-1);
@@ -230,6 +230,7 @@ function route() {
   } else {
     place(row.node.querySelector('.preview')!);
   }
+  readerTools(content, row.id);
   title.focus({preventScroll:true});
   if (target && content.contains(target) && !row.chart) {
     for(let parent:HTMLElement|null=target;parent && parent!==content;parent=parent.parentElement){
