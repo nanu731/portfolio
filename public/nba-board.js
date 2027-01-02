@@ -1,9 +1,10 @@
-import {market} from './nba-market.js'
+import {market,contracts} from './nba-market.js'
 import {codes} from './nba-draft-ledger.js'
 import {side,evaluate} from './nba-negotiation.js'
 import {assignment} from './nba-finder.js'
 import {resultCards} from './nba-cards.js'
-import board from './nba-ranked-trades.js'
+import {dailyBoard} from './nba-daily.js'
+import fallback from './nba-ranked-trades.js'
 
 export function unpack([score,left,right,picks],pool){
   const sides=[left,right].map(keys=>{
@@ -25,7 +26,7 @@ export function mountBoard({pool,teams,select,open}){
   panel.id='leagueBoard'
   $('main-content').prepend(panel)
   const options=[[-1,'All teams'],...teams.map((name,i)=>[i,name])]
-  panel.innerHTML=`<div class="intro row"><h1>Trade leaderboard</h1><small>Dec 21, 2026 snapshot · Games through Dec 13</small></div>
+  panel.innerHTML=`<div class="intro row"><h1>Trade leaderboard</h1><small id="boardDate" role="status">Checking daily results…</small></div>
     <div class="row filters">${select('boardTeam','Filter by team',options,-1)}
       ${select('boardGroup','Rank by',[['trades','Top trades'],['matchups','Best per matchup'],['singles','1 for 1']],'trades')}
       <details><summary>How trades rank</summary>
@@ -34,21 +35,25 @@ export function mountBoard({pool,teams,select,open}){
     </div><div class="league-layout"><div><div class="row rank-head"><b>Each team sends</b><b>Mutual fit</b></div>
       <div id="rankings"></div></div><div id="rankDetail" aria-live="polite" aria-atomic="true"></div></div>
     <p id="coverage"></p>`
-  let rows,current
+  let rows,current,board=fallback,lastCheck=0
   function choose(n){
     current=rows[n].state
     for(const button of $('rankings').children)button.setAttribute('aria-pressed',String(+button.dataset.index===n))
-    const {reports}=evaluate(pool,current)
+    const reports=rows[n].reports||evaluate(pool,current).reports
+    const compatible=current.sides.every(s=>s.out.every(m=>pool[m.key]?.team===s.team&&contracts[m.key]))
+    const daily=board!==fallback
     $('rankDetail').innerHTML=`<h2>#${n+1} · ${current.sides.map(s=>codes[s.team]).join(' ⇄ ')}</h2>
-      ${resultCards(current,reports,pool,teams)}
-      <button class="primary" id="openRank">Open in Build Trade →</button>`
-    $('openRank').onclick=()=>open(structuredClone(current))
+      ${resultCards(current,reports,board.pool||pool,teams,daily?[]:undefined)}
+      ${compatible?'<button class="primary" id="openRank">Open in Build Trade →</button>':''}
+      ${daily?'<p>'+(compatible?'Build Trade recalculates grades using its Dec 21, 2026 snapshot.':'This lineup is unavailable in the Dec 21, 2026 builder.')+'</p>':''}`
+    if(compatible)$('openRank').onclick=()=>open(unpack([0,...current.sides.map(s=>s.out.map(m=>m.key)),current.picks],pool))
   }
   function render(){
     const team=+$('boardTeam').value
     const table=team===-1?board.all:board.byTeam[team]
     rows=table[$('boardGroup').value].map(id=>{
       const row=board.rows[id]
+      if(board!==fallback)return row
       return {score:row[0],state:unpack(row,pool)}
     })
     $('rankings').replaceChildren()
@@ -58,7 +63,7 @@ export function mountBoard({pool,teams,select,open}){
       const summary=document.createElement('span')
       for(const [i,s] of state.sides.entries()){
         const line=document.createElement('span')
-        line.textContent=codes[s.team]+' · '+s.out.map(m=>pool[m.key].name).join(', ')+(state.picks.some(p=>p.from===i)?' + first':'')
+        line.textContent=codes[s.team]+' · '+s.out.map(m=>(board.pool||pool)[m.key].name).join(', ')+(state.picks.some(p=>p.from===i)?' + first':'')
         summary.append(line)
       }
       const number=document.createElement('b')
@@ -72,12 +77,25 @@ export function mountBoard({pool,teams,select,open}){
     else $('rankDetail').textContent='No trades here meet both goals. Try Top trades or choose another team.'
     $('coverage').textContent=table.checked.toLocaleString('en-US')+' eligible packages across '+table.pairs+' team pairings · '+table.qualifying.toLocaleString('en-US')+' met both goals.'
   }
-  panel.onchange=render
+  function refresh(){
+    if(panel.hidden||Date.now()-lastCheck<300000)return
+    lastCheck=Date.now()
+    dailyBoard().then(next=>{
+      const changed=next&&(next.day!==board.day||next.cutoff!==board.cutoff)
+      if(next&&(!board.day||next.day>=board.day&&next.cutoff>=board.cutoff))board=next
+      $('boardDate').textContent=board===fallback?'Daily feed unavailable · Dec 21, 2026 snapshot · Games through Dec 13':
+        (next&&!next.cached?'Updated ':'Last saved ')+board.day+' · Games through '+board.cutoff
+      if(!rows||changed&&board===next)render()
+    })
+  }
+  setInterval(()=>{if(!document.hidden)refresh()},3600000)
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+  panel.onchange=()=>{if(rows)render()}
   tab.onclick=()=>{
     for(const id of ['pairBoard','builder','builderActions','assets','finder'])$(id).hidden=true
     for(const button of tab.parentElement.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button===tab))
     panel.hidden=false
-    if(!rows)render()
+    refresh()
     history.replaceState(history.state,'','#leaderboard')
   }
   for(const id of ['pairMode','buildMode','assetMode','findMode'])$(id).addEventListener('click',()=>{

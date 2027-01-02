@@ -25,6 +25,7 @@ export default defineConfig({
 		csp: {
 			directives: [
 				"default-src 'self'",
+				"connect-src 'self' https://gist.githubusercontent.com/nanu731/7fef0910dbc6ca5cc0961245be6b9f34/raw/public.json",
 				"base-uri 'self'",
 				"object-src 'none'",
 				"form-action 'none'",
