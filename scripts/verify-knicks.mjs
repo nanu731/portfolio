@@ -73,8 +73,8 @@ assert.equal(replays.split('www.nba.com/watch/video/2026-finals-game-').length -
 console.log('Verified ranked tests, shooter coverage, replay counts and research links.');
 
 const entries = [...hub.matchAll(/data-entry="([^"]+)"/g)].map(m => m[1]);
-assert.equal(entries.length, 58);
-assert.equal(new Set(entries).size, 58);
+assert.equal(entries.length, 59);
+assert.equal(new Set(entries).size, 59);
 assert.doesNotMatch(hub, /href="\/knicks\/[^"]/);
 const anchors = [...hub.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
 assert.equal(new Set(anchors).size, anchors.length);
@@ -95,7 +95,7 @@ assert.equal(hub.split('scope="row"').length - 1, 17);
 assert.equal(hub.split('www.courtsketch.com/tracking').length - 1, 11);
 assert.equal(hub.split('www.nba.com/watch/video/2026-finals-game-').length - 1, 5);
 assert.equal([...hub.matchAll(/aria-controls="\w+-view-\d+"/g)].length,58);
-console.log('Verified 53 unique inline studies, 5 reports and methods, 58 comparisons and all local fragments.');
+console.log('Verified 54 unique inline studies, 5 reports and methods, 58 comparisons and all local fragments.');
 
 const chartLinks = [...hub.matchAll(/id="comparison-(\d+)" href="#(\w+-view-\d+)"/g)];
 assert.equal(chartLinks.length, 58);
@@ -111,13 +111,13 @@ console.log('Verified all 58 ranked comparison round trips.');
 for (const id of ['question','collection','sort','jump','article-content','results']) {
   assert.ok(anchors.includes(id), 'Quick Find control ' + id);
 }
-for (const [group,count] of [['players',26],['team',27],['reports',5],['comparisons',58]]) {
+for (const [group,count] of [['players',26],['team',28],['reports',5],['comparisons',58]]) {
   assert.match(hub, new RegExp('<button [^>]*value="' + group + '"[^>]*aria-label="[^"]+ · ' + count + '"'));
 }
 
 const decisions = Object.fromEntries(Object.entries(JSON.parse(read('src/data/knicks-decisions.json'))).filter(([id]) => active({id})));
 const ranked = priorities.map(row => row.id);
-assert.deepEqual(new Set(Object.keys(decisions)),new Set([...ids.slice(1),...ranked]));
+assert.deepEqual(new Set(Object.keys(decisions)),new Set([...ids.slice(1),...ranked,'PPP']));
 function checkTakeaway(html, id) {
   const {call, why} = decisions[id];
   const matches = html.split('data-takeaway="'+id+'"');
@@ -149,14 +149,29 @@ for (const replay of ['j826vYweYfI', '0YYaAhKOv5Q']) {
   assert.ok(replays.includes(replay) && hub.includes(replay));
 }
 assert.match(hub, /href="#verified"[^>]*>Verified\s*<span[^>]*>0<\/span>/);
-assert.match(hub, /href="#exploratory"[^>]*>Exploratory\s*<span[^>]*>53<\/span>/);
+assert.match(hub, /href="#exploratory"[^>]*>Exploratory\s*<span[^>]*>54<\/span>/);
 assert.ok(hub.includes('Below the evidence standard for changing practice'));
 assert.ok(hub.includes('No verified changes yet'));
 
-// Every study needs two visible, comparable values even without JavaScript.
+const model = JSON.parse(read('src/data/knicks-ppp.json'));
+assert.equal(model.goals.length, 41);
+assert.equal(model.goals[20].covered.filter(Boolean).length, 22);
+assert.equal(model.goals[20].wins, 8);
+assert.equal(model.goals[20].played, 8);
+assert.equal(model.shots.reduce((sum, row) => sum + row.n, 0), 2531);
+assert.equal(Object.keys(model.tracking).length, 17);
+
+// Standard charts show two values. Interactive models require actual controls.
 const visual = (html,id) => {
   const parts = html.split('data-evidence="'+id+'"');
   assert.equal(parts.length,2,'Missing or duplicate evidence chart for '+id);
+  if (id === 'PPP') {
+    for (const control of ['goal','player','court','pass','risk','budget']) {
+      assert.ok(parts[1].includes('id="'+control+'"'), 'PPP needs '+control);
+    }
+    assert.match(parts[1], /data-design="model"/);
+    return parts[1];
+  }
   const chart = parts[1].split('</figure>')[0];
   assert.equal(chart.split('<dt').length-1,2,id);
   assert.equal(chart.split('<dd').length-1,2,id);
@@ -166,7 +181,10 @@ const visual = (html,id) => {
   assert.doesNotMatch(chart,/NaN|Infinity|undefined/);
   return chart;
 };
-for (const id of Object.keys(decisions)) {
+// Require a visual and a takeaway for every study in either collection.
+const studyIds = [...hub.matchAll(/<li [^>]*data-entry="([^"]+)"[^>]*data-theme=/g)].map(m => m[1]);
+assert.deepEqual(new Set(studyIds), new Set(Object.keys(decisions)));
+for (const id of studyIds) {
   const inline = visual(hub.split('data-entry="'+id+'"')[1].split('</li>')[0], id);
   if (ids.includes(id)) assert.equal(visual(read('dist/knicks/'+id.toLowerCase()+'/index.html'),id), inline,id);
   if (board.includes('id="'+id+'"')) assert.equal(visual(board,id), inline,id);

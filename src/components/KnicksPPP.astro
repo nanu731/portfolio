@@ -1,0 +1,171 @@
+<div class="ppp" data-evidence="PPP" data-design="model">
+<p class="panel"><strong>1.137 points per possession</strong>That’s 113.7 per 100 trips. Opponents averaged 111.2. New York scored 3,162 points in 2,781 possessions over 29 games.</p>
+<p>A turnover can end a trip without a shot. An offensive rebound gives the same trip another chance.</p>
+<noscript>At 120 per 100 possessions, New York would have beaten 22 of 29 opponent scores. At the same free throw and shot volume, that requires 1.131 field points per shot.</noscript>
+<div class="simulation" hidden>
+<section>
+<div class="tag">01 / Set the scoring goal</div>
+<h2>How many games would that cover?</h2>
+<div class="grid"><div><div id="score" aria-live="polite"></div>
+<label for="goal">Points per 100 possessions · <output id="val"></output></label>
+<input id="goal" type="range" min="100" max="140" value="120">
+<div id="tiles" aria-hidden="true"></div>
+<p><small>One square per game, oldest first. ✓ means enough for a one-point lead. A dash means short. The two rows separate the first 19 games from the last ten. Opponent scores and Knicks possessions stay fixed.</small></p>
+</div>
+
+<div><h3>What actually happened</h3><div id="wins"></div>
+<p id="observed"></p>
+
+<small>Games where the Knicks exceeded a goal include points beyond it. On October 28 they scored 133 against Chicago. At 1.20 over 104 trips they would have fallen short of Chicago’s 127.</small></div>
+</div>
+
+<details><summary>Why start at 120? See the math</summary>
+<p>The benchmark is the smallest whole number per 100 trips that would have put New York at least one point ahead in two thirds of the previous season’s games. That gave 120 in 2025–26 and 119 the year before. The current sample gives 117. The first 19 games alone give 110, which cleared just two of the last ten. Those ten needed 122 for the same coverage.</p>
+
+<p>Each game requires (opponent points + 1) divided by Knicks trips. No points are rounded up to turn a tie into a win. Opponents sometimes have a different number of trips. This exercise cannot predict how either team would react.</p>
+
+</details>
+</section>
+<section>
+<div class="tag">02 / Translate trips into shots</div>
+<h2>How often do the shots have to fall?</h2>
+<div class="grid"><div class="panel" id="budget"></div>
+
+<div><p>Keep 464 made free throws and 2,541 field attempts over the same 2,781 possessions. Subtract free throws from the scoring goal, then divide by attempts.</p>
+<p id="warning"></p>
+<small>Turnovers, offensive rebounds and foul shots change that number each game. Without free throws or second chances, one shot per trip at the 120 goal would need 40% from three or 60% from two.</small></div>
+</div>
+</section>
+<details><summary>Two different minimums · Brunson or Towns?</summary>
+<p><b>To finish ahead on total points</b>, the Knicks needed 3,092 against 3,091. Keep their shot count and made free throws fixed. That requires 1.0342 field points per attempt. Brunson’s noncorner threes were the lowest high-volume shot above that mark at 1.083 (61 of 169). A positive total margin can still come with a losing record.</p>
+
+<p><b>To average 120 per 100 possessions</b>, the same calculation requires 1.131. Towns’s noncorner threes were the lowest high-volume shot above that mark at 1.175 (47 of 120). If a single shot must earn 1.20 by itself, both fall short. Shamet’s noncorner three was the next option up at 1.307 (44 of 101).</p>
+
+<small>These two comparisons stay fixed when the slider moves. High volume means at least 60 shots by one player from one area. The floor applies to the mix of shots, which can include some below it.</small></details>
+
+<section>
+<div class="tag">03 / Compare players</div>
+<h2>Where did the points come from?</h2>
+<p id="short" class="note"></p>
+<div class="grid"><div><label for="player">Choose a shooter ▾</label><select id="player"></select>
+<div id="court"></div>
+<small>Points per attempt in regulation through 35 feet. Both corners are pooled. A star marks fewer than 60 attempts. A dash means no attempts.</small></div>
+
+<div><h3 id="playername"></h3><small>The orange line is the team’s scoring budget per shot. Bars show observed field points per attempt on a 0–3 scale.</small><div id="bars"></div>
+<div id="release"></div>
+</div>
+</div>
+
+<details><summary>Could we have predicted it before the season?</summary>
+<p><b>Player history did not reliably improve the forecast.</b> The test compared last season’s team shooting from each area with a forecast that also considered the shooter’s own record there. The player blend was slightly better last season and slightly worse this season. Neither difference was clear enough to build a play call around.</p>
+
+<p>Here’s how the selected player did. All three columns show points per shot. The first two use only the previous season’s Knicks data.</p>
+<div id="forecast"></div>
+
+<small>For the blend, add 60 shots at the team rate to the player’s earlier record. A player with no prior Knicks attempts in that area gets the team rate. The result also held with 30 or 120. Using 60, average squared error in make probability was 0.2392 for the blend and 0.2390 for location alone across 2,531 shots. Lower is better. These are retrospective tests.</small></details>
+
+<details><summary>Check early games, later games and prior seasons</summary><p>Each number is points per attempt. Open the rows for a different player using the shooter menu above. The range uses the current game clusters at 99.9% confidence. Small groups can be especially misleading.</p>
+<div id="splits"></div>
+</details>
+
+<details><summary>Compare all locations with at least 60 shots</summary><div id="list"></div>
+</details>
+
+</section>
+<section>
+<div class="tag">04 / Pressure test</div>
+<h2>Should he pass up the shot?</h2>
+<p class="read">Only if the next option is worth more after the risk of losing the ball. The numbers below let you try an assumption. They are hypothetical.</p>
+
+<div class="grid"><div><label for="pass">Points if the pass succeeds · <output id="pv"></output></label><input type="range" min="60" max="180" step="1" value="125" id="pass">
+<label for="risk">Chance the pass loses possession · <output id="rv"></output></label><input id="risk" type="range" min="0" max="40" value="10"></div>
+
+<div class="panel" id="scenario" aria-live="polite"></div>
+</div>
+
+<p>A failed pass earns zero in this example. Add the value of fouls and offensive rebounds to the shot side if they matter. Include the opponent’s fast-break risk if comparing net points. The data do not tell us whether a particular pass was open. This example is independent of the scoring goal above.</p>
+
+<p class="note"><b>What to test first</b> · Test whether Towns can get more finishes within four feet. His finishes cleared the original budget in all three seasons. Log denied entries, turnovers, fouls, second shots and the other team's reply. Compare Brunson’s late-clock threes with genuinely available alternatives before changing his role.</p>
+
+<details><summary>Why no shot earned a permanent green light</summary>
+<p>At 120 per 100 trips (1.131 field points per shot), only two of seven high-volume player locations above the line last year stayed above it. Only one of five that cleared both prior years did it again. Only one of five tracked three-point releases repeated. These comparisons require 60 attempts in each period and use today's shot budget in every season.</p>
+
+<p>Towns made 35 of 84 noncorner threes early and 12 of 36 later. That is a drop from 1.25 to 1.00 points per shot. Shamet’s noncorner threes beat the line in both parts this year but missed in each earlier season. No current high-volume location cleared 1.131 with a 99.9% Wilson lower bound.</p>
+
+<p>On a separate play feed, 143 trips starting with a Brunson noncorner three yielded 144 points on that shot and 174 through the end of the label. The feed missed six team points and differed by 16 trips. This illustrates why second chances matter. It cannot certify the value of a specific shot.</p>
+</details>
+
+<details><summary>Sources, coverage and calculation notes</summary><p>Regular season through December 21, frozen December 23, 2026. All 193 game boxes and player shot counts checked. Team results and tracked threes include overtime. Location results exclude nine overtime shots and one beyond 35 feet. Arc means any noncorner three. Corners begin 22 feet to either side and extend nine feet up from the basket. Two-point bands use the provider’s recorded distance.</p>
+
+<p>The tracking tables and court coordinates describe overlapping attempts. They cannot identify a catch at a particular location. Twenty-three threes lacked either release label. Missed shots erased by shooting fouls are outside the shot table. No full-game film was used. These comparisons describe outcomes, not the benefit of changing a role.</p>
+
+<p>Sources · <a href="https://github.com/sportsdataverse/hoopR-nba-stats-raw/tree/4de86e32bdcc8102cf5861fb7e585b6ea9d138fd/nba_stats/json/boxscoreadvancedv3/2027">NBA advanced boxes</a> · <a href="https://github.com/sportsdataverse/hoopR-nba-stats-raw/tree/4de86e32bdcc8102cf5861fb7e585b6ea9d138fd/nba_stats/json/boxscoretraditionalv3/2027">Traditional boxes</a> · <a href="https://github.com/sportsdataverse/hoopR-nba-stats-raw/tree/4de86e32bdcc8102cf5861fb7e585b6ea9d138fd/nba_stats/json/playbyplayv3/2027">Shot records</a> · <a href="https://github.com/sportsdataverse/hoopR-nba-stats-raw/tree/4de86e32bdcc8102cf5861fb7e585b6ea9d138fd/nba_stats/json/leaguedashptstats/2027">Tracking</a></p>
+</details>
+
+</section></div>
+</div>
+<script>
+  import '../lib/knicks-ppp.js';
+</script>
+<style is:global>
+.knicks .ppp {
+  font: 1rem/1.5 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  & [hidden] {display:none}
+  & section {margin:2rem 0;padding-top:1.2rem;border-top:2px solid}
+  & h2 {font-size:1.7rem;line-height:1.12;margin:.4em 0}
+  & .grid > div {margin:1.25rem 0}
+  & p {margin:.85rem 0;max-width:74ch}
+
+h3{font-size:24px}
+small,.tag,label,summary{font:650 14px/1.5 var(--font-body)}
+small{font-weight:450;display:block}
+
+
+.tag{color:#993414;letter-spacing:.09em;text-transform:uppercase}
+
+
+.panel{background:#104829;color:#fffaf0;padding:24px;border-radius:5px}
+.panel strong{font-size:1.48rem;line-height:1.1;display:block;color:#fff4d6}
+
+label{display:block;margin-top:12px}
+input,select{accent-color:#ae3914;width:100%;height:44px;min-height:44px;appearance:auto;font:inherit;color:inherit;background:transparent}
+select{appearance:none;cursor:pointer;padding:6px 10px;border:1px solid;border-radius:4px}
+option{background:white;color:#104829}
+
+:focus-visible{outline:3px solid #cd6e2a;outline-offset:4px}
+details{margin-top:17px}
+summary{cursor:pointer;padding:12px 0;border-block:1px solid #b4b9b6}
+
+.row{display:grid;grid-template-columns:1.1fr 2fr 1.2fr;gap:10px;align-items:center;font-size:14px;padding:10px 0;border-bottom:1px solid #d9d1be}
+
+.track{height:13px;background:#dfdbd0;position:relative}
+.track i{display:block;height:100%;background:#175639}
+.track b{position:absolute;top:-5px;height:23px;border-left:3px solid #b03c10}
+
+#tiles div{display:flex;gap:3px;margin-top:6px}
+#tiles span{width:26px;min-width:0;height:25px;display:grid;place-items:center;background:#e7ceba;color:#802e13;border-radius:3px;font-weight:800}
+
+#tiles .hit{background:#15575b;color:white}
+svg{width:100%;display:block;max-width:460px;margin:auto}
+svg text{font:700 15px var(--font-body);text-anchor:middle;fill:#104829}
+
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{text-align:right;padding:9px 3px;border-bottom:1px solid #d8d1c3}
+td:first-child,th:first-child{text-align:left}
+td small{font-size:12px}
+
+.note{border-left:4px solid #bb411b;padding-left:14px}
+a{color:#903518}
+output{font-weight:750}
+
+@media(max-width:720px){.row{grid-template-columns:minmax(82px,1.1fr) 1fr 1fr;gap:6px;font-size:13px}
+table{font-size:13px}
+td,th{padding:8px 2px}
+.panel{padding:18px}
+#tiles span{width:21px}
+small{font-size:13px}
+}
+
+}
+</style>
