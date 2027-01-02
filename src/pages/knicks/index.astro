@@ -1,4 +1,5 @@
 ---
+import PPP from '../../components/KnicksPPP.astro';
 import OmissionMethod from '../../components/OmissionMethod.astro';
 import CourtRead from '../../components/CourtRead.astro';
 import Knicks from '../../layouts/Knicks.astro';
@@ -13,7 +14,7 @@ import Replays from './replays.astro';
 import KnicksTakeaway from '../../components/KnicksTakeaway.astro';
 import { sections, methods } from '../../lib/knicks';
 const themes = [
-  { key: 'shooting', label: 'Shooting', ids: ['PD03','PD01','PD06','PD07','PD13','TS06','TS09','TS14','PD19','PD36','PD16','PD24','PD28','TS29','TS30','LTS05'] },
+  { key: 'shooting', label: 'Shooting', ids: ['PPP','PD03','PD01','PD06','PD07','PD13','TS06','TS09','TS14','PD19','PD36','PD16','PD24','PD28','TS29','TS30','LTS05'] },
   { key: 'glass', label: 'Rebounding', ids: ['PD02','PD04','TS01','TS03','TS07','TS11','TS47','TS24','TS59','TS34'] },
   { key: 'movement', label: 'Ball movement', ids: ['PD09','PD11','TS05','TS08','TS15','PD20','LPD13','P20','PD34','PD58','LPD16','TS54','TS41','TS55','C04'] },
   { key: 'bench', label: 'Bench & fouls', ids: ['PD12','PD14','PD15','TS02','TS10','TS12','TS13'] },
@@ -25,7 +26,11 @@ const tracks = sections.map(({prefix, entries, ...section}) => {
   }));
   const others = entries.filter(x => !ranked.some(r => r.id === x.id))
     .map(study => ({id:study.id, title:study.question, rank:undefined, study}));
-  return {...section, entries:[...ranked, ...others]};
+  const models = prefix === 'TS' ? [{
+    id:'PPP', title:'How many points per possession do the Knicks need to win?',
+    rank:undefined, study:undefined
+  }] : [];
+  return {...section, entries:[...models, ...ranked, ...others]};
 });
 for (const {entries} of tracks) for (const {id} of entries) {
   if (themes.filter(t => t.ids.includes(id)).length !== 1) throw new Error('Check topic for '+id);
@@ -56,7 +61,7 @@ const collections = [
       <p>Neither player development nor team strategy has a result strong enough to change practice. A benefit must hold up in new games and a controlled comparison that accounts for costs.</p>
       <p>Removing one game changed the result in {changed} of {comparisons.length} chart views. The other {comparisons.length-changed} still need independent tests. <a href="#000">See how we checked</a></p>
     </section>
-    <p class="season" id="exploratory">2026–27 · Below the evidence standard for changing practice</p>
+    <p class="season" id="exploratory">2026–27 · Below the evidence standard for changing practice<br/><a href="#PPP">Explore the points per possession model</a></p>
     <div id="controls" hidden>
       <div class="find">
         <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>
@@ -104,7 +109,7 @@ const collections = [
           <h2 id={id+'-heading'}>{title}</h2>
           <ul>
             {entries.map(({id, title, rank, study}) => (
-              <li data-entry={id} data-topic={[study?.title, ...(['PD19','PD07','PD16'].includes(id) ? ['shot selection opportunity cost'] : [])].join(' ')} data-rank={rank?.rank} data-theme={themes.find(t => t.ids.includes(id))!.label}>
+              <li data-entry={id} data-topic={[study?.title, id === 'PPP' ? 'PPP scoring goal shot selection efficiency Brunson Towns KAT expected value' : '', ...(['PD19','PD07','PD16'].includes(id) ? ['shot selection opportunity cost'] : [])].join(' ')} data-rank={rank?.rank} data-theme={themes.find(t => t.ids.includes(id))!.label}>
                 <details id={id}>
                   <summary>
                     <span class="k-code">{rank ? '#'+rank.rank : 'Additional'} · {id}{rank && <span>{rank.status.replace('Tied ', 'Tied ')}</span>}</span>
@@ -115,7 +120,7 @@ const collections = [
                   </summary>
                   <div class="preview">
                     <KnicksTakeaway id={id}/>
-                    <Comparison id={id} study={study}/>
+                    {id === 'PPP' ? <PPP/> : <Comparison id={id} study={study}/>}
                     <CourtRead id={id}/>
                     {rank && <>
                       <h3>Possible practice test</h3><p>{rank.trial}</p>
