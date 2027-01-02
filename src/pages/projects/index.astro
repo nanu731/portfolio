@@ -20,7 +20,8 @@ const projects = await getCollection('projects', isPublished);
 			<ProjectDirectory projects={projects} />
 		</main>
 		<Footer />
-	</body>
+	<script>import "../../lib/study-links.js";</script>
+</body>
 </html>
 <style>
 	main { padding-block: var(--space-l) var(--space-xl); }

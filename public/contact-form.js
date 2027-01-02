@@ -30,6 +30,31 @@
     });
   }
   let available = false, busy = false, preview = false;
+  const select = form.querySelector('.nx-select');
+  if (select) {
+    const msg = form.elements.namedItem('message');
+    const note = form.querySelector('#message-guide');
+    select.hidden = false;
+    select.onchange = () => {
+      if (!select.value) return;
+      const title = select.value;
+      select.selectedIndex = 0;
+      if (msg.value.split('\n').includes(title)) {
+        note.textContent = 'Already included.';
+        return;
+      }
+      if (msg.value.length + title.length + 1 > msg.maxLength) {
+        note.textContent = 'Shorten the message to fit the title.';
+        return;
+      }
+      msg.setRangeText(title + '\n', 0, 0, 'end');
+      msg.dispatchEvent(new Event('input', { bubbles: true }));
+      note.textContent = 'Title added. Edit it in the message.';
+      msg.focus();
+    };
+    msg.addEventListener('input', () => note.textContent = '');
+    form.addEventListener('reset', () => note.textContent = '');
+  }
   const notify = (message, error = false) => {
     status.setAttribute('role', error ? 'alert' : 'status');
     status.textContent = message;
