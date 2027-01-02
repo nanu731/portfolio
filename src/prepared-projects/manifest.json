@@ -14481,10 +14481,11 @@
     "goal-line-compare.js": "e1d35933dd9b43e5702ad879c689efac366b5315109405e53f4560519a035f3f",
     "goal-line-tree.js": "5cf6254112053e0752ca6cf77c1fa2d116395c047271e676496fe3e7e5e5661d",
     "nba-grades.js": "618197d2877ee9005da4d8219b7ba923520b2075631b39c28f2918d8b164fa16",
-    "nba-board.js": "257e2f7008088aec6fb16528d025b8086506fb3e4ac44f83a66f637395ca9c69",
+    "nba-board.js": "a3a81b5309194c915f7581268ebdf2a1afc5068e5554f8478aaaab1fb5ef5e86",
     "nba-cards.js": "18ffcb2b91172b20b39e853b914561f528c7857d6464e34fc2c3826abf771275",
     "nba-ranked-trades.js": "bb631dfb5f59213fb520defae71ce7bcb94f634eb01a039c59abe7928d2a4a5b",
-    "nba-trade-ball.png": "c85fc61ca81eabb33739c9c028550b913d6f10ede798642cd9eb3107c58e8eaa"
+    "nba-trade-ball.png": "c85fc61ca81eabb33739c9c028550b913d6f10ede798642cd9eb3107c58e8eaa",
+    "nba-daily.js": "2a1fd93e9badb01b8d37155f3fa3f704312b0f7722efa1353562c2786ce65a25"
   },
   "integrationChanges": [
     {
