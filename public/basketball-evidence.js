@@ -37,7 +37,7 @@
           row.append(el('span',get('#send'+i+' strong').textContent), el('b',score.textContent));
           saved.append(row);
         });
-        all('p',out).slice(1).forEach(p => saved.append(el('p',p.textContent)));
+        all(':scope > p',out).forEach(p => saved.append(el('p',p.textContent)));
       }
       update();
     };

@@ -1,16 +1,22 @@
+import {resultCards,jersey} from './nba-cards.js'
+import {mountBoard} from './nba-board.js'
 import {pickContext} from './nba-assets.js'
-import {finderPool,blocked,fits,packageHolds} from './nba-finder.js'
+import {finderPool,blocked,fits,packageHolds,searchOffers} from './nba-finder.js'
 import {mountFinder} from './nba-finder-ui.js'
 import {codes} from './nba-draft-ledger.js'
-import {tradeRosters,contracts,kicker,former} from './nba-market.js'
+import {market,tradeRosters,contracts,kicker,former} from './nba-market.js'
 import {rosters as snapshot} from './nba-rosters.js'
 import {players} from './nba-forecast.js'
 import {ages} from './nba-ages.js'
-import {catalog,goals,move,side,sample,evaluate,validStep} from './nba-negotiation.js'
+import {catalog,goals,move,side,evaluate,validStep} from './nba-negotiation.js'
 const rosters=tradeRosters(snapshot)
 const data={rosters,players,ages}
 const $=id=>document.getElementById(id),pool=finderPool(catalog(data)),teams=data.rosters.map(r=>r.team)
-let state=sample(pool),pinned=null,history=[],editing
+function example(){
+  const player=pool.Ty_Jerome
+  return searchOffers(pool,player.key,{plan:market[player.team].plan}).offers[0].state
+}
+let state=example(),pinned=null,history=[],editing
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const fmt=(n,k=2)=>n==null?'—':Number(n.toFixed(k)).toString()
 const precise=n=>n!=null&&n!==0&&Math.abs(n)<.005?(n>0?'+':'−')+'<0.01':fmt(n)
@@ -105,10 +111,10 @@ function draftCard(p,j,result){
 function scenarioDetail(r){
   return r.terms.filter(t=>t.status!=='Met').map(t=>`<small>${t.name} minimum ${fmt(t.goal)} · <span class="range">${t.value==null?'Unknown':t.low===t.high?precise(t.value):precise(t.low)+' to '+precise(t.high)}</span></small>`).join('')
 }
-function evidence(out){
+function evidence(out,withHolds=true){
   if(!out.reports)return ''
   const st=out.active
-  const holds=packageHolds(pool,st)
+  const holds=withHolds?packageHolds(pool,st):[]
   const thin=st.sides.flatMap(s=>s.out.map(m=>pool[m.key])).filter(p=>p.min<100)
   const sensitive=out.reports.flatMap((r,i)=>Math.min(r.low,...r.baseSpan)<-1e-9&&Math.max(r.high,...r.baseSpan)>1e-9?[codes[st.sides[i].team]]:[])
   const notes=[
@@ -133,7 +139,8 @@ function render(message='',target){
   $('app').innerHTML=`${out.reason?'<section class="notice" role="alert">'+esc(out.reason)+'</section>':''}
   <a class="skip" href="#${state.sides[0].out.length?'replace0-0':'add0'}">Skip to player choices</a>
   <nav class="strip" aria-label="Jump to offer details">${state.sides.map((s,i)=>{const r=out.reports?.[i];return `<a href="#side${i}"><span>${short(s)} ${r?sign(r.delta):'—'}</span> ${r?badge(r,s):''}</a>`}).join('')}${pinned?'<a href="#comparison">Pin ↑</a>':''}<a href="#draftRights">Draft rights ↓</a></nav>
-  ${evidence(out)}
+  ${out.reports?resultCards(state,out.reports,pool,teams):''}
+  ${evidence(out,false)}
   ${pinned?`<section id="comparison"><div class="row"><h3>Pinned offer</h3><div class="actions">${button('restore','Restore')}${button('unpin','Unpin')}</div></div>${evidence(saved)}<div class="grid">${summaryRow(pinned,saved,out)}</div></section>`:''}
   ${out.reports&&state.sides.every(s=>s.margin!=null)&&!['net','base'].some(k=>out.reports.every((r,i)=>(k==='net'?r.joint??r.high:r.jointBase??Math.max(...r.baseSpan))>=state.sides[i].margin-1e-9))?'<p class="notice">Neither version of the model clears both teams’ margin minimums together. Try different workloads or terms.</p>':''}
   <div class="grid">${state.sides.map((s,i)=>panel(s,i,out.reports?.[i],out)).join('')}</div>
@@ -190,7 +197,7 @@ function change(fn,msg,target,defer=false){
   else render(msg,target)
 }
 $('undo').onclick=()=>{if(history.length){const last=history.pop();state=last.snapshot;render('Undone',history.length?'undo':null);if(!history.length){const field=$(last.focus);(field&&field.offsetWidth&&field.id!=='reset'?field:$('s0-team')).focus()}}}
-$('reset').onclick=()=>change(()=>state=sample(pool),'Example restored')
+$('reset').onclick=()=>change(()=>state=example(),'Example restored')
 $('pin').onclick=()=>{if(evaluate(pool,state).reason)return render('Check the offer before pinning')
   pinned=structuredClone(state);render('Offer pinned for comparison','restore')}
 const normalize=x=>x.trim().normalize('NFD').replace(/[\u0300-\u036f'’.-]/g,'').toLowerCase()
@@ -235,7 +242,7 @@ $('list').onclick=e=>{
   const s=state.sides[i]
   if(s.out[j]?.key===key)return
   change(()=>{
-    s.out[j]=move(pool[key])
+    s.out[j]={...move(pool[key]),years:contracts[key]?.[1]||null}
     if(s.priority===key)s.priority=''
   },pool[key].name+' selected','replace'+i+'-'+j)
 }
@@ -307,7 +314,7 @@ const find=mountFinder({pool,teams,select,button,sign,fmt,
     if(!matchMedia('(pointer: coarse)').matches)$('search').focus()
   },
   open:offer=>change(()=>state=offer,'Offer opened. Undo to restore your trade.','s0-team'),
-  current:()=>$('pairBoard')&&!$('pairBoard').hidden?{player:pair[0]}:({player:pool[state.sides[0].out[0]?.key]||pool.Derrick_White,plan:state.sides[0].out.length?state.sides[0].plan:undefined})
+  current:()=>$('pairBoard')&&!$('pairBoard').hidden?{player:pair[0],plan:$('pairPlan0').value}:({player:pool[state.sides[0].out[0]?.key]||pool.Derrick_White,plan:state.sides[0].out.length?state.sides[0].plan:undefined})
 })
 render()
 
@@ -357,17 +364,6 @@ function screenPair(pair){
   }
   return ''
 }
-function jersey(p){
-  return `<svg class="kit" viewBox="0 0 180 184" aria-hidden="true">
-    <path fill="currentColor" stroke="currentColor" stroke-width="3" d="M29 12 62 2Q90 37 118 2L151 12Q144 55 170 69L165 180H15L10 69Q36 55 29 12Z"/>
-    <g fill="none" stroke="var(--paper)" stroke-width="4">
-      <path d="M36 10Q43 55 9 78M144 10Q137 55 171 78M56 2Q90 53 124 2M14 170H166"/>
-      <path stroke-width="1.5" d="M41 9Q48 57 10 84M139 9Q132 57 170 84M51 3Q90 63 129 3M14 164H166"/>
-    </g>
-    <g fill="var(--paper)" text-anchor="middle"><text x="90" y="75" font-family="var(--mono)" font-size="21" letter-spacing="3">${codes[p.team]}</text>
-    <text x="90" y="137" font-family="var(--display)" font-weight="600" font-size="55">${p.name.split(' ').slice(0,2).map(x=>x[0]).join('')}</text></g></svg>`
-}
-
 function start(){
   document.body.classList.add('seventh')
   const tab=document.createElement('button')
@@ -379,6 +375,7 @@ function start(){
   $('main-content').prepend(board)
   board.innerHTML=`<div class="swap-heading"><h1>One for one</h1><button id="rewind" disabled>Undo</button></div>
     <div class="court"><button id="send0"></button><span aria-hidden="true">⇄</span><button id="send1"></button></div>
+    <div class="pair-plans"></div>
     <div id="outcome" role="status"></div>
     <div class="swap-actions"><button id="extend" class="primary">Open in full builder →</button>
     <details><summary>How this works</summary><p>Choose a player on each side. Each team gives the incoming player his usual minutes. The model redistributes the rest and compares the new scoring margin with keeping the roster.</p>
@@ -391,12 +388,14 @@ function start(){
   let editing
   const undo=[]
   const picker=$('swapPicker')
+  const plans=market.map(t=>t.plan)
   function scenario(){
-    return {picks:[],sides:pair.map(p=>({...side(p.team),out:[{...move(p),years:contracts[p.key]?.[1]||null}]}))}
+    return {picks:[],sides:pair.map(p=>({...side(p.team,plans[p.team]),out:[{...move(p),years:contracts[p.key]?.[1]||null}]}))}
   }
   function draw(){
     const reason=screenPair(pair)
-    const result=reason?null:evaluate(pool,scenario())
+    const offer=scenario()
+    const result=reason?null:evaluate(pool,offer)
     const issue=reason||result.reason
     pair.forEach((p,i)=>{
       const button=$('send'+i)
@@ -405,13 +404,23 @@ function start(){
         <span class="dest">To ${codes[pair[1-i].team]}</span><span class="replace">Change player</span>`
       button.setAttribute('aria-label',`Change player. ${teams[p.team]} send ${p.name} to ${teams[pair[1-i].team]}, ${p.pos}, ${money(p)}`)
     })
+    board.querySelector('.pair-plans').innerHTML=pair.map((p,i)=>select('pairPlan'+i,codes[p.team]+' goal',['Contend','Retool','Rebuild'],plans[p.team])).join('')
     $('outcome').innerHTML=issue?`<div class="held"><b>Swap on hold</b><p>${issue}</p></div>`:
-      `<div class="score">${result.reports.map((r,i)=>`<div>${codes[pair[i].team]} <b>${sign(r.delta)}</b></div>`).join('')}</div>
-      <p>Modeled margin change · pts/game</p><p>Salary check passed · Approval unknown</p>${evidence(result)}`
+      `${resultCards(offer,result.reports,pool,teams)}
+      <div class="score">${result.reports.map((r,i)=>`<div>${codes[pair[i].team]} ${sign(r.delta)} pts/game</div>`).join('')}</div>
+      <p>Salary screen passed · Approval unknown</p>${evidence(result,false)}`
     $('extend').disabled=!!issue
     $('rewind').disabled=!undo.length
   }
 
+  board.querySelector('.pair-plans').onchange=e=>{
+    const {id,value}=e.target
+    const team=pair[Number(id.at(-1))].team
+    undo.push({pair,team,plan:plans[team],focus:id})
+    plans[team]=value
+    draw()
+    $(id).focus({preventScroll:true})
+  }
   const players=Object.values(pool).sort((a,b)=>a.name.localeCompare(b.name))
   const swap=p=>pair.map((q,i)=>i===editing?p:q)
   function list(){
@@ -455,8 +464,9 @@ function start(){
   $('rewind').onclick=()=>{
     const previous=undo.pop()
     pair=previous.pair
+    if(previous.plan)plans[previous.team]=previous.plan
     draw()
-    $('send'+previous.editing).focus()
+    $(previous.focus||'send'+previous.editing).focus()
   }
   $('extend').onclick=()=>loadPair(scenario())
   function show(active){
@@ -471,7 +481,8 @@ function start(){
   tab.onclick=()=>show(true)
   for(const id of ['buildMode','assetMode','findMode'])$(id).addEventListener('click',()=>show(false))
   draw()
-  show(!['#finder','#assets','#builder'].includes(location.hash))
+  show(!['#finder','#assets','#builder','#leaderboard'].includes(location.hash))
+  mountBoard({pool,teams,select,open:loadPair})
 }
 start()
 
@@ -584,6 +595,6 @@ start()
 }
 
 addEventListener('hashchange',()=>{
-  const mode={'#builder':'buildMode','#finder':'findMode','#assets':'assetMode','#swap':'pairMode'}[location.hash]
+  const mode={'#leaderboard':'boardMode','#builder':'buildMode','#finder':'findMode','#assets':'assetMode','#swap':'pairMode'}[location.hash]
   if(mode&&$(mode).getAttribute('aria-pressed')!=='true')$(mode).click()
 })

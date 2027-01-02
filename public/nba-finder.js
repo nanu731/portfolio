@@ -249,3 +249,6 @@ export function searchOffers(pool,id,opt={}){
   }
   return {clubs,offers:offers.sort(compare),tested:clubs.reduce((n,c)=>n+c.screened,0),capacity}
 }
+
+// Shared eligibility rules for the offline league scan.
+export {positions,depth,lead,assignment,stress,sumPay}

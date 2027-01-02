@@ -1,7 +1,8 @@
+import {resultCards} from './nba-cards.js'
 import {market,contracts,flags,revisions} from './nba-market.js'
 import {setupAssets} from './nba-assets.js'
 import {codes} from './nba-draft-ledger.js'
-import {searchOffers,limit,buffer,draftOptions,pickKey,pickLabel} from './nba-finder.js'
+import {packageHolds,searchOffers,limit,buffer,draftOptions,pickKey,pickLabel} from './nba-finder.js'
 
 const plans=['Contend','Retool','Rebuild']
 const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',minimumFractionDigits:1,maximumFractionDigits:1})
@@ -97,9 +98,9 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
     return 'Rotation range '+sign(r.low)+' to '+sign(r.high)
   }
   function offerTag(o,code){
+    if(o.holds.length)return '<span class="tag Missed">On hold · Check terms</span>'
     const label=[code+' goal missed','Sensitive to assumptions','Both goals hold'][o.tier]
-    const refill=o.refill?' · '+codes[o.team]+' needs one roster addition':''
-    return `<span class="tag ${['Missed','Conditional','Met'][o.tier]}">${label}${refill}</span>`
+    return `<span class="tag ${['Missed','Conditional','Met'][o.tier]}">${label}</span>`
   }
   function card(o,index){
     const {sides,picks}=o.state
@@ -156,12 +157,15 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
     lastBid=null
     const choices=f.partner<0?[]:[...draftOptions(f.partner,selected.team),...draftOptions(selected.team,f.partner,0)]
     run=searchOffers(pool,selected.key,{...f,needPick:f.draft==='Require',noDraft:f.draft==='None',sendFirst:f.draft==='Send'})
-    visible=run.offers.filter(o=>f.partner<0||o.team===f.partner)
+    const candidates=run.offers.filter(o=>f.partner<0||o.team===f.partner)
+      .map(o=>({...o,holds:packageHolds(pool,o.state)}))
+    const held=candidates.filter(o=>o.holds.length).length
+    visible=f.both?candidates.filter(o=>!o.holds.length):candidates
     const clubs=run.clubs.filter(c=>f.partner<0||c.team===f.partner)
     const checked=f.partner<0?run.tested:clubs[0]?.screened
     const scope=f.partner<0?'across 29 teams':'with '+teams[f.partner]
-    const matches=visible.filter(o=>o.tier>0).length
-    const stats=run.reason?'Player unavailable':visible.length?visible.length+' offer'+(visible.length===1?'':'s')+' · '+matches+(matches===1?' meets':' meet')+' both goals':'No matching offers'
+    const matches=visible.filter(o=>o.tier>0&&!o.holds.length).length
+    const stats=run.reason?'Player unavailable':visible.length?visible.length+' offer'+(visible.length===1?'':'s')+' · '+matches+(matches===1?' meets':' meet')+' both goals'+(held&&!f.both?' · '+held+' on hold':''):'No matching offers'
     const check=(id,label)=>`<label class="actions"><input type="checkbox" name="${id}" id="${id}" ${f[id]?'checked':''}>${label}</label>`
     const canSend=market[selected.team].first&&f.plan!=='Rebuild'
     const planList=labels.filter(([t])=>t!==selected.team)
@@ -196,6 +200,7 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
     <div class="row"><h2 id="bidSummary" tabindex="-1">${stats}</h2></div>
     ${run.reason?`<p class="notice">${run.reason} Choose a different player or use Build trade to explore manually.</p>`:`
       <p class="tight">${checked.toLocaleString('en-US')} packages checked ${scope} · One return per partner at the selected minutes. ${run.capacity?'':'No open roster spot, so only one-for-one returns.'}</p>
+      ${held&&f.both?`<p class="notice">${held} on hold. Clear “Both goals must be met” to inspect them.</p>`:''}
       ${!visible.length?`<p class="notice sp">${f.partner>=0?'Try another right, change the partner goal or choose All 29 teams.':'Open Team Goals below to see why teams passed. Reset Filters to broaden your search.'}</p>`:''}
       ${f.draft==='Send'&&!visible.some(o=>o.state.picks[0]?.from===0)?'<p class="tight">No listed return cleared the screen for sending your first.</p>':''}
       <p class="scopeNote">Assumed team goals · Modeled vs. keeping both rosters · No official bids or legal clearance</p>
@@ -211,7 +216,7 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
         const {sides,picks}=o.state
         const pick=picks[0]
         const code=codes[sides[0].team]
-        return {i,rank:String(i+1).padStart(2,'0'),id:'loadBid'+o.team,
+        return {i,preview:()=>resultCards(o.state,o.reports,pool,teams,o.holds),rank:String(i+1).padStart(2,'0'),id:'loadBid'+o.team,
           players:sides[1].out.map(m=>pool[m.key].name).join(' + '),
           rights:pick?(pick.from?'':code+' also send · ')+pickLabel(pick):'',
           condition:pick?.protect?'Expires if protected · Test slot 15':pick?.kind==='Swap'?'Test slots 15 and 20 · No additional pick':'',
@@ -265,7 +270,6 @@ export function mountFinder({pool,teams,select,button,sign,fmt,choose,open,curre
 
 const $ = (selector, root=document) => root.querySelector(selector)
 const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const value=side=>`<b class="amount">${safe(side.label)}</b>`
 function rights(o){
   return o.rights?safe(o.rights)+(!o.condition?'':' · '+safe(o.condition)):''
 }
@@ -295,16 +299,13 @@ export function plot(rows,active){
   <button id="zoomOffers">${zoom?'Show zero on both axes':'Zoom to offers'}</button>
   <p>${both} of ${rows.length} improve both margins. Counts use unrounded changes. Tiny differences may be negligible. Right means better for your team, up means better for the partner.</p></div>`
 }
-function duel(o){
-  return `<div class="duel">${o.sides.map((s,i)=>`<div><span class="mono">${safe(s.goal)}</span>${value(s)}<span>${safe(s.name)} · pts/game</span><small>${safe(s.reason.replace("Rotation range","Rotation sensitivity"))}</small></div>`).join('')}</div>`
-}
 function spotlight(rows,active){
   const buttons=`<div class="navigator"><button data-step="-1" aria-label="Previous offer">←</button><label>Partner
-  <select id="matchup" name="matchup">${rows.map(o=>`<option value="${o.i}" ${active===o?'selected':''}>${o.rank} · ${safe(o.sides[1].name)}</option>`).join('')}</select></label><button data-step="1" aria-label="Next offer">→</button></div>`
+  <select id="matchup" name="matchup">${rows.map(o=>`<option value="${o.i}" ${active===o?'selected':''}>${o.rank} · ${safe(o.sides[1].name.split(' ').pop())}</option>`).join('')}</select></label><button data-step="1" aria-label="Next offer">→</button></div>`
   return `<div class="spot"><div class="exchange">
    ${rows.length>1?buttons:''}<div aria-live="polite" aria-atomic="true"><div class="row"><h3>${safe(active.sides[1].name)}</h3>${active.tag}</div>
    <p>${safe(active.sides[0].name)} receive <b>${safe(active.players)}</b>${active.rights?' · '+rights(active):''}</p>
-   ${duel(active)}</div>
+   ${active.preview()}</div>
    <button class="primary" data-inspect="${active.i}">Inspect offer ${active.rank} ↓</button>
    </div></div>`
 }
@@ -313,7 +314,7 @@ function desk(rows,active){
     <span class="ordinal">${o.rank}</span><span><b>${safe(o.sides[1].name)}</b>
     <small>${safe(o.players)}${o.rights?' · '+rights(o):''}${o.youthGap?' · '+safe(o.sides[0].reason):''}</small></span>${o.tag}
   </button>`).join('')
-  return `<div class="desk">${spotlight(rows,active)}
+  return `<div class="trade-desk">${spotlight(rows,active)}
   <div class="browse"><div class="row"><h3>${mapOpen?'Trade map':'Ranked offers'}</h3>
   <button id="switch-view" aria-controls="alternatives">${mapOpen?'Ranked index':'View map'}</button></div>
   <div id="alternatives">${mapOpen?plot(rows,active)+'<small>Numbers match the partner list. Use the arrows to reach overlapping points.</small>':'<p class="rank-note">Both goals hold first, then sensitive offers, then missed goals. Fewer missed categories rank higher. With no margin floor, Rebuild favors the smaller youth-only gap within each partner. Across partners it breaks ties by your margin.</p>'+list}</div></div></div>`
@@ -348,7 +349,7 @@ function mountDesk(rows,player,stats){
   block.innerHTML=`<div class="row"><h2>What changes for each side?</h2><span class="mono">${safe(stats)}*</span></div>
   <p class="basis">${safe(rows[0].sides[0].name)} send ${safe(player)} · ${safe($('#plan').value)} · Modeled margin change vs. keeping each roster.</p>
   <div class="display"></div>
-  <p class="caution">* Counts both goals at the chosen settings, including sensitive results. Hypothetical offers only. No legal clearance.</p>`
+  <p class="caution">* Counts both goals at the chosen settings, excluding holds. Hypothetical offers only. No legal clearance.</p>`
   const jump=document.createElement('button')
   jump.className='jump-results'
   jump.textContent='↑ Compare offers'

@@ -376,19 +376,9 @@ body[data-project="trade"]{
 [data-project="trade"] .navigator{display:flex;align-items:flex-end;gap:.5rem;margin-bottom:1rem}
 [data-project="trade"] .navigator label{flex:1;min-width:0}
 [data-project="trade"] .navigator button{font:500 1.35rem/1 var(--mono);padding:.45rem .75rem}
-[data-project="trade"] .duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;padding-block:1.25rem}
-[data-project="trade"] .duel>div+div{border-left:var(--rule);padding-left:1rem}
-[data-project="trade"] .duel .amount{display:block;font:550 clamp(1.8rem,4vw,4rem)/1.25 var(--display);letter-spacing:-.04em}
-[data-project="trade"] .spot{color:var(--paper);background:var(--ink);padding:0 var(--pad)}
-[data-project="trade"] .trade-app .desk .exchange :is(.amount,.tag.Missed){color:var(--paper)}
-[data-project="trade"] .exchange{
- & :is(.amount,.tag,.negative,label,.mono,p,small), & .tag.Missed{color:var(--paper)}
- & .amount{font-size:clamp(2.8rem,7vw,7rem)}
- & .duel>div+div{border-color:currentColor;padding-left:var(--pad)}
- & .primary{color:var(--ink);background:var(--paper)}
- & :focus-visible{outline-color:var(--paper)}
- & .navigator{max-width:32rem}
-}
+
+
+[data-project="trade"] .exchange .navigator{max-width:32rem}
 [data-project="trade"] .chart{padding:.9rem 0;text-align:center;font:500 .88rem/1.3 var(--mono)}
 [data-project="trade"] .chart svg{display:block;width:100%;height:auto;max-width:26rem;margin:.5rem auto;font:500 11px var(--mono)}
 [data-project="trade"] .chart [data-point]{cursor:pointer}
@@ -417,7 +407,6 @@ body[data-project="trade"]{
 [data-project="trade"] .trade-app .mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 [data-project="trade"] .trade-app .mode button{padding:.3rem}
 [data-project="trade"] .trade-app .bidScores{grid-template-columns:minmax(0,1fr)}
-[data-project="trade"] .trade-app .duel{gap:.5rem}
 }
 @media(max-height:36rem){[data-project="trade"] .trade-app .strip{position:static}}
 [data-project="trade"] .trade-app .ordinal,[data-project="trade"] .trade-app .amount{white-space:nowrap;overflow-wrap:normal}
@@ -427,7 +416,6 @@ body[data-project="trade"]{
 [data-project="trade"] .chart p{font:400 1rem/1.36 var(--type);max-width:44ch;text-align:left;margin-inline:auto}
 [data-project="trade"] .trade-app .goalNote{font-size:1rem}
 [data-project="trade"] .trade-app .target .jump-results{align-items:center;min-height:44px;width:fit-content}
-[data-project="trade"] .visual .duel small{margin-top:.15rem}
 @media(max-width:46rem){
  [data-project="trade"] .chart{border-top:var(--rule)}
  [data-project="trade"] .trade-app .intro{padding-block:.75rem!important}
@@ -436,8 +424,6 @@ body[data-project="trade"]{
  [data-project="trade"] .trade-app .intro .study-route{display:flex;gap:0 .8rem;flex-wrap:wrap}
  [data-project="trade"] .trade-app .intro .study-route a,[data-project="trade"] .trade-app .intro .study-route summary{font-size:.96rem}
 }
- [data-project="trade"] .exchange .duel{grid-template-columns:repeat(auto-fit,minmax(min(7.2rem,100%),1fr))}
- [data-project="trade"] .trade-app .duel>div+div{padding-left:.5rem}
  [data-project="trade"] .trade-app .mode{grid-template-columns:repeat(auto-fit,minmax(min(5.35rem,100%),1fr))}
 }
 [data-project="trade"] .trade-app .minutes-line{border-block:var(--rule);padding-block:1rem;margin-block:1rem}
@@ -448,10 +434,6 @@ body[data-project="trade"]{
 [data-project="trade"] .trade-app .strip{position:static}
 @media(min-width:46.01rem){[data-project="trade"] .map-jump{display:none}}
 [data-project="trade"] .chart:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
-[data-project="trade"] .desk{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:1.5rem;align-items:start}
-[data-project="trade"] .desk .spot{position:sticky;top:0}
-[data-project="trade"] .desk .exchange .duel .amount{font-size:clamp(2.4rem,5vw,4.7rem)}
-[data-project="trade"] .desk .exchange h3:focus-visible{outline-color:var(--paper)}
 [data-project="trade"] .browse{min-width:0;padding-block:1rem;container-type:inline-size}
 [data-project="trade"] .browse>.row{margin-bottom:.75rem}
 [data-project="trade"] .trade-app .choose-bid{display:grid;width:100%;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:.65rem;text-align:left;border:0;border-top:1px solid var(--line);padding:.85rem .55rem;font-weight:400}
@@ -459,19 +441,15 @@ body[data-project="trade"]{
 [data-project="trade"] .choose-bid small{margin-top:.25rem}
 [data-project="trade"] .choose-bid .tag{max-width:9rem;align-self:center}
 [data-project="trade"] .choose-bid[aria-pressed=true]{box-shadow:inset 4px 0 var(--rust);background:var(--sand)}
-[data-project="trade"] .desk .chart svg{max-width:21rem}
+[data-project="trade"] .trade-desk .chart svg{max-width:21rem}
 [data-project="trade"] .choose-bid[aria-pressed=true] .ordinal{color:var(--ink)}
 @container(max-width:29rem){[data-project="trade"] .choose-bid .tag{grid-column:2;max-width:none}[data-project="trade"] .trade-app .choose-bid{grid-template-columns:auto 1fr}}
 @media(max-width:60rem){
- [data-project="trade"] .desk{display:block}
- [data-project="trade"] .desk .spot{position:static}
  [data-project="trade"] .map-jump{display:inline-block}
 }
-@media(max-height:45rem){[data-project="trade"] .desk .spot{position:static}}
-[data-project="trade"] .desk .rank-note{font-size:1rem;margin-bottom:.6rem}
+[data-project="trade"] .trade-desk .rank-note{font-size:1rem;margin-bottom:.6rem}
 [data-project="trade"] .visual .caution{margin-top:.35rem}
 @media(max-width:46rem){
- [data-project="trade"] .desk .exchange .duel .amount{font-size:clamp(1.25rem,9vw,2.4rem)}
  [data-project="trade"] #finder .intro>div{display:block}
  [data-project="trade"] #finder .intro .study-route{gap:0 .65rem}
  [data-project="trade"] #finder .intro .study-route :is(a,summary){font-size:.9rem}
@@ -491,11 +469,9 @@ body[data-project="trade"]{
   .trade-app .visual .basis{font-size:1rem;margin-block:.35rem}
   .trade-app .exchange{padding-block:.7rem}
   .trade-app .navigator{margin-bottom:.55rem}
-  .trade-app .duel{padding-block:.65rem}
-  .trade-app .desk .exchange .duel .amount{font-size:clamp(1.25rem,9vw,2.4rem)}
 }
 
-.seventh .trade-app .trade-toolbar .mode{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.seventh .trade-app .trade-toolbar .mode{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .seventh .mode button{overflow-wrap:anywhere}
 #pairBoard{--gap:clamp(.65rem,2vw,1.5rem);max-width:61rem;margin:auto;padding-top:var(--gap);overflow-wrap:anywhere}
 #pairBoard .swap-heading,#pairBoard .swap-actions{display:flex;align-items:center;justify-content:space-between;gap:var(--gap);flex-wrap:wrap}
@@ -505,11 +481,11 @@ body[data-project="trade"]{
 #pairBoard h2{font-size:1.55rem}
 #pairBoard .court,#pairBoard .score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative}
 #pairBoard .court button{--team:var(--ink);display:grid;grid-row:span 6;grid-template-rows:subgrid;gap:0;align-items:center;justify-items:center;color:var(--team);background:transparent;border:var(--rule);padding:0 0 .7rem;min-width:0;white-space:normal}
-#pairBoard #send1{--team:var(--rust);border-left:none}
+#pairBoard #send1{border-left:none}
 #pairBoard .court button>*{max-width:100%;min-width:0}
 #pairBoard .court .send{background:var(--team);color:var(--paper);align-self:stretch;width:100%;display:grid;align-items:center;font:550 clamp(1.05rem,2vw,1.45rem)/1.2 var(--display);padding:.65rem .4rem}
-#pairBoard .court .kit{height:auto;width:clamp(5.35rem,12vw,8.6rem);margin:.9rem auto .5rem;transform:rotate(-5deg);}
-#pairBoard #send1 .kit{transform:rotate(5deg)}
+#pairBoard .court .jersey{height:auto;width:clamp(3.5rem,7vw,5rem);margin:.4rem auto .3rem;transform:rotate(-5deg);}
+#pairBoard #send1 .jersey{transform:rotate(5deg)}
 #pairBoard .court>span{display:grid;place-items:center;position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);width:clamp(2rem,5vw,4rem);aspect-ratio:1;border:var(--rule);border-radius:100%;background:var(--paper);font:500 clamp(1.25rem,3vw,2.45rem)/1 var(--type);pointer-events:none}
 #pairBoard .court strong{font:600 clamp(1.3rem,3vw,2.35rem)/1.05 var(--display);letter-spacing:-.025em;padding:.15rem .45rem;text-wrap:balance}
 #pairBoard .terms,#pairBoard .dest{font:500 .96rem/1.5 var(--mono)}
@@ -518,12 +494,10 @@ body[data-project="trade"]{
 #pairBoard .court button:is(:focus-visible,:hover){color:var(--team)!important;background:var(--paper)!important;z-index:1}
 #pairBoard .court>span{z-index:2}
 #pairBoard .court button:is(:focus-visible,:hover) .replace{color:var(--paper);background:var(--team)}
-@media(prefers-reduced-motion:no-preference){#pairBoard .court .kit{transition:transform .18s ease-out}#pairBoard .court button:is(:focus-visible,:hover) .kit{transform:translateY(-3px) rotate(0)!important}}
-#outcome{background:var(--ink);color:var(--paper);text-align:center;padding:.6rem 0 .85rem}
-#pairBoard #outcome p{color:inherit;font-size:1rem;line-height:1.3;padding:.12rem .7rem;text-wrap:balance}
-#pairBoard #outcome .score{font:500 1.05rem/1.25 var(--mono)}
-#pairBoard .score b{font:560 clamp(1.65rem,3vw,2.25rem)/1.25 var(--display);white-space:nowrap}
-#pairBoard #outcome .held{color:var(--paper);padding:.3rem}
+@media(prefers-reduced-motion:no-preference){#pairBoard .court .jersey{transition:transform .18s ease-out}#pairBoard .court button:is(:focus-visible,:hover) .jersey{transform:translateY(-3px) rotate(0)!important}}
+#pairBoard #outcome .score{display:none}
+#pairBoard .held{padding:1rem;background:var(--ink);color:var(--paper)}
+#pairBoard .held p{color:inherit}
 #pairBoard .swap-actions{margin-top:var(--gap);align-items:start}
 #pairBoard details{flex:1 1 15rem;max-width:34rem}
 #pairBoard summary{min-height:44px;text-decoration:underline;text-align:right}
@@ -536,12 +510,12 @@ body[data-project="trade"]{
 #pairBoard .check input{width:1.2rem;height:1.2rem;min-height:0;accent-color:var(--ink)}
 #pairBoard #found{display:block;margin-block:.4rem}
 @media(max-width:40rem){
- .seventh .trade-app .trade-toolbar .mode{grid-template-columns:repeat(2,minmax(0,1fr));gap:.2rem}
+ .seventh .trade-app .trade-toolbar .mode{display:flex;flex-wrap:wrap;gap:.2rem}
+ .seventh .trade-app .trade-toolbar .mode button{flex:1 1 auto;white-space:nowrap}
  #pairBoard .swap-actions{display:grid;grid-template-columns:1fr;gap:.2rem}
  #pairBoard summary{text-align:left}
- #pairBoard .court .kit{max-width:62%}
+ #pairBoard .court .jersey{max-width:62%}
  #pairBoard .court .replace{padding:.4rem .2rem}
- #pairBoard .score b{display:block;font-size:min(1.65rem,10.5vw)}
 }
 @media(max-width:22rem){#pairBoard .court>span{display:none}}
 
@@ -567,8 +541,8 @@ body[data-project="trade"]{
 }
 .seventh #finder:has(.visual){
  & .intro p,& .study-route,& .map-jump{display:none}
- & .desk,& .marketLayout{display:block}
- & .visual{max-width:46rem;margin:auto}
+ & .marketLayout{display:block}
+ & .visual{max-width:61rem;margin:auto}
  & .exchange{padding:1rem}
  & .ranked{margin-block:1rem}
  & .optionsPanel{max-width:46rem;margin:auto}
@@ -600,3 +574,115 @@ body[data-project="trade"]{
 .seventh #builder .extra>.plan{display:block;padding:.5rem}
 .seventh #builder .extra>.plan select{display:block}
 .seventh .trade-app button:active{transform:translateY(1px)}
+
+/* Shared outcome treatment. All typography and surfaces inherit the NSL theme. */
+.pair-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:.7rem 0}
+.pair-plans label{display:flex;align-items:center;justify-content:center;gap:.7rem;flex-wrap:wrap}
+[data-project="trade"] .trade-app .trade-result{
+  --cream:color-mix(in srgb,var(--paper) 45%,white);
+  container-type:inline-size;margin:1rem 0;min-width:0;
+  & .team-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+  & .team-card{border:var(--rule);padding:6px;min-width:0;background:var(--cream);box-shadow:3px 3px var(--ink)}
+  & .jersey{height:auto;display:block;flex:none}
+  & .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  & .cardArt small{display:block;color:inherit;margin:0;font:600 .88rem/1.2 var(--mono)}
+  & .verdict{padding:1rem .7rem .6rem}
+  & .verdict h3{font-size:clamp(1.4rem,3cqi,1.9rem);margin:.22rem 0}
+  & .verdict p{font:450 1rem/1.4 var(--type);margin:.65rem 0;color:var(--ink)}
+  & .goal,& .margin{font:550 .84rem/1.4 var(--mono);text-transform:uppercase}
+  & .margin{display:block;text-transform:none}
+  & .grade-guide{margin-top:.5rem}
+  & .grade-guide summary{text-align:left}
+  .letter{display:inline-grid;place-items:center;float:right;margin-left:.5rem;border:2px solid;border-radius:50%;width:1.4em;height:1.4em;transform:rotate(-8deg);font:690 clamp(2.4rem,5cqi,3.25rem)/1 var(--display);letter-spacing:-.055em;color:var(--ink)}
+  .letter>span{display:inline-flex;align-items:center;gap:.045em;white-space:nowrap}
+  .letter sup{font:650 .54em/1 var(--display);letter-spacing:0}
+  .gC,.gD,.gF{color:var(--rust)}
+  .cardArt{background:var(--field);color:var(--caption);--outline:var(--caption);padding:15px 18px 19px;display:flex;align-items:center;gap:1.3rem;min-height:145px;position:relative;isolation:isolate;overflow:hidden}
+  .cardArt::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 100% 50%,transparent 0 46px,currentColor 47px 48px,transparent 49px 101px,currentColor 102px 103px,transparent 104px),repeating-linear-gradient(-55deg,transparent 0 7px,currentColor 7px 8px);mask-image:linear-gradient(to right,#000,transparent 32%,transparent 64%,#000);opacity:.1}
+  .cardArt .arrivals{min-width:0;background:var(--field);box-shadow:0 0 14px 6px var(--field)}
+  .cardArt::after{content:"";position:absolute;inset:auto 0 0;height:5px;background:linear-gradient(112deg,var(--base) 0 18%,var(--caption) 18% 19%,var(--stripe) 19% 100%)}
+  .cardArt small{font-weight:600;font-size:.88rem;letter-spacing:.1em}
+  .cardArt small span[aria-hidden]{letter-spacing:0;font:600 1.1rem/1 var(--type)}
+  .cardArt strong{font:680 clamp(1.6rem,3vw,2.5rem)/1 var(--display);letter-spacing:-.04em;display:block;margin-top:.45rem}
+  .cardArt svg{width:94px;transform:rotate(-8deg);filter:drop-shadow(2px 4px 0 #0003)}
+  .uniforms{display:flex;flex:none;align-items:center;justify-content:center;max-width:36%;flex-wrap:wrap}
+  .uniforms:has(svg+svg) svg{width:46%;max-width:64px}
+  .uniforms:has(svg:nth-child(5)) svg{width:32%}
+  .uniforms:has(svg+svg)+.arrivals strong{font-size:clamp(1.06rem,2vw,1.42rem);line-height:1.15;letter-spacing:-.02em}
+  .cardArt .rights{display:block;margin-top:.45rem;font:550 .85rem/1.35 var(--mono)}
+.balance{--track:#d4cdb6;--accent:var(--ink);--tick:#77745f;--size:68px;position:relative;overflow-x:clip;padding:.85rem 1.5rem .65rem;margin-bottom:1rem;background:var(--cream);border:1px solid var(--line);border-radius:0}
+.balance-caption{display:grid;grid-template-columns:1fr auto 1fr;gap:.35rem;align-items:center;font:550 .94rem/1.2 var(--mono)}
+.balance-caption>span:last-child{text-align:right}
+.out-of{font:500 .78rem var(--mono)}
+.balance-caption b{white-space:nowrap;font:650 1.17rem var(--display)}
+.balance-caption strong{font:620 1.25rem/1.2 var(--display);letter-spacing:-.025em;text-align:center}
+.rail{position:relative;height:38px;margin-top:.85rem}
+.rail:before,.gain{content:"";position:absolute;top:calc(50% - 4px);height:8px;border-radius:4px}
+.rail:before{inset-inline:0;background:var(--track)}
+.marks{position:absolute;inset:0 6%;display:flex;align-items:center;justify-content:space-between}
+.marks i{width:1px;height:9px;background:var(--tick);border-radius:2px}
+.marks i:nth-child(5n+1){height:15px;width:2px}
+.marks i:nth-child(11){height:23px;background:currentColor}
+.gain{left:50%;width:var(--reach);background:var(--accent);transform-origin:left}
+.left .gain{left:auto;right:50%;transform-origin:right}
+.position{position:absolute;inset:0;display:grid;place-items:center;transform:translateX(var(--travel));pointer-events:none}
+.ball{position:absolute;width:var(--size);height:var(--size);overflow:hidden}
+.left .ball{transform:scaleX(-1)}
+/* PixelFX filmstrip, 20 frames. Frame 20 is the static marker. */
+.ball:before{content:"";display:block;height:2000%;background:url('nba-trade-ball.png') center/100% 100% no-repeat;image-rendering:pixelated;transform:translateY(-95%)}
+  @media(prefers-reduced-motion:no-preference){
+    & .gain{animation:fill-rail .48s ease-out}
+    & .position{animation:roll-to-grade .48s ease-out}
+    & .ball:before{animation:land-ball .76s steps(19,end)}
+  }
+  @container (max-width:690px){
+    & .team-cards{grid-template-columns:minmax(0,1fr)}
+    & .cardArt{min-height:108px;gap:.85rem;padding:12px 14px 16px}
+    & .cardArt svg{width:68px}
+    & .cardArt strong{font-size:1.6rem}
+    & .balance{--size:56px;padding:.65rem}
+    & .balance-caption{font-size:.82rem}
+    & .balance-caption>span b{display:block}
+    & .balance-caption b,& .balance-caption strong{font-size:1rem}
+    & .out-of{font-size:.65rem}
+  }
+}
+@keyframes fill-rail{from{transform:scaleX(0)}}
+@keyframes roll-to-grade{from{transform:translateX(0)}}
+@keyframes land-ball{from{transform:translateY(0)}to{transform:translateY(-95%)}}
+
+#leagueBoard{max-width:67rem;margin:auto}
+#leagueBoard .filters{justify-content:flex-start;gap:1rem;align-items:end;border-bottom:var(--rule);padding-bottom:1rem}
+#leagueBoard .filters select{display:block;max-width:100%}
+#leagueBoard .filters details{flex:1 1 15rem}
+.league-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:1.5rem;margin-block:1rem}
+#leagueBoard .rank-head{font:500 .85rem var(--mono);padding:.65rem 0}
+#rankings{max-height:46rem;overflow:auto;scrollbar-gutter:stable}
+#leagueBoard #rankings button{display:grid;grid-template-columns:1.4rem minmax(0,1fr) 3rem;gap:.6rem;text-align:left;width:100%;align-items:center;border:0;border-top:var(--rule);padding:.85rem .45rem}
+#rankings button span span{display:block}
+#rankings button span span+span{margin-top:.4rem}
+#rankings button b{font:600 1.22rem var(--display)}
+#leagueBoard #rankings button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#leagueBoard #rankings button:focus-visible{outline-offset:-4px}
+#leagueBoard #rankings button[aria-pressed=true]:focus-visible{outline-color:var(--paper)}
+#rankDetail h2{margin:0}
+@media(max-width:50rem){
+  .league-layout{grid-template-columns:minmax(0,1fr);gap:1rem}
+  #rankings{max-height:14rem}
+  #leagueBoard .filters{gap:.6rem}
+}
+@media(max-width:38rem){
+  .pair-plans label{flex-direction:column;gap:.2rem}
+  .seventh #finder:has(.visual) .exchange{padding:.65rem 0}
+}
+
+@media(min-width:48rem){
+  #pairBoard .court button{grid-row:auto;grid-template-rows:auto auto auto;grid-template-columns:5rem minmax(0,1fr) auto;gap:.25rem .65rem;padding:1rem 1.35rem;text-align:left;justify-items:start}
+  #pairBoard .court .jersey{grid-row:1/4;grid-column:1;width:4.5rem}
+  #pairBoard .court .send{grid-column:2/4;padding:0;background:none;color:var(--ink);font:550 .9rem var(--mono)}
+  #pairBoard .court strong{grid-row:2;grid-column:2/4;font-size:1.6rem;padding:0}
+  #pairBoard .court .terms{grid-row:3;grid-column:2}
+  #pairBoard .court .dest{display:none}
+  #pairBoard .court .replace{grid-row:3;grid-column:3;border:0;padding:0;text-decoration:underline;text-underline-offset:.2em}
+  #pairBoard .court>span{top:50%;width:2.2rem;font-size:1.4rem}
+}

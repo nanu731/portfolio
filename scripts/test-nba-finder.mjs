@@ -144,6 +144,12 @@ click('loadBid6')
 assert.equal(loaded.sides[0].plan,'Rebuild')
 assert.equal(loaded.picks[0].origin,13)
 assert.deepEqual(evaluate(pool,loaded).reports.map(r=>r.delta),white.offers[0].reports.map(r=>r.delta))
+find(pool.Sam_Hauser,'Contend')
+assert.match(ui.innerHTML,/0 meet both goals/)
+ui.onchange({target:{id:'both',type:'checkbox',checked:true}})
+assert.match(ui.innerHTML,/No matching offers/)
+assert.match(ui.innerHTML,/on hold/)
+find(pool.Derrick_White,'Rebuild')
 console.log('Finder same-team changes, goal retention and draft handoff passed')
 
 // Each team sees its origins, incoming rights and standard contracts exactly once.
