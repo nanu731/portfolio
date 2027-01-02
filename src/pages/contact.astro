@@ -1,6 +1,11 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
+import { getCollection } from 'astro:content';
+import { isPublished } from '../consts';
+import { getPreparedProject } from '../lib/prepared-projects';
+const titles = [...(await getCollection('projects', isPublished)).map(p => p.data.title),
+  getPreparedProject('nba-player-comparison')?.title, 'Knicks research', 'NBA Game Predictor', 'MLB Game Predictor'].filter(Boolean).sort();
 import Header from '../components/Header.astro';
 ---
 
@@ -32,7 +37,11 @@ import Header from '../components/Header.astro';
 					</div>
 					<div class="field">
 						<label for="contact-message">Message</label>
-						<p id="message-guide">If you’re asking about a project, include its name.</p>
+						<select class="nx-select" aria-label="Insert a project title in your message" hidden>
+                          <option value="">Insert project title…</option>
+                          {titles.map(title => <option>{title}</option>)}
+                        </select>
+                        <p id="message-guide" role="status"></p>
 						<textarea aria-describedby="message-guide" id="contact-message" name="message" rows="5" maxlength="5000" required></textarea>
 					</div>
 					<div hidden><label for="contact-website">Website</label><input id="contact-website" name="website" tabindex="-1" autocomplete="off" /></div>
@@ -55,6 +64,7 @@ import Header from '../components/Header.astro';
 	h1 { margin-bottom: var(--space-m); font-size: var(--type-h1); }
 	p { margin: 0; }
 	.contact-intro > p { max-width: 28ch; font-size: var(--type-h3); line-height: 1.2; }
+	.nx-select[hidden], #message-guide:empty { display:none }
 	#message-guide { font-size: 1rem; line-height: 1.5; max-width: 56ch; }
 	form { min-width: 0; padding-top: var(--space-s); border-top: var(--rule) solid var(--green); }
 	.form-note { font-size: var(--type-small); }
