@@ -238,7 +238,7 @@ document.addEventListener("DOMContentLoaded", () => {
         reset.id = "clearPicker";
         reset.type = "button";
         reset.textContent = "Clear search & filter";
-        $("#choices").after(reset);
+        $("#choices").before(reset);
         reset.onclick = () => {
           $("#onlyFits").checked = false;
           $("#lookup").value = "";
@@ -246,7 +246,7 @@ document.addEventListener("DOMContentLoaded", () => {
           $("#lookup").focus();
         };
         const update = () => {
-          reset.hidden = !!$("#choices").childElementCount;
+          reset.hidden = !$("#onlyFits").checked && !$("#lookup").value;
           if (!picker.open) return;
           const other = [0, 1].find(
             (i) =>

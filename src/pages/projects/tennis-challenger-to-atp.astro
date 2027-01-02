@@ -1,4 +1,5 @@
 ---
+import "../../styles/study-choices.css";
 import { getEntry, render } from 'astro:content';
 import Project from '../../layouts/Project.astro';
 import { isPublished } from '../../consts';
@@ -10,5 +11,6 @@ const { Content } = await render(article);
 <Project {...article.data}>
   <link rel="stylesheet" href="/field-court-evidence.css" />
   <script is:inline defer src="/field-court-evidence.js"></script>
+  <script is:inline defer src="/study-choices.js"></script>
   <Content />
 </Project>

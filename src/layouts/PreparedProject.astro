@@ -1,4 +1,5 @@
 ---
+import "../styles/study-choices.css";
 import {studyPage,tennisCopy} from '../lib/studies.mjs';
 import '../styles/studies.css';
 import Header from '../components/Header.astro';
@@ -45,5 +46,6 @@ for (const hash of page.styleHashes) Astro.csp?.insertStyleHash(hash);
     <Footer project={page.title} credit={page.kind === 'rally'} showProjectTitle={page.kind !== 'nfl'} />
     <Fragment set:html={afterFooter} />
     {page.slug !== 'nba-trade-lab' && <script is:inline type="module" src="/study-focus.js"></script>}
+  <script is:inline defer src="/study-choices.js"></script>
   </body>
 </html>
